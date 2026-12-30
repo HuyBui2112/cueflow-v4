@@ -1,0 +1,15 @@
+[package]
+name = "cueflow-desktop"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+cueflow-core = { path = "../../../crates/core" }
+tauri = { version = "2.13", features = [] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

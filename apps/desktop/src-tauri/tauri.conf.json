@@ -1,0 +1,24 @@
+{
+  "productName": "CueFlow",
+  "identifier": "com.cueflow.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm run web:dev",
+    "beforeBuildCommand": "pnpm run web:build",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "CueFlow",
+        "width": 960,
+        "height": 640,
+        "backgroundColor": "#101216"
+      }
+    ]
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.ico"]
+  }
+}
