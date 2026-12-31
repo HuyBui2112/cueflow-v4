@@ -24,6 +24,14 @@ Mục tiêu đầu tiên là hoàn thành một đoạn Vietsub từ video có p
 - Khi đóng không gian làm việc, các tác vụ phải tạm dừng. Cần thiết kế cách lưu tiến độ cho worker không hỗ trợ dừng giữa một đoạn.
 - V4.4 chỉ định hướng bố cục và phong cách. Không suy ra quy tắc nghiệp vụ từ nút bấm, dữ liệu mẫu hay hành vi mô phỏng. Yêu cầu mới nhất được chủ sản phẩm xác nhận được ưu tiên. Ghi lại thay đổi và cập nhật kiểm thử liên quan ngay cả sau nghiệm thu.
 
+### Đơn vị làm việc và vai trò của Video Editor
+
+Trong quy trình Vietsub, người dùng tổ chức công việc theo **đoạn dựng**. Đây là phần nội dung người dùng chọn xử lý cùng nhau, có thể dài một phần tập, trọn một tập hoặc trải qua nhiều tập. Người dùng quyết định điểm cắt theo mạch cảnh và hội thoại. Khoảng 20–30 phút là thói quen làm việc của PO, không phải giới hạn thời lượng hay quy tắc chia tự động.
+
+Một dự án có thể kết hợp video tổng hợp và các tập lẻ phát hành sau đó. Người dùng có thể chia video dài thành nhiều đoạn, bỏ intro rồi nối các tập ngắn, hoặc xử lý ngay một tập mới dù chỉ dài vài phút. Không suy ra số tập từ thời lượng hay số tệp.
+
+Video Editor hoạt động độc lập. Người dùng có thể cắt ghép, chỉnh tốc độ, xử lý hình và tiếng trước khi làm phụ đề, chuyển bản dựng trực tiếp sang Subtitle Studio rồi tiếp tục hoàn thiện video trong Video Editor. Việc dựng video không yêu cầu tạo phụ đề. Cách tổ chức này cũng phù hợp với hướng mở rộng sang dựng video do AI tạo hoặc kết hợp lời đọc tổng hợp sau này.
+
 ## 3. Đề xuất cho bản Vietsub đầu tiên
 
 Tích hợp hai chức năng **OCR burned-in subtitles** và **Speech to text** từ mã nguồn [Subtitle Edit](https://github.com/SubtitleEdit/subtitleedit) vào bước OCR/ASR. Giữ phương thức hoạt động, model và tùy chọn cấu hình của Subtitle Edit. Chỉ điều chỉnh giao diện, cách khởi chạy và trao đổi dữ liệu với CueFlow. Giữ khả năng nhập SRT riêng cho từng track.

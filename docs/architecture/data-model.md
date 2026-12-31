@@ -44,16 +44,27 @@ Tên tiếng Anh dùng để thảo luận. Mỗi dòng mô tả dữ liệu c�
 
 ### Quyền sở hữu và lịch sử
 
-| Đối tượng           | Thuộc tính chính                                                                                                         | Quan hệ và trách nhiệm                                                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ProjectRegistration | projectId, location, cachedTitle, pinned, lastOpenedAt, state                                                            | Ở danh mục máy. Khi gặp hai đường dẫn có cùng ID, yêu cầu phân biệt bản di chuyển và bản sao. Không âm thầm ghi đè.                                           |
-| Project             | id, title, originalTitle?, languages, coverAssetId?, instructions, defaults, schemaVersion                               | Chủ sở hữu của kho nguồn, tài liệu, workflow và tri thức. Mở được khi chưa có nội dung.                                                                       |
-| ProductionItem?     | id, title, sequenceId?, ordinal?, episodeRange?, documentRefs, primaryBranchId?                                          | Đơn vị như tập 03 hoặc một short có tiến độ riêng. Một tập dùng nhiều nguồn, một nguồn có thể chia ra nhiều tập. Chỉ cần khi theo dõi đầu việc hoặc trình tự. |
-| Document            | id, kind, title, activeBranchId                                                                                          | Ví dụ bản dựng, bộ phụ đề. Một tài liệu có nhiều lần lưu. Nhiều tab có thể trỏ vào cùng tài liệu.                                                             |
-| Branch / Revision   | branchId, documentId, baseRevisionId?, headRevisionId / revisionId, parentRevisionId?, createdAt, author, change, inputs | Kế thừa ý nghĩa phiên làm việc cũ. Lưu đúng điểm rẽ. Đầu vào đã dùng trỏ tới revision cụ thể. Có thể bắt đầu với một nhánh chính.                             |
-| ViewState           | documentId, user, playhead, zoom, selection, activeTrack                                                                 | Khôi phục thao tác trên máy. Đổi zoom không sinh phiên bản nội dung.                                                                                          |
+| Đối tượng           | Thuộc tính chính                                                                                                         | Quan hệ và trách nhiệm                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| ProjectRegistration | projectId, location, cachedTitle, pinned, lastOpenedAt, state                                                            | Ở danh mục máy. Khi gặp hai đường dẫn có cùng ID, yêu cầu phân biệt bản di chuyển và bản sao. Không âm thầm ghi đè.               |
+| Project             | id, title, originalTitle?, languages, coverAssetId?, instructions, defaults, schemaVersion                               | Chủ sở hữu của kho nguồn, tài liệu, workflow và tri thức. Mở được khi chưa có nội dung.                                           |
+| Document            | id, kind, title, activeBranchId                                                                                          | Ví dụ bản dựng, bộ phụ đề. Một tài liệu có nhiều lần lưu. Nhiều tab có thể trỏ vào cùng tài liệu.                                 |
+| Branch / Revision   | branchId, documentId, baseRevisionId?, headRevisionId / revisionId, parentRevisionId?, createdAt, author, change, inputs | Kế thừa ý nghĩa phiên làm việc cũ. Lưu đúng điểm rẽ. Đầu vào đã dùng trỏ tới revision cụ thể. Có thể bắt đầu với một nhánh chính. |
+| ViewState           | documentId, user, playhead, zoom, selection, activeTrack                                                                 | Khôi phục thao tác trên máy. Đổi zoom không sinh phiên bản nội dung.                                                              |
 
-Thư mục chỉ để sắp xếp. Chưa cần một bảng Content chứa mọi loại dữ liệu. Nếu PO dùng từ “nội dung” theo nghĩa một sản phẩm cần quản lý, ProductionItem đáp ứng nghĩa đó. Có thể bỏ đối tượng này ở project đơn giản.
+### Đoạn dựng trong quy trình Vietsub
+
+Theo [phạm vi sản phẩm](../product/PRODUCT.md), người dùng tự xác định đoạn làm việc. Đề xuất biểu diễn mỗi đoạn cần xử lý độc lập bằng một Document loại Timeline. Với một tập giữ nguyên, timeline chỉ cần một clip tham chiếu toàn bộ nguồn. Chưa cần tạo thêm Content hay ProductionItem để bắt đầu làm việc.
+
+| Khái niệm          | Ý nghĩa                                                                    | Ví dụ                                                                       |
+| ------------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Asset              | Tệp người dùng có                                                          | Một video tổng hợp dài 75 phút hoặc một tập mới dài 3 phút                  |
+| Tập phim           | Đơn vị kể chuyện và phát hành, có thể ghi nhận khi biết                    | Tập 8 có thể nằm trong video tổng hợp hoặc có tệp riêng                     |
+| Clip               | Một lần sử dụng một vùng nguồn trên timeline                               | Phần tập 8 sau khi bỏ intro                                                 |
+| Đoạn dựng          | Phạm vi công việc người dùng chọn, gồm một hay nhiều clip theo thứ tự dựng | Phần cuối video tổng hợp nối với hai tập lẻ                                 |
+| Phiên bản bản dựng | Căn cứ thời gian của một lần làm phụ đề                                    | OCR và ASR cùng dùng hình và tiếng của bản dựng sau khi cắt và chỉnh tốc độ |
+
+Nếu cần tra cứu tập, đề xuất gắn nhãn tập cho các khoảng nội dung có căn cứ. Một tập có thể trải qua nhiều đoạn và một đoạn có thể chứa nhiều tập. Giữ thứ tự câu chuyện riêng với thứ tự nhập tệp và thứ tự thực hiện công việc. Chỉ xem xét ProductionItem khi có nhu cầu quản lý tiến độ chung của nhiều tài liệu độc lập với timeline.
 
 ### Media, bản dựng và lần sử dụng
 
@@ -105,7 +116,7 @@ Nghiệp vụ như kiểm tra vùng trim, quyền duyệt và tính phụ thuộ
 
 1. Xác định đúng tập, đoạn dựng và phiên bản. Kiểm tra hình tham chiếu, thoại và nền có cùng mốc và tốc độ. OCR đối chiếu hình, ASR đối chiếu tiếng của cùng đoạn. Nếu nhập SRT ngoài chưa biết mốc, ghi rõ chưa xác minh.
 2. Giữ riêng bản thô, bản sửa có bằng chứng và bản dịch. Phân biệt nghi vấn kiểu FrameVane với lỗi đã xem hoặc nghe xác nhận. Không tự xóa tiếng đệm, lặp có nghĩa, chữ chỉ xuất hiện trên hình hoặc câu chỉ nghe được. Lưu cả phần chưa ghép.
-3. Trước dịch, xác định cảnh, lượt, nhân vật, thuật ngữ và cách xưng hô hai chiều. Không đoán giới tính khi thiếu bằng chứng. Tri thức theo tập chỉ lấy bản duyệt từ tập trước trong cùng trình tự. Nếu sửa thứ tự hoặc đính chính, chỉ ra phiên dịch chịu ảnh hưởng, không viết lại lịch sử.
+3. Trước dịch, xác định cảnh, lượt, nhân vật, thuật ngữ và cách xưng hô hai chiều. Không đoán giới tính khi thiếu bằng chứng. Theo V3, tri thức theo tập chỉ lấy bản duyệt từ tập trước trong cùng trình tự. Với đoạn chứa nhiều tập, đề xuất xét mốc câu chuyện của từng cảnh để tránh dùng thông tin xuất hiện sau cảnh đó. Nếu chưa rõ trình tự, không tự suy ra từ tên tệp hay thứ tự dựng. Nếu sửa thứ tự hoặc đính chính, chỉ ra phiên dịch chịu ảnh hưởng, không viết lại lịch sử.
 4. Khi dịch và rà, giữ ID, thứ tự và timing OCR theo V3. Khi chỉ có ASR, đề nghị cho người dùng chọn ASR làm mốc như V1 và ghi lại lựa chọn. Duyệt cả câu không bị cảnh báo. Cho làm thủ công nếu không dùng AI.
 5. Sau duyệt, Visual và Voice dùng chung lời Việt. Có thể khác cách ghi số, phát âm, dấu câu và cách ngắt. Không tự diễn ý lại riêng cho Voice. Chữ chỉ để nhìn có thể không có Voice. Nếu cần đổi nghĩa, quay lại sửa lời chung rồi duyệt lại.
 6. Khi biên tập, cho tách/gộp trong cùng lượt theo nghĩa và nhịp thở, giữ biên ngoài của nhóm theo mặc định. Không vượt người nói, điểm cắt hoặc khoảng ngắt có chủ ý. Không làm mất phủ định, tên và số. Tận dụng khoảng trống hợp lệ trước khi rút lời. Mốc kết thúc sớm 120 ms và cách xử lý Vi/Xi cho CapCut chỉ là gợi ý rà theo profile cũ.
@@ -124,28 +135,30 @@ Nghiệp vụ như kiểm tra vùng trim, quyền duyệt và tính phụ thuộ
 
 Các ca sau là tiêu chí đề xuất, **chưa chạy**. Chúng cũng là cách kiểm tra mô hình trước khi viết schema.
 
-| Tình huống                                                   | Kết quả cần giữ                                                                                            |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Project trống, mở hai studio dùng chung video 20 GB          | Một nguồn, không nhân bản media. Đóng một tab vẫn mở được tài liệu kia.                                    |
-| Đặt cùng nguồn hai lần, trim và tắt tiếng lần thứ hai        | Lần đầu nguyên vẹn. Tìm theo thời gian nguồn trả đúng hai lần xuất hiện. Vẫn truy được sóng thoại.         |
-| Di chuyển Project, mất một nguồn rồi liên kết lại            | Đăng ký lại đúng ID. Mọi clip dùng nguồn được phục hồi. Không xóa file khi gỡ.                             |
-| Hai đoạn nối, đoạn đầu đổi tốc độ, đoạn sau có override      | Kiểm tra trước, tại, sau điểm nối cho hình, tiếng, cue. Đoạn sau giữ tốc độ nhưng cập nhật vị trí nếu cần. |
-| SRT UTF-16, trùng số, lỗi một khoảng, có tiếng lặp           | Giữ bản thô, số gốc và lỗi. Không mất tiếng lặp hoặc ghép nhầm theo số.                                    |
-| OCR và ASR lệch số câu, có chữ chỉ để xem                    | Truy ngược từ từng đầu ra về lời duyệt và bằng chứng. Không ép số cue hai file bằng nhau.                  |
-| Tập 5 có tiết lộ mới, đang dịch tập 2, sau đó đảo thứ tự     | Không lộ tri thức tương lai. Truy lại được bản tri thức đã dùng và nơi cần rà.                             |
-| Đóng workspace giữa job, sửa tài liệu rồi chạy tiếp          | Giữ tiến độ khả dụng, không nhân đôi đầu ra hoặc ghi đè bản sửa.                                           |
-| Dịch thủ công từ timeline chưa render, sau đó thay đoạn giữa | Xuất được hai SRT từ bản cũ. Chỉ báo các vùng phụ thuộc thay đổi kể cả phần dịch theo thời gian phía sau.  |
+| Tình huống                                                         | Kết quả cần giữ                                                                                            |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Chia nguồn dài 75 phút tại hai điểm chuyển cảnh do người dùng chọn | Ba đoạn có thể làm riêng, cùng tham chiếu một nguồn. Không ép cắt đúng phút thứ 30.                        |
+| Ghép phần cuối video tổng hợp với hai tập lẻ đã bỏ intro           | Một đoạn dựng truy được về ba nguồn. OCR và ASR theo thời gian sau ghép, không xử lý intro đã bỏ.          |
+| Tập mới dài 3 phút hoặc video AI chỉ cần dựng                      | Có thể làm phụ đề ngay cho tập ngắn hoặc hoàn thành bản dựng mà không tạo tài liệu phụ đề.                 |
+| Project trống, mở hai studio dùng chung video 20 GB                | Một nguồn, không nhân bản media. Đóng một tab vẫn mở được tài liệu kia.                                    |
+| Đặt cùng nguồn hai lần, trim và tắt tiếng lần thứ hai              | Lần đầu nguyên vẹn. Tìm theo thời gian nguồn trả đúng hai lần xuất hiện. Vẫn truy được sóng thoại.         |
+| Di chuyển Project, mất một nguồn rồi liên kết lại                  | Đăng ký lại đúng ID. Mọi clip dùng nguồn được phục hồi. Không xóa file khi gỡ.                             |
+| Hai đoạn nối, đoạn đầu đổi tốc độ, đoạn sau có override            | Kiểm tra trước, tại, sau điểm nối cho hình, tiếng, cue. Đoạn sau giữ tốc độ nhưng cập nhật vị trí nếu cần. |
+| SRT UTF-16, trùng số, lỗi một khoảng, có tiếng lặp                 | Giữ bản thô, số gốc và lỗi. Không mất tiếng lặp hoặc ghép nhầm theo số.                                    |
+| OCR và ASR lệch số câu, có chữ chỉ để xem                          | Truy ngược từ từng đầu ra về lời duyệt và bằng chứng. Không ép số cue hai file bằng nhau.                  |
+| Tập 5 có tiết lộ mới, đang dịch tập 2, sau đó đảo thứ tự           | Không lộ tri thức tương lai. Truy lại được bản tri thức đã dùng và nơi cần rà.                             |
+| Đóng workspace giữa job, sửa tài liệu rồi chạy tiếp                | Giữ tiến độ khả dụng, không nhân đôi đầu ra hoặc ghi đè bản sửa.                                           |
+| Dịch thủ công từ timeline chưa render, sau đó thay đoạn giữa       | Xuất được hai SRT từ bản cũ. Chỉ báo các vùng phụ thuộc thay đổi kể cả phần dịch theo thời gian phía sau.  |
 
 Nếu sau này nhập dữ liệu cũ, cần đối chiếu số lượng nguồn, track, cue, khoảng thời gian, quan hệ cha, lịch sử tốc độ, bản duyệt và trường chưa ánh xạ. Giữ ms của V1 khi quy đổi sang µs, kiểm tra đơn vị theo từng trường V2/V3. Không tự nâng trạng thái “đã duyệt” hoặc suy ra phiên bản cha khi dữ liệu cũ thiếu. Chưa xác minh độ đầy đủ trên các project thật của PO.
 
 ## 6. Thứ tự PO cần quyết định
 
-| Ưu tiên | Câu hỏi                                                   | Khuyến nghị và ảnh hưởng                                                                                                                            |
-| ------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1       | “Một nội dung” có cần tiến độ độc lập với tài liệu không? | Có khi làm theo tập hoặc đầu ra. Cho phép ProductionItem tùy chọn. Nếu chỉ cần gom tài liệu, dùng thư mục và bỏ phần tiến độ riêng.                 |
-| 2       | Sau khi bản dựng thay đổi, phụ đề theo bản nào?           | Ghim phiên bản làm căn cứ, cập nhật thủ công sau khi xem khác biệt. Giảm nguy cơ mất công duyệt, cần giữ bản cũ còn tham chiếu.                     |
-| 3       | Visual và Voice có được dịch khác nghĩa không?            | Giữ một lời duyệt chung theo V3. Nếu cần biên soạn hai lời khác nhau thì cần hai luồng duyệt riêng.                                                 |
-| 4       | Có cho bắt đầu chỉ bằng ASR?                              | Cho chọn mốc rõ ràng, giữ provenance khi OCR đến sau. Không tự đổi mốc giữa chừng.                                                                  |
-| 5       | Khi nào cần lưu nguyên văn SRT và nhập project cũ?        | Đề nghị lưu snapshot văn bản phục vụ đối chiếu khi nhập, luôn tham chiếu media. Chốt riêng nhu cầu đọc project V1–V3 trước khi thiết kế chuyển đổi. |
+| Ưu tiên | Câu hỏi                                            | Khuyến nghị và ảnh hưởng                                                                                                                            |
+| ------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | Sau khi bản dựng thay đổi, phụ đề theo bản nào?    | Ghim phiên bản làm căn cứ, cập nhật thủ công sau khi xem khác biệt. Giảm nguy cơ mất công duyệt, cần giữ bản cũ còn tham chiếu.                     |
+| 2       | Visual và Voice có được dịch khác nghĩa không?     | Giữ một lời duyệt chung theo V3. Nếu cần biên soạn hai lời khác nhau thì cần hai luồng duyệt riêng.                                                 |
+| 3       | Có cho bắt đầu chỉ bằng ASR?                       | Cho chọn mốc rõ ràng, giữ provenance khi OCR đến sau. Không tự đổi mốc giữa chừng.                                                                  |
+| 4       | Khi nào cần lưu nguyên văn SRT và nhập project cũ? | Đề nghị lưu snapshot văn bản phục vụ đối chiếu khi nhập, luôn tham chiếu media. Chốt riêng nhu cầu đọc project V1–V3 trước khi thiết kế chuyển đổi. |
 
-Đề nghị chốt ba câu đầu trước khi định nghĩa schema. Bước kế tiếp là đối chiếu một tập thực có cắt ghép, thoại lệch OCR và sửa sau duyệt với mô hình này.
+Đề nghị chốt hai câu đầu trước khi định nghĩa schema. Bước kế tiếp là đối chiếu một đoạn thực có nhiều nguồn, thoại lệch OCR và sửa sau duyệt với mô hình này.
