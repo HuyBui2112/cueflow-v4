@@ -1,0 +1,13 @@
+[workspace]
+
+[package]
+name = "cueflow-preview-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tauri = "=2.13.1"
+
+[build-dependencies]
+tauri-build = "=2.8.1"

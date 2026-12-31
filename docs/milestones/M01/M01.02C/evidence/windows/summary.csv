@@ -1,0 +1,15 @@
+source,phase,n,match,same,same_silent,timeout,wrong,superseded,stale,wrong_frames,p50_ms,p95_ms
+vfr,warm,5,5,0,0,0,0,0,0,0,5.4,12.2
+vfr,even,30,30,0,0,0,0,0,0,0,4.1,10.9
+vfr,random,30,30,0,0,0,0,0,0,0,3.95,12.7
+vfr,drag,200,174,0,0,0,0,26,0,0,5.15,14.0
+vfr,release,10,2,10,8,0,0,0,0,0,19.7,19.8
+vfr,same,1,0,1,1,0,0,0,0,0,,
+vfr,boundary,3,3,1,0,0,0,0,0,0,11.1,16.9
+vfr,preroll,9,9,0,0,0,0,0,0,0,3.7,5.2
+vietsub,warm,5,5,0,0,0,0,0,0,0,50.4,54.1
+vietsub,even,30,30,0,0,0,0,0,0,0,34.8,68.2
+vietsub,random,30,30,0,0,0,0,0,0,0,38.0,72.2
+vietsub,drag,200,30,0,0,0,0,170,0,0,6.85,14.3
+vietsub,release,10,10,0,0,0,0,0,0,0,55.6,83.5
+vietsub,same,1,0,1,1,0,0,0,0,0,,

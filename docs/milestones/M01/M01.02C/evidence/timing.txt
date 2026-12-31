@@ -1,0 +1,4 @@
+72/72 expected SRT starts and inverse mappings match M01.02B
+15/15 boundary and gap checks passed
+44100 Hz: per-clip rounding error in samples -470 absolute-boundary rounding error in samples 0
+48000 Hz: per-clip rounding error in samples 400 absolute-boundary rounding error in samples 0

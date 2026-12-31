@@ -1,0 +1,14 @@
+vfr [{'codec_name': 'h264', 'width': 1280, 'height': 720, 'time_base': '1/12800', 'duration': '11.960000'}] 300
+vietsub [{'codec_name': 'h264', 'width': 1280, 'height': 720, 'time_base': '1/16000', 'duration': '291.233000'}] 8737
+vfr
+vietsub
+1x-1
+1x-2
+1x-3
+0.8x-1
+0.8x-2
+0.8x-3
+1.25x-1
+1.25x-2
+1.25x-3
+complete

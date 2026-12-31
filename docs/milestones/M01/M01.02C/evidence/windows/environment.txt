@@ -1,0 +1,18 @@
+2026-12-31T20:10:50.6212186+07:00
+7.7.1
+10.0.26200
+13th Gen Intel(R) Core(TM) i7-13650HX
+name, driver_version
+NVIDIA GeForce RTX 4050 Laptop GPU, 610.88
+rustc 1.101.0 (4fe83d837 2026-12-22)
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+uv 0.13.14 (4cfccfead 2026-12-10 x86_64-pc-windows-msvc)
+Python 3.12.13
+PyAV None
+ffmpeg version 9.0.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 9.0.1-essentials_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers
+159.0.4402.78
+SetupMetrics
+host peak working set bytes 35004416
+name = "tauri"
+version = "2.13.1"

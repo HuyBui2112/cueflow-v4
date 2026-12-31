@@ -1,0 +1,5 @@
+Python 3.12.16 PyAV 19.1.0 {'libavutil': (61, 19, 100), 'libavcodec': (63, 24, 100), 'libavformat': (63, 16, 100), 'libavdevice': (63, 5, 100), 'libavfilter': (12, 8, 100), 'libswscale': (10, 5, 100), 'libswresample': (7, 6, 100)}
+ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+frames 300 time_base 1/1000
+open 100 P50 ms 40.313 P95 ms 65.279
+reuse 100 P50 ms 34.305 P95 ms 59.321

@@ -1,0 +1,50 @@
+vfr interval P50/P95 [16.9, 18.1]
+vietsub interval P50/P95 [16.9, 18.1]
+source,phase,n,match,same,same_silent,timeout,wrong,superseded,stale,wrong_frames,p50_ms,p95_ms
+vfr,warm,5,5,0,0,0,0,0,0,0,5.4,12.2
+vfr,even,30,30,0,0,0,0,0,0,0,4.1,10.9
+vfr,random,30,30,0,0,0,0,0,0,0,3.95,12.7
+vfr,drag,200,174,0,0,0,0,26,0,0,5.15,14.0
+vfr,release,10,2,10,8,0,0,0,0,0,19.7,19.8
+vfr,same,1,0,1,1,0,0,0,0,0,,
+vfr,boundary,3,3,1,0,0,0,0,0,0,11.1,16.9
+vfr,preroll,9,9,0,0,0,0,0,0,0,3.7,5.2
+vietsub,warm,5,5,0,0,0,0,0,0,0,50.4,54.1
+vietsub,even,30,30,0,0,0,0,0,0,0,34.8,68.2
+vietsub,random,30,30,0,0,0,0,0,0,0,38.0,72.2
+vietsub,drag,200,30,0,0,0,0,170,0,0,6.85,14.3
+vietsub,release,10,10,0,0,0,0,0,0,0,55.6,83.5
+vietsub,same,1,0,1,1,0,0,0,0,0,,
+
+1 9
+videoDelta 9 -13.1 14.7
+audioDelta 9 -8.46 16.52
+cueDelta 9 0.7 6.8
+av 9 0.44 8.74
+lastLeftToPulse 9 34.2 55.3
+dropped ['0', '0', '0']
+0.8 9
+videoDelta 9 17.7 40.2
+audioDelta 9 -6.61 29.72
+cueDelta 9 0.1 5.6
+av 9 -30.43 -10.48
+lastLeftToPulse 9 138.9 139.2
+dropped ['0', '0', '0']
+1.25 9
+videoDelta 9 8.8 31.2
+audioDelta 9 14.58 36.65
+cueDelta 9 1.7 6.2
+av 9 -12.52 7.32
+lastLeftToPulse 9 55.6 104.3
+dropped ['0', '0', '0']
+play,last_left_pts,first_right_pts,gap_ms,past_out_callbacks,dropped
+1x-1,4019.9999999999995,7940,22.8,1,0
+1x-2,4019.9999999999995,7940,13.3,1,0
+1x-3,4019.9999999999995,7940,24.6,1,0
+0.8x-1,3940,7940,86.4,0,0
+0.8x-2,4000,7940,17.0,0,0
+0.8x-3,4000,7940,17.4,0,0
+1.25x-1,4000,7940,16.7,0,0
+1.25x-2,3940,7940,57.0,0,0
+1.25x-3,4000,7940,23.5,0,0
+
