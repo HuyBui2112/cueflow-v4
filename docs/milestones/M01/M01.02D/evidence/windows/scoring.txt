@@ -1,0 +1,11 @@
+PASS synthetic repeated cues, crossing cut, source links, normalization, invalid JSON and exit
+SRT 116 60 [34, 16] Counter({'paired': 28, 'multiple': 14, 'unpaired': 3, 'short': 3, 'boundary': 2})
+ocr960 Counter({'text': 132, 'no_box': 48}) 356.758 3.964
+['ocr960', 88783, 33, 42, 320, 210, 0.65625, 210, 0, 2, 13, 13, 9, 270.33, 203.67]
+ocr960 midpoint 32 30 11 319
+ocr960 Counter({'exact_seen': 30, 'different': 1, 'not_sampled': 1, 'no_box': 1, 'cut': 1})
+ocr1280 Counter({'text': 136, 'no_box': 44}) 662.56 7.3618
+['ocr1280', 88783, 33, 45, 320, 172, 0.5375, 172, 0, 4, 15, 13, 7, 290.43, 204.71]
+ocr1280 midpoint 32 29 13 319
+ocr1280 Counter({'exact_seen': 30, 'different': 2, 'not_sampled': 1, 'cut': 1})
+['asr', 86840, 15, 22, 277, 13, 0.04693, 13, 0, 0, 10, 4, 3, 0.33, 164]
