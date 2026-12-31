@@ -1,0 +1,24 @@
+
+> @cueflow/workspace@ verify E:\Dev\Projects\social-media\cueflow-v4
+> pnpm check && pnpm lint && pnpm test
+
+
+> @cueflow/workspace@ check E:\Dev\Projects\social-media\cueflow-v4
+> pnpm --filter @cueflow/desktop check && cargo check --workspace
+
+
+> @cueflow/desktop@ check E:\Dev\Projects\social-media\cueflow-v4\apps\desktop
+> tsc
+
+   Compiling cueflow-desktop v4.0.1 (E:\Dev\Projects\social-media\cueflow-v4\apps\desktop\src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.62s
+
+> @cueflow/workspace@ lint E:\Dev\Projects\social-media\cueflow-v4
+> eslint apps/desktop/src apps/desktop/vite.config.ts && prettier --check . && cargo fmt --all --check
+
+Checking formatting...
+[warn] docs/milestones/M01/M01.02A/README.md
+[warn] docs/product/PRODUCT.md
+[warn] Code style issues found in 2 files. Run Prettier with --write to fix.
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.

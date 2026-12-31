@@ -1,0 +1,3 @@
+[ffv1 @ 000001671c1799c0] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+[ffv1 @ 0000017d1b54a840] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+[ffv1 @ 00000167b56593c0] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead

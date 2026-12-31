@@ -1,0 +1,33 @@
+Checking formatting...
+[warn] docs/milestones/M01/M01.02B/REPORT-M01.02B.md
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+rustfmt exit 0
+
+> @cueflow/workspace@ test E:\Dev\Projects\social-media\cueflow-v4
+> cargo test --workspace
+
+   Compiling cueflow-desktop v4.0.1 (E:\Dev\Projects\social-media\cueflow-v4\apps\desktop\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.59s
+     Running unittests src\lib.rs (target\debug\build\cueflow-core/77d28a41d75b4bb6\out\cueflow_core-77d28a41d75b4bb6.exe)
+
+running 1 test
+test label_includes_workspace_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\build\cueflow-desktop/61d24973c7578b4c\out\cueflow_desktop-61d24973c7578b4c.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cueflow_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test exit 0
+warning: in the working copy of 'docs/milestones/M01/M01.02B/TASK-M01.02B.md', LF will be replaced by CRLF the next time Git touches it
+Checking formatting...
+All matched files use Prettier code style!

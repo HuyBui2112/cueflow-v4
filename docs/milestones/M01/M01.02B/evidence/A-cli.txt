@@ -1,0 +1,13 @@
+FFmpeg 0.8 [4000, 5000, 6000] [4000, 5000, 6000] [4000, 5000, 6000] 10000 10000.0 ['0.000000', '0.000000']
+[matroska @ 0x7fea84000f40] Timestamps are unset in a packet for stream 1. This is deprecated and will stop working in the future. Fix your code to set the timestamps properly
+[matroska @ 0x7fea84000f40] Encoder did not produce proper pts, making some up.
+MLT 0.8 [4000, 5000, 6000] [4000] [4000] 10000 10000.0 ['0.000000', '0.000000']
+FFmpeg 1 [3200, 4000, 4800] [3200, 4000, 4800] [3200, 4000, 4800] 8000 8000.0 ['0.000000', '0.000000']
+[matroska @ 0x7f3ad4000f40] Timestamps are unset in a packet for stream 1. This is deprecated and will stop working in the future. Fix your code to set the timestamps properly
+[matroska @ 0x7f3ad4000f40] Encoder did not produce proper pts, making some up.
+MLT 1 [3200, 4000, 4800] [3200] [3200] 8000 8000.0 ['0.000000', '0.000000']
+FFmpeg 1.25 [2560, 3200, 3840] [2560, 3200, 3840] [2560, 3200, 3840] 6400 6400.0 ['0.000000', '0.000000']
+[matroska @ 0x7f59ac000f40] Timestamps are unset in a packet for stream 1. This is deprecated and will stop working in the future. Fix your code to set the timestamps properly
+[matroska @ 0x7f59ac000f40] Encoder did not produce proper pts, making some up.
+[consumer avformat] error with audio encode: -541478725 (frame 160)
+MLT 1.25 [2560, 3200, 3840] [2560] [2560] 6400 6400.0 ['0.000000', '0.000000']

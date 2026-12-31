@@ -1,0 +1,238 @@
+ffmpeg -nostdin -loglevel error -y -f rawvideo -s 320x180 -pixel_format gray -framerate 25 -i pipe:0 -pix_fmt yuv420p -c:v ffv1 v.mkv
+ffmpeg -nostdin -loglevel error -y -i v.mkv -i a.wav -filter_complex [0:v]trim=start=0:end=4,settb=1/1000000,setpts=(PTS-STARTPTS)/0.8,fps=25[v0];[1:a]atrim=start=0:end=4,asetpts=PTS-STARTPTS,asetrate=38400,aresample=48000[a0];[0:v]trim=start=8:end=12,settb=1/1000000,setpts=(PTS-STARTPTS)/0.8,fps=25[v1];[1:a]atrim=start=8:end=12,asetpts=PTS-STARTPTS,asetrate=38400,aresample=48000[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -c:v ffv1 -c:a pcm_s16le FFmpeg0.8.mkv
+ffmpeg -nostdin -loglevel error -y -i FFmpeg0.8.mkv -an -vf scale=1:1,format=gray -fps_mode passthrough -f rawvideo -
+ffmpeg -nostdin -loglevel error -y -i FFmpeg0.8.mkv -vn -ac 1 -ar 48000 -f s16le -
+ffprobe -loglevel error -show_streams -of json FFmpeg0.8.mkv
+FFmpeg 0.8 [4000, 5000, 6000] [4000, 5000, 6000] [4000, 5000, 6000] 10000 10000.0 ['0.000000', '0.000000']
+ffprobe -loglevel error -select_streams v -show_frames -show_entries frame=pts_time,nb_samples -of json FFmpeg0.8.mkv
+ffprobe -loglevel error -select_streams a -show_frames -show_entries frame=pts_time,nb_samples -of json FFmpeg0.8.mkv
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile timeline.mlt -consumer avformat:MLT0.8.nut vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffmpeg -nostdin -loglevel error -y -i MLT0.8.nut -an -vf scale=1:1,format=gray -fps_mode passthrough -f rawvideo -
+ffmpeg -nostdin -loglevel error -y -i MLT0.8.nut -vn -ac 1 -ar 48000 -f s16le -
+ffprobe -loglevel error -show_streams -of json MLT0.8.nut
+MLT 0.8 [4000, 5000, 6000] [4000, 5000, 6000] [4000, 5000, 6000] 10000 10000.0 ['0.000000', '0.000000']
+ffprobe -loglevel error -select_streams v -show_frames -show_entries frame=pts_time,nb_samples -of json MLT0.8.nut
+ffprobe -loglevel error -select_streams a -show_frames -show_entries frame=pts_time,nb_samples -of json MLT0.8.nut
+ffmpeg -nostdin -loglevel error -y -i v.mkv -i a.wav -filter_complex [0:v]trim=start=0:end=4,settb=1/1000000,setpts=(PTS-STARTPTS)/1,fps=25[v0];[1:a]atrim=start=0:end=4,asetpts=PTS-STARTPTS,asetrate=48000,aresample=48000[a0];[0:v]trim=start=8:end=12,settb=1/1000000,setpts=(PTS-STARTPTS)/1,fps=25[v1];[1:a]atrim=start=8:end=12,asetpts=PTS-STARTPTS,asetrate=48000,aresample=48000[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -c:v ffv1 -c:a pcm_s16le FFmpeg1.mkv
+ffmpeg -nostdin -loglevel error -y -i FFmpeg1.mkv -an -vf scale=1:1,format=gray -fps_mode passthrough -f rawvideo -
+ffmpeg -nostdin -loglevel error -y -i FFmpeg1.mkv -vn -ac 1 -ar 48000 -f s16le -
+ffprobe -loglevel error -show_streams -of json FFmpeg1.mkv
+FFmpeg 1 [3200, 4000, 4800] [3200, 4000, 4800] [3200, 4000, 4800] 8000 8000.0 ['0.000000', '0.000000']
+ffprobe -loglevel error -select_streams v -show_frames -show_entries frame=pts_time,nb_samples -of json FFmpeg1.mkv
+ffprobe -loglevel error -select_streams a -show_frames -show_entries frame=pts_time,nb_samples -of json FFmpeg1.mkv
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile timeline.mlt -consumer avformat:MLT1.nut vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffmpeg -nostdin -loglevel error -y -i MLT1.nut -an -vf scale=1:1,format=gray -fps_mode passthrough -f rawvideo -
+ffmpeg -nostdin -loglevel error -y -i MLT1.nut -vn -ac 1 -ar 48000 -f s16le -
+ffprobe -loglevel error -show_streams -of json MLT1.nut
+MLT 1 [3200, 4000, 4800] [3200, 4000, 4800] [3200, 4000, 4800] 8000 8000.0 ['0.000000', '0.000000']
+ffprobe -loglevel error -select_streams v -show_frames -show_entries frame=pts_time,nb_samples -of json MLT1.nut
+ffprobe -loglevel error -select_streams a -show_frames -show_entries frame=pts_time,nb_samples -of json MLT1.nut
+ffmpeg -nostdin -loglevel error -y -i v.mkv -i a.wav -filter_complex [0:v]trim=start=0:end=4,settb=1/1000000,setpts=(PTS-STARTPTS)/1.25,fps=25[v0];[1:a]atrim=start=0:end=4,asetpts=PTS-STARTPTS,asetrate=60000,aresample=48000[a0];[0:v]trim=start=8:end=12,settb=1/1000000,setpts=(PTS-STARTPTS)/1.25,fps=25[v1];[1:a]atrim=start=8:end=12,asetpts=PTS-STARTPTS,asetrate=60000,aresample=48000[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -c:v ffv1 -c:a pcm_s16le FFmpeg1.25.mkv
+ffmpeg -nostdin -loglevel error -y -i FFmpeg1.25.mkv -an -vf scale=1:1,format=gray -fps_mode passthrough -f rawvideo -
+ffmpeg -nostdin -loglevel error -y -i FFmpeg1.25.mkv -vn -ac 1 -ar 48000 -f s16le -
+ffprobe -loglevel error -show_streams -of json FFmpeg1.25.mkv
+FFmpeg 1.25 [2560, 3200, 3840] [2560, 3200, 3840] [2560, 3200, 3840] 6400 6400.0 ['0.000000', '0.000000']
+ffprobe -loglevel error -select_streams v -show_frames -show_entries frame=pts_time,nb_samples -of json FFmpeg1.25.mkv
+ffprobe -loglevel error -select_streams a -show_frames -show_entries frame=pts_time,nb_samples -of json FFmpeg1.25.mkv
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile timeline.mlt -consumer avformat:MLT1.25.nut vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffmpeg -nostdin -loglevel error -y -i MLT1.25.nut -an -vf scale=1:1,format=gray -fps_mode passthrough -f rawvideo -
+ffmpeg -nostdin -loglevel error -y -i MLT1.25.nut -vn -ac 1 -ar 48000 -f s16le -
+ffprobe -loglevel error -show_streams -of json MLT1.25.nut
+MLT 1.25 [2560, 3200, 3840] [2560, 3200, 3840] [2560, 3200, 3840] 6400 6400.0 ['0.000000', '0.000000']
+ffprobe -loglevel error -select_streams v -show_frames -show_entries frame=pts_time,nb_samples -of json MLT1.25.nut
+ffprobe -loglevel error -select_streams a -show_frames -show_entries frame=pts_time,nb_samples -of json MLT1.25.nut
+ffmpeg -v error -nostdin -y -i v.mkv -vf fps=50,select=lt(mod(n\,4)\,2) -fps_mode passthrough -c:v ffv1 variable.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json variable.mkv
+ffmpeg -v error -nostdin -y -i variable.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i variable.mkv -i 44100.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/0.8[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,asetrate=35280,aresample=44100[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/0.8[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,asetrate=35280,aresample=44100[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.4988662131519274 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3983, 5067, 6067]
+edges [Fraction(3984, 1), Fraction(5068, 1), Fraction(6068, 1)] [3983, 5067, 6067]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 44100.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/0.8[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,atempo=0.8[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/0.8[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,atempo=0.8[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.48299319727891155 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3953, 3965, 5042, 6037]
+edges [Fraction(3984, 1), Fraction(5068, 1), Fraction(6068, 1)] [3953, 5042, 6037]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=44100 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [4000, 5040, 6040]
+edges [Fraction(3960, 1), Fraction(5000, 1), Fraction(6000, 1)] [4000, 5040, 6040]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=44100 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [4131, 5171, 6171]
+edges [Fraction(3960, 1), Fraction(5000, 1), Fraction(6000, 1)] [4131, 5171, 6171]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 44100.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/1[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,asetrate=44100,aresample=44100[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/1[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,asetrate=44100,aresample=44100[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.4965986394557823 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3187, 4054, 4854]
+edges [Fraction(3187, 1), Fraction(4054, 1), Fraction(4854, 1)] [3187, 4054, 4854]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 44100.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/1[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,atempo=1[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/1[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,atempo=1[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.4965986394557823 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3163, 4034, 4831, 4837]
+edges [Fraction(3187, 1), Fraction(4054, 1), Fraction(4854, 1)] [3163, 4034, 4831]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=44100 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3200, 4040, 4840]
+edges [Fraction(3160, 1), Fraction(4000, 1), Fraction(4800, 1)] [3200, 4040, 4840]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=44100 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3292, 4132, 4932]
+edges [Fraction(3160, 1), Fraction(4000, 1), Fraction(4800, 1)] [3292, 4132, 4932]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 44100.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/1.25[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,asetrate=55125,aresample=44100[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/1.25[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,asetrate=55125,aresample=44100[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.4988662131519274 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [2549, 3243, 3883]
+edges [Fraction(2550, 1), Fraction(3243, 1), Fraction(3883, 1)] [2549, 3243, 3883]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 44100.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/1.25[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,atempo=1.25[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/1.25[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,atempo=1.25[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.4965986394557823 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [2531, 3228, 3868]
+edges [Fraction(2550, 1), Fraction(3243, 1), Fraction(3883, 1)] [2531, 3228, 3868]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=44100 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [2560, 3240, 3880]
+edges [Fraction(2520, 1), Fraction(3200, 1), Fraction(3840, 1)] [2560, 3240, 3880]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=44100 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 44100
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [2645, 2804, 3325, 3482, 3965]
+edges [Fraction(2520, 1), Fraction(3200, 1), Fraction(3840, 1)] [2645, 3325, 3965]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 48000.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/0.8[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,asetrate=38400,aresample=48000[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/0.8[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,asetrate=38400,aresample=48000[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.4166666666666667 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3983, 5067, 6067]
+edges [Fraction(3984, 1), Fraction(5068, 1), Fraction(6068, 1)] [3983, 5067, 6067]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 48000.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/0.8[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,atempo=0.8[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/0.8[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,atempo=0.8[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.5 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3955, 3965, 5044, 6051]
+edges [Fraction(3984, 1), Fraction(5068, 1), Fraction(6068, 1)] [3955, 5044, 6051]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [4000, 5040, 6040]
+edges [Fraction(3960, 1), Fraction(5000, 1), Fraction(6000, 1)] [4000, 5040, 6040]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [4121, 5160, 5404, 6160]
+edges [Fraction(3960, 1), Fraction(5000, 1), Fraction(6000, 1)] [4121, 5160, 6160]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 48000.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/1[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,asetrate=48000,aresample=48000[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/1[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,asetrate=48000,aresample=48000[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.3958333333333333 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3187, 4054, 4854]
+edges [Fraction(3187, 1), Fraction(4054, 1), Fraction(4854, 1)] [3187, 4054, 4854]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 48000.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/1[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,atempo=1[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/1[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,atempo=1[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.3958333333333333 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3165, 4033, 4836]
+edges [Fraction(3187, 1), Fraction(4054, 1), Fraction(4854, 1)] [3165, 4033, 4836]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3200, 4040, 4840]
+edges [Fraction(3160, 1), Fraction(4000, 1), Fraction(4800, 1)] [3200, 4040, 4840]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [3282, 4122, 4922]
+edges [Fraction(3160, 1), Fraction(4000, 1), Fraction(4800, 1)] [3282, 4122, 4922]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 48000.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/1.25[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,asetrate=60000,aresample=48000[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/1.25[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,asetrate=60000,aresample=48000[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.4791666666666667 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [2549, 3243, 3883]
+edges [Fraction(2550, 1), Fraction(3243, 1), Fraction(3883, 1)] [2549, 3243, 3883]
+ffmpeg -v error -nostdin -y -i variable.mkv -i 48000.wav -filter_complex [0:v]trim=start=0.013:end=4.013,settb=AVTB,setpts=(PTS-13000)/1.25[v0];[1:a]atrim=start=0.013:end=4.013,asetpts=PTS-STARTPTS,atempo=1.25[a0];[0:v]trim=start=7.973:end=11.973,settb=AVTB,setpts=(PTS-7973000)/1.25[v1];[1:a]atrim=start=7.973:end=11.973,asetpts=PTS-STARTPTS,atempo=1.25[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a] -map [v] -map [a] -fps_mode passthrough -enc_time_base:v 1/1000 -c:v ffv1 -c:a pcm_s16le out.mkv
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.5 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [2536, 3227, 3867]
+edges [Fraction(2550, 1), Fraction(3243, 1), Fraction(3883, 1)] [2536, 3227, 3867]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [2560, 3240, 3880]
+edges [Fraction(2520, 1), Fraction(3200, 1), Fraction(3840, 1)] [2560, 3240, 3880]
+melt -silent -profile E:\Dev\Projects\social-media\cueflow-v4\docs\milestones\M01\M01.02B\tmpvaetg8y1\profile edit.mlt -consumer avformat:out.mkv vcodec=ffv1 acodec=pcm_s16le ar=48000 real_time=-1
+ffprobe -v error -select_streams v -show_entries stream=time_base:frame=pts -of json out.mkv
+ffprobe -v error -select_streams a -show_entries stream=sample_rate:frame=pts_time,nb_samples -of json out.mkv
+audio clock max ms 0.0 rate 48000
+ffmpeg -v error -nostdin -y -i out.mkv -vf scale=1:1,format=gray -fps_mode passthrough -enc_time_base:v 1/1000 -f rawvideo -
+ffmpeg -v error -nostdin -y -i out.mkv -ac 1 -ar 48000 -f s16le -
+raw [2638, 2795, 3318, 3473, 3958, 4115]
+edges [Fraction(2520, 1), Fraction(3200, 1), Fraction(3840, 1)] [2638, 3318, 3958]

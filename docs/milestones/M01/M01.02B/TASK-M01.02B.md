@@ -1,6 +1,6 @@
-# Giao Claude Code · M01.02B · Thử nghiệm trên Windows
+# Giao Codex · M01.02B · Thử nghiệm trên Windows
 
-Đọc PRODUCT.md và README.md trước. Chỉ làm trong thư mục thử nghiệm độc lập trên ổ E. Không thay đổi code ứng dụng, media gốc hoặc cài toàn hệ thống. Ghi lại phiên bản công cụ và thành phần thiếu. Không tải video cá nhân lên mạng.
+Đọc [PRODUCT.md](../../../product/PRODUCT.md), [README.md](../M01.02A/README.md), [test.py](../M01.02A/test.py) và [evidence](../M01.02A/evidence/) trước. Chỉ làm trong thư mục thử nghiệm độc lập trên ổ E. Không thay đổi code ứng dụng, media gốc hoặc cài toàn hệ thống. Ghi lại phiên bản công cụ và thành phần thiếu. Không tải video cá nhân lên mạng.
 
 1. Chạy lại test.py và lưu cả stderr. Nếu thiếu melt, tách riêng nhánh FFmpeg và ghi rõ phần bỏ qua. Kiểm tra đủ 18 mốc khi có hai engine. Điều tra cảnh báo MLT với PCM và container khác, giữ log trước và sau.
 2. Mở rộng bộ thử bằng video có timestamp biến thiên và âm thanh 44,1/48 kHz. Thử tốc độ 0,8×, 1×, 1,25×. Đặt thêm điểm cắt lệch biên frame và thử giữ cao độ. Dùng PTS nguồn và số hữu tỉ làm chuẩn. Ghi quy tắc làm tròn, không giả định VFR có fps cố định.

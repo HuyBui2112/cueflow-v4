@@ -1,0 +1,39 @@
+[ffv1 @ 0000026fa0ada1c0] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+[ffv1 @ 000001527308a940] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+[ffv1 @ 000002ba4a18aac0] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+FF 44100 0.8 0
+FF 44100 0.8 1
+MLT 44100 0.8 0
+[ffv1 @ 0000022add399840] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+MLT 44100 0.8 1
+[ffv1 @ 0000019eadb8b240] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+FF 44100 1 0
+FF 44100 1 1
+MLT 44100 1 0
+[ffv1 @ 00000217e01790c0] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+MLT 44100 1 1
+[ffv1 @ 000001742d3bb440] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+FF 44100 1.25 0
+FF 44100 1.25 1
+MLT 44100 1.25 0
+[ffv1 @ 000001e78d189580] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+MLT 44100 1.25 1
+[ffv1 @ 000001e2a9b8b240] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+FF 48000 0.8 0
+FF 48000 0.8 1
+MLT 48000 0.8 0
+[ffv1 @ 000001de8e30b240] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+MLT 48000 0.8 1
+[ffv1 @ 000001fa613a9440] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+FF 48000 1 0
+FF 48000 1 1
+MLT 48000 1 0
+[ffv1 @ 0000016d3b0990c0] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+MLT 48000 1 1
+[ffv1 @ 000001528aa4ba80] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+FF 48000 1.25 0
+FF 48000 1.25 1
+MLT 48000 1.25 0
+[ffv1 @ 000001be083f66c0] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead
+MLT 48000 1.25 1
+[ffv1 @ 0000021bf558b240] The "dc" option is deprecated: deprecated; use intra_dc_precision for MPEG-2 instead

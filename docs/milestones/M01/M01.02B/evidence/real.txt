@@ -1,0 +1,12 @@
+vietsub [{'codec_name': 'h264', 'codec_type': 'video', 'width': 1280, 'height': 720, 'r_frame_rate': '30/1', 'start_time': '0.000000', 'duration': '291.233000'}, {'codec_name': 'aac', 'codec_type': 'audio', 'sample_rate': '44100', 'r_frame_rate': '0/0', 'start_time': '0.000000', 'duration': '291.247664'}] [{'codec_name': 'pcm_f32le', 'codec_type': 'audio', 'sample_rate': '44100', 'r_frame_rate': '0/0', 'duration': '291.247664'}]
+vietsub [{'codec_name': 'ffv1', 'codec_type': 'video', 'width': 1280, 'height': 720, 'r_frame_rate': '30/1', 'start_time': '0.000000'}, {'codec_name': 'pcm_s16le', 'codec_type': 'audio', 'sample_rate': '44100', 'r_frame_rate': '0/0', 'start_time': '0.000000'}] (0.722, 164794368, 0, 0, 10)
+frames samples max_audio_clock_error_ms 180 264630 0.4988662131519274
+vietsub 287 60 88200 [120] 352860
+vietsub 2 60 88200 [0] 0
+vietsub 145 60 88200 [60] 176430
+long [{'codec_name': 'h264', 'codec_type': 'video', 'width': 1920, 'height': 1080, 'r_frame_rate': '30/1', 'start_time': '0.000000', 'duration': '6050.133333'}, {'codec_name': 'aac', 'codec_type': 'audio', 'sample_rate': '44100', 'r_frame_rate': '0/0', 'start_time': '0.000000', 'duration': '6050.132993'}] embedded
+long [{'codec_name': 'ffv1', 'codec_type': 'video', 'width': 1920, 'height': 1080, 'r_frame_rate': '30/1', 'start_time': '0.000000'}, {'codec_name': 'pcm_s16le', 'codec_type': 'audio', 'sample_rate': '44100', 'r_frame_rate': '0/0', 'start_time': '0.000000'}] (1.133, 371007488, 0, 0, 16)
+frames samples max_audio_clock_error_ms 180 264600 0.4965986394557823
+long 6046 60 88200 [120] 352800
+long 2 60 88200 [0] 0
+long 3025 60 88200 [60] 176400

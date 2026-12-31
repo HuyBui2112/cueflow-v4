@@ -1,0 +1,32 @@
+2026-12-31T19:49:35.5315273+07:00
+7.7.1
+
+Caption                : Microsoft Windows 11 Home Single Language
+Version                : 10.0.26200
+TotalVisibleMemorySize : 16478072
+
+13th Gen Intel(R) Core(TM) i7-13650HX
+name, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 4050 Laptop GPU, 6141 MiB, 610.88
+uv 0.13.14 (4cfccfead 2026-12-10 x86_64-pc-windows-msvc)
+Python 3.12.13
+C:/Program Files/Shotcut\ffmpeg.exe
+ffmpeg version n8.1.2-34-g9b6c8969e0 Copyright (c) 2000-2026 the FFmpeg developers
+built with gcc 16.1.0 (Rev5, Built by MSYS2 project)
+configuration: --prefix=/d/a/shotcut/shotcut/build/Shotcut --disable-static --disable-doc --enable-gpl --enable-version3 --enable-shared --enable-runtime-cpudetect --enable-libtheora --enable-libvorbis --enable-libmp3lame --enable-libx264 --enable-libx265 --enable-libvpx --enable-libopus --enable-libvpl --enable-libdav1d --enable-libaom --disable-decoder=libaom_av1 --enable-libsvtav1 --enable-libwebp --enable-libzimg --disable-vulkan --disable-vaapi --enable-libvmaf --disable-w32threads
+C:/Program Files/Shotcut\ffprobe.exe
+ffprobe version n8.1.2-34-g9b6c8969e0 Copyright (c) 2007-2026 the FFmpeg developers
+built with gcc 16.1.0 (Rev5, Built by MSYS2 project)
+configuration: --prefix=/d/a/shotcut/shotcut/build/Shotcut --disable-static --disable-doc --enable-gpl --enable-version3 --enable-shared --enable-runtime-cpudetect --enable-libtheora --enable-libvorbis --enable-libmp3lame --enable-libx264 --enable-libx265 --enable-libvpx --enable-libopus --enable-libvpl --enable-libdav1d --enable-libaom --disable-decoder=libaom_av1 --enable-libsvtav1 --enable-libwebp --enable-libzimg --disable-vulkan --disable-vaapi --enable-libvmaf --disable-w32threads
+C:/Program Files/Shotcut\melt.exe
+melt.exe 7.41.0
+Copyright (C) 2002-2026 Meltytech, LLC
+<https://www.mltframework.org/>
+
+  - avformat
+  - avformat-novalidate
+  - timewarp
+  - avformat
+.gitignore:7:*.log	docs/milestones/M01/M01.02A/cli.log
+.gitignore:7:*.log	docs/milestones/M01/M01.02A/final.log
+
