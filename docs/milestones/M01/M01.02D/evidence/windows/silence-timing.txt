@@ -1,5 +1,0 @@
-Combined Timing:
-  ASR:           92 ms
-  Alignment:     35 ms
-  Total:         127 ms
-  Words aligned: 2
