@@ -1,6 +1,6 @@
 # Dữ liệu CueFlow V4 từ kinh nghiệm V1–V3
 
-Ngày 02/01/2027. PO đã duyệt 35 quyết định trong bảy nhóm và sáu nguyên tắc A1–A6. [Mục 6](#6-quyết-định-sau-phản-biện) liên kết các quy tắc và ca đối chiếu. Tên trường là minh họa. Chưa thiết kế ERD, schema hoặc cơ chế nhập tự động dữ liệu cũ.
+Ngày 02/01/2027. PO đã duyệt 35 quyết định trong bảy nhóm và sáu nguyên tắc A1–A6. [Mục 6](#6-quyết-định-sau-phản-biện) liên kết các quy tắc và ca đối chiếu. Tên trường là minh họa. Xem [đề xuất ERD và thiết kế database](database/README.md). Chưa thiết kế cơ chế nhập tự động dữ liệu cũ.
 
 **Khuyến nghị chính** — Cho phép bắt đầu bằng một Project trống, nhập nguồn một lần, dùng ở nhiều tài liệu. Mỗi lần dùng có vùng thời gian và thiết lập riêng. Trong Vietsub, giữ được đường đi từ bằng chứng tiếng gốc tới lời Việt đã duyệt và từ lời đó tới từng cue xuất bản. Đếm file hay ghép theo số thứ tự cue đều không đủ để khôi phục quan hệ này.
 
@@ -249,4 +249,4 @@ Ví dụ thiết kế dùng lại A–B–C trong [Video Editor](video-editor.md
 
 ### Ranh giới của vòng duyệt này
 
-Chưa chuyển sang ERD hoặc thiết kế database. Chưa chốt nhập project V1–V3, ngưỡng hiệu năng, chu kỳ tự lưu, thời hạn giữ backup, khả năng tiếp tục của từng engine hoặc quyền gửi dữ liệu đến nhà cung cấp cụ thể. Không có quyết định triển khai TTS, Motion Studio, hệ plugin hay Server. Các ca kiểm tra ở bốn tài liệu đều là tiêu chí đề nghị, cần kiểm chứng riêng khi có triển khai.
+Chưa chốt nhập project V1–V3, ngưỡng hiệu năng, chu kỳ tự lưu, thời hạn giữ backup, khả năng tiếp tục của từng engine hoặc quyền gửi dữ liệu đến nhà cung cấp cụ thể. Không có quyết định triển khai TTS, Motion Studio, hệ plugin hay Server. Các ca kiểm tra ở bốn tài liệu đều là tiêu chí đề nghị, cần kiểm chứng riêng khi có triển khai.
