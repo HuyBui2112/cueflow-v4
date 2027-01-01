@@ -1,6 +1,6 @@
 # Video Editor — Mô hình dữ liệu bản dựng
 
-**Bản đề xuất ngày 01/01/2027, chờ PO duyệt E1–E6.** Phạm vi là dữ liệu và hành vi biên tập. Chưa chọn media engine, schema lưu trữ hoặc mở rộng phạm vi triển khai.
+**PO đã duyệt E1–E6 ngày 01/01/2027.** Phạm vi phê duyệt là sáu quyết định ở mục 7. Chi tiết triển khai vẫn là đề xuất. Chưa chọn media engine hay schema lưu trữ.
 
 ## 1. Một bản dựng đi qua các Studio như thế nào?
 
@@ -89,7 +89,7 @@ end = start + (keepOut − keepIn) / r
 - Dùng µs nguyên cho mốc do người dùng nhập, tốc độ ppm dương, FPS phân số. Giữ số hữu tỉ chính xác cho biên suy ra từ PTS, phép chia tốc độ và chuỗi điểm nối, kể cả khi lưu rồi mở lại. Không ép điểm tách về µs nếu làm lệch biên. Kiểm tra tràn và truyền số lớn qua IPC dưới dạng chuỗi số nguyên hoặc cặp tử và mẫu an toàn.
 - Khoảng [đầu, cuối) gồm đầu, loại cuối. Tại điểm cắt thông thường, clip bên phải sở hữu mốc. Với VFR tìm frame có PTS ≤ S < PTS kế tiếp theo thứ tự trình chiếu. Dùng thời lượng trình chiếu hợp lệ cho frame cuối. Nếu thiếu căn cứ thì báo chưa xác định. Không suy từ FPS trung bình.
 - Chỉ làm tròn ở biên tiêu thụ, gần nhất và hòa chọn số chẵn. Với thời gian tính bằng giây, số mẫu audio bằng round(end × Hz) − round(start × Hz). Đổi SRT sang ms theo biên tuyệt đối. Báo cue co về 0. Không đẩy các cue sau để bù.
-- Tua xem, xuất hình và truy xuất bằng chứng dùng cùng phép ánh xạ. Đề xuất lấy frame phủ biên trái khi xuất như khi xem. Cần duyệt trước khi coi đây là tiêu chí nghiệm thu VFR. Tốc độ biến thiên, đảo chiều và giữ nguyên cao độ chưa được quyết định.
+- Theo E4, tua xem, xuất hình và truy xuất bằng chứng dùng cùng phép ánh xạ. Khi xuất lấy frame phủ biên trái như khi xem. Chưa đo độ chính xác trên VFR. Tốc độ biến thiên, đảo chiều và giữ nguyên cao độ chưa được quyết định.
 
 ### Ví dụ tính tay để PO đối chiếu
 
@@ -147,9 +147,9 @@ Sau xác nhận, tạo revision phụ đề mới. Giữ bản cũ cùng nguồn
 | V08. R2 dùng S1 dựa trên R1, sau đó sửa đoạn giữa  | Mở được cả R1 và R2. Cue cũ giữ nguyên tới khi xác nhận. Từ chối phụ thuộc vòng thực.                     |
 | V09. Video chỉ có ảnh, tiêu đề và nhạc             | Có thể lưu và dựng mà không tạo tập phim, phụ đề hoặc job nhận dạng.                                      |
 
-## 7. Sáu quyết định xin PO duyệt
+## 7. Quyết định đã duyệt
 
-| Mã  | Đề nghị                                                                                                | Tác động                                                                              |
+| Mã  | Quyết định                                                                                             | Tác động                                                                              |
 | --- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | E1  | Một Timeline Document cho mỗi bản dựng độc lập. Cho tạo bản riêng từ vùng chọn.                        | Tùy ý chia đoạn, dùng lại media. Khi sửa bản gốc, bản tách riêng không tự đổi.        |
 | E2  | Thứ tự track điều khiển lớp hình. Cùng track chỉ chồng khi có chuyển cảnh.                             | Cắt nối dễ dự đoán. Muốn chồng hình tự do thì thêm track.                             |

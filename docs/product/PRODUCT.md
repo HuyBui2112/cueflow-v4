@@ -30,6 +30,8 @@ Ngày 01/01/2027, PO đã duyệt [P1–P5](../architecture/project-asset-librar
 
 ### Đơn vị làm việc và vai trò của Video Editor
 
+Ngày 01/01/2027, PO đã duyệt [E1–E6](../architecture/video-editor.md#7-quyết-định-đã-duyệt) về bản dựng độc lập, thứ tự lớp, dồn đoạn, ánh xạ thời gian, nguồn nhận dạng và cập nhật phiên bản giữa các Studio.
+
 Trong quy trình Vietsub, người dùng tổ chức công việc theo **đoạn dựng**. Đây là phần nội dung người dùng chọn xử lý cùng nhau, có thể dài một phần tập, trọn một tập hoặc trải qua nhiều tập. Người dùng quyết định điểm cắt theo mạch cảnh và hội thoại. Khoảng 20–30 phút là thói quen làm việc của PO, không phải giới hạn thời lượng hay quy tắc chia tự động.
 
 Một dự án có thể kết hợp video tổng hợp và các tập lẻ phát hành sau đó. Người dùng có thể chia video dài thành nhiều đoạn, bỏ intro rồi nối các tập ngắn, hoặc xử lý ngay một tập mới dù chỉ dài vài phút. Không suy ra số tập từ thời lượng hay số tệp.
@@ -59,7 +61,7 @@ Tích hợp hai chức năng **OCR burned-in subtitles** và **Speech to text** 
 3. Di chuyển riêng thư mục dự án. Đăng ký lại vào thư viện và kiểm tra liên kết ngoài. Database dự án không mang theo media nguồn.
 4. Đóng khi đang nhận dạng. Mở lại và tiếp tục từ điểm đã lưu, không tạo câu trùng hoặc chạy ngầm sau khi đóng.
 5. Kiểm tra cùng đoạn cắt ở tốc độ 0,8×, 1× và 1,25×, gồm video có tốc độ khung hình biến đổi. Đo sai lệch giữa preview, SRT và bản xuất. Ghi số đo trước khi chốt ngưỡng.
-6. Sửa bản dựng đã dùng làm phụ đề. Cần thống nhất cách cập nhật phiên bản trước khi viết chức năng này. Đề xuất giữ bản đã dùng cho tới khi người dùng chọn cập nhật.
+6. Sửa bản dựng đã dùng làm phụ đề. Theo E6, giữ phụ đề trên phiên bản đã dùng, cho xem ảnh hưởng và chỉ cập nhật sau khi người dùng xác nhận.
 
 ## 5. M01.02 — Khảo sát ban đầu
 

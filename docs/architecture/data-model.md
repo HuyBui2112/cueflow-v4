@@ -68,7 +68,7 @@ Nếu cần tra cứu tập, đề xuất gắn nhãn tập cho các khoảng n�
 
 ### Media, bản dựng và lần sử dụng
 
-Xem [mô hình Video Editor](video-editor.md) để đối chiếu quan hệ Track, Clip, Layer, quy tắc thời gian và cách cập nhật phụ đề sau khi sửa bản dựng. Các quyết định E1–E6 đang chờ PO duyệt.
+PO đã duyệt [E1–E6 về Video Editor](video-editor.md#7-quyết-định-đã-duyệt) ngày 01/01/2027. Xem [đề xuất Subtitle Studio](subtitle-studio.md) về cách áp dụng các quyết định này khi xử lý phụ đề.
 
 PO đã duyệt [P1–P5 về Project và Asset Library](project-asset-library.md#7-quyết-định-đã-duyệt) ngày 01/01/2027. Asset bao gồm cả tệp nguồn bên ngoài và media do Project tạo để dùng lại. Tách AssetVersion và MediaBinding là phương án kỹ thuật để thực hiện các quyết định này.
 
@@ -132,7 +132,7 @@ Nghiệp vụ như kiểm tra vùng trim, quyền duyệt và tính phụ thuộ
 
 - Tách undo/redo trong phiên, phiên bản nghiệp vụ cần truy vết và backup khôi phục sự cố. Lưu bản đã duyệt bất biến. Khi sửa tạo bản kế tiếp. Không bắt buộc nhân bản toàn bộ Project mỗi lần gõ.
 - Khi lưu, so revision gốc với đầu nhánh hiện tại. Nếu đã đổi, giữ kết quả để so sánh hoặc tạo nhánh. Áp dụng cả với hai tab và worker trả muộn. Ghi kết quả và cập nhật trạng thái trong cùng giao dịch khi có thể.
-- Đề xuất khi dựng thay đổi sau khi làm phụ đề, tiếp tục mở được bản cũ, hiển thị vùng khác biệt và cho cập nhật có xác nhận. Không tự dời cue đã duyệt. Cần PO chốt hành vi này.
+- Theo E6, khi bản dựng thay đổi, tiếp tục mở được bản cũ, hiển thị vùng khác biệt và cho cập nhật có xác nhận. Không tự dời cue đã duyệt.
 - Tách trạng thái tiến trình, quyết định duyệt, độ cập nhật và khả năng truy cập nguồn. Một bản dịch có thể đã duyệt cho phiên bản cũ, cần rà cho bản mới và đồng thời thiếu video để xem lại.
 
 ## 5. Kiểm tra khả năng chuyển giao
@@ -158,11 +158,10 @@ Nếu sau này nhập dữ liệu cũ, cần đối chiếu số lượng nguồ
 
 ## 6. Thứ tự PO cần quyết định
 
-| Ưu tiên | Câu hỏi                                            | Khuyến nghị và ảnh hưởng                                                                                                                            |
-| ------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1       | Sau khi bản dựng thay đổi, phụ đề theo bản nào?    | Ghim phiên bản làm căn cứ, cập nhật thủ công sau khi xem khác biệt. Giảm nguy cơ mất công duyệt, cần giữ bản cũ còn tham chiếu.                     |
-| 2       | Visual và Voice có được dịch khác nghĩa không?     | Giữ một lời duyệt chung theo V3. Nếu cần biên soạn hai lời khác nhau thì cần hai luồng duyệt riêng.                                                 |
-| 3       | Có cho bắt đầu chỉ bằng ASR?                       | Cho chọn mốc rõ ràng, giữ provenance khi OCR đến sau. Không tự đổi mốc giữa chừng.                                                                  |
-| 4       | Khi nào cần lưu nguyên văn SRT và nhập project cũ? | Đề nghị lưu snapshot văn bản phục vụ đối chiếu khi nhập, luôn tham chiếu media. Chốt riêng nhu cầu đọc project V1–V3 trước khi thiết kế chuyển đổi. |
+| Ưu tiên | Câu hỏi                                            | Khuyến nghị và ảnh hưởng                                                                                                                   |
+| ------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1       | Visual và Voice có được dịch khác nghĩa không?     | Giữ một lời duyệt chung theo V3. Nếu cần biên soạn hai lời khác nhau thì cần hai luồng duyệt riêng.                                        |
+| 2       | Có cho bắt đầu chỉ bằng ASR?                       | Cho chọn mốc rõ ràng, lưu nguồn mốc khi OCR đến sau. Không tự đổi mốc giữa chừng.                                                          |
+| 3       | Khi nào cần lưu nguyên văn SRT và nhập project cũ? | Đề nghị lưu văn bản phục vụ đối chiếu khi nhập, luôn tham chiếu media. Chốt riêng nhu cầu đọc project V1–V3 trước khi thiết kế chuyển đổi. |
 
 Đề nghị chốt hai câu đầu trước khi định nghĩa schema. Bước kế tiếp là đối chiếu một đoạn thực có nhiều nguồn, thoại lệch OCR và sửa sau duyệt với mô hình này.
