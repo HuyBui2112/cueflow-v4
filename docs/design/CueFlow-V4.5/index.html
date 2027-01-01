@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CueFlow V4.5 · Video Editor</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <strong><i data-icon="logo"></i>CueFlow</strong
+      ><span class="tag">V4.5</span><em></em> <span>Việt Nam từ trên cao</span
+      ><small> / </small><b>Video Editor</b>
+      <div class="space"></div>
+      <small class="demo">Bản thử · Lưu trong phiên</small>
+      <button data-act="help" title="Phím tắt (?)" data-icon="keys"></button>
+      <button
+        data-act="reset"
+        title="Khôi phục bố cục"
+        data-icon="pane"
+      ></button>
+      <button id="export" data-act="export" data-icon="export">Xuất SRT</button>
+    </header>
+    <main>
+      <section id="library">
+        <div class="bar">
+          <b data-icon="folder">Kho media</b>
+          <div class="space"></div>
+          <button data-act="import" data-icon="plus" class="tint">Nhập</button>
+        </div>
+        <input
+          id="files"
+          type="file"
+          accept="image/*,video/*,audio/*"
+          multiple
+          hidden
+        />
+        <label class="search"
+          ><i data-icon="search"></i
+          ><input
+            id="query"
+            placeholder="Tìm trong dự án"
+            aria-label="Tìm trong dự án"
+        /></label>
+        <div id="categories" class="tabs"></div>
+        <div class="list">
+          <div class="row">
+            <small id="count"></small>
+            <div class="space"></div>
+            <button
+              data-act="view"
+              title="Đổi kiểu hiển thị"
+              data-icon="list"
+            ></button>
+          </div>
+          <div id="tiles"></div>
+        </div>
+      </section>
+      <div
+        class="size"
+        data-size="left"
+        tabindex="0"
+        role="separator"
+        aria-label="Chiều rộng kho media"
+      ></div>
+      <section id="preview">
+        <div class="bar">
+          <button
+            data-act="left"
+            title="Ẩn hoặc hiện kho media"
+            data-icon="side"
+          ></button
+          ><b>Bản dựng 01</b>
+          <div class="space"></div>
+          <label class="pick" title="Nguồn xem"
+            ><i data-icon="eye"></i
+            ><select id="picture" aria-label="Nguồn xem">
+              <option>Thành phẩm</option>
+              <option>Hình gốc</option>
+              <option>Hình sạch</option>
+              <option>Đối chiếu OCR</option>
+            </select></label
+          >
+          <label class="pick" title="Nguồn nghe"
+            ><i data-icon="volume"></i
+            ><select id="listen" aria-label="Nguồn nghe">
+              <option>Bản phối</option>
+              <option>Tiếng gốc</option>
+              <option>Lời gốc</option>
+              <option>Nhạc nền</option>
+            </select></label
+          >
+          <button
+            data-act="right"
+            title="Ẩn hoặc hiện thuộc tính"
+            data-icon="side"
+          ></button>
+        </div>
+        <div id="stage">
+          <div id="frame">
+            <div id="image"></div>
+            <div id="guide"></div>
+            <div id="caption"></div>
+          </div>
+        </div>
+        <div id="transport" class="bar">
+          <div class="time">
+            <output id="time"></output><small id="total"></small>
+          </div>
+          <div class="row">
+            <button
+              data-act="prev"
+              title="Lùi 1 khung (←)"
+              data-icon="prev"
+            ></button
+            ><button
+              id="play"
+              data-act="play"
+              title="Phát hoặc dừng (Space)"
+              data-icon="play"
+            ></button
+            ><button
+              data-act="next"
+              title="Tiến 1 khung (→)"
+              data-icon="next"
+            ></button>
+          </div>
+          <div class="row">
+            <select id="speed" aria-label="Tốc độ xem">
+              <option>0.5×</option>
+              <option selected>1×</option>
+              <option>1.5×</option>
+              <option>2×</option>
+            </select>
+            <button
+              data-act="safe"
+              data-icon="safe"
+              title="Vùng an toàn"
+            ></button>
+            <button
+              data-act="focus"
+              data-icon="full"
+              title="Tập trung (F)"
+            ></button>
+          </div>
+        </div>
+      </section>
+      <div
+        class="size"
+        data-size="right"
+        tabindex="0"
+        role="separator"
+        aria-label="Chiều rộng thuộc tính"
+      ></div>
+      <section id="inspector"></section>
+      <div
+        class="size"
+        data-size="bottom"
+        tabindex="0"
+        role="separator"
+        aria-label="Chiều cao timeline"
+      ></div>
+      <section id="timeline">
+        <div id="tools" class="bar"></div>
+        <div id="scroll"><div id="bed"></div></div>
+      </section>
+    </main>
+    <footer>
+      <span id="info"></span>
+      <div class="space"></div>
+      <span id="source"></span><em></em>1920 × 1080 <em></em>30 fps
+    </footer>
+    <dialog>
+      <div class="bar">
+        <b>Phím tắt và thao tác</b>
+        <div class="space"></div>
+        <button data-act="close" data-icon="close" title="Đóng"></button>
+      </div>
+      <p>Space · Phát / dừng　 ← → · Lùi / tiến một khung</p>
+      <p>S · Tách clip　 Delete · Xóa　 M · Đánh dấu</p>
+      <p>Ctrl+Z / Y · Hoàn tác / làm lại　 F · Tập trung</p>
+      <p>
+        Nhấn vào ảnh để nối clip. Kéo cạnh clip để trim, kéo thân để di chuyển.
+        Kéo đường phân cách để chỉnh panel hoặc chiều cao track. Nhấp đúp để đặt
+        lại.
+      </p>
+      <p>
+        Chọn ◇ tại các mốc khác nhau rồi đổi giá trị để thử nội suy tuyến tính.
+        Nhấn vào dấu vàng trên clip để về đúng mốc.
+      </p>
+      <p>
+        Ảnh, chữ gốc và sóng âm mẫu chỉ minh họa. Nhập audio hoặc video cục bộ
+        để thử nghe. Tải lại trang sẽ đặt lại bản dựng. Chỉ bố cục được ghi nhớ.
+      </p>
+    </dialog>
+    <div role="status" id="toast"></div>
+    <script src="icons.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>
