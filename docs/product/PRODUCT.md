@@ -38,6 +38,10 @@ Một dự án có thể kết hợp video tổng hợp và các tập lẻ phá
 
 Video Editor hoạt động độc lập. Người dùng có thể cắt ghép, chỉnh tốc độ, xử lý hình và tiếng trước khi làm phụ đề, chuyển bản dựng trực tiếp sang Subtitle Studio rồi tiếp tục hoàn thiện video trong Video Editor. Việc dựng video không yêu cầu tạo phụ đề. Cách tổ chức này cũng phù hợp với hướng mở rộng sang dựng video do AI tạo hoặc kết hợp lời đọc tổng hợp sau này.
 
+### Subtitle Studio
+
+Ngày 01/01/2027, PO đã duyệt [S1–S6](../architecture/subtitle-studio.md#7-quyết-định-đã-duyệt). Giữ từng lần nhận và nguyên văn SRT, đối chiếu nhiều–nhiều, mặc định dùng OCR và cho chọn ASR. Visual và Voice dùng chung lời đã duyệt, có thể chia cue độc lập và liên kết từng cặp mốc đầu. Theo dõi tiến độ theo đơn vị lời và bằng chứng chưa xử lý. Duyệt theo phiên bản, phân biệt bản nháp với bản hoàn tất và cho chọn gốc thời gian khi nhập, xuất.
+
 ## 3. Đề xuất cho bản Vietsub đầu tiên
 
 Tích hợp hai chức năng **OCR burned-in subtitles** và **Speech to text** từ mã nguồn [Subtitle Edit](https://github.com/SubtitleEdit/subtitleedit) vào bước OCR/ASR. Giữ phương thức hoạt động, model và tùy chọn cấu hình của Subtitle Edit. Chỉ điều chỉnh giao diện, cách khởi chạy và trao đổi dữ liệu với CueFlow. Giữ khả năng nhập SRT riêng cho từng track.

@@ -1,6 +1,6 @@
 # Subtitle Studio — Từ bằng chứng đến hai bản phụ đề
 
-**Đề xuất S1–S6 chờ PO duyệt** · 01/01/2027. Phạm vi gồm dữ liệu, thao tác và quy tắc chuyển giao giữa các bước. Chưa triển khai nhận dạng, dịch tự động, TTS hay database.
+**PO đã duyệt S1–S6 ngày 01/01/2027.** Phạm vi phê duyệt là sáu quyết định ở mục 7. Chi tiết kỹ thuật còn là đề xuất. Chưa triển khai nhận dạng, dịch tự động, TTS hay database.
 
 ## 1. Những gì đã chốt
 
@@ -75,18 +75,18 @@ Người kiểm định xác nhận nhóm O7 + O8 ↔ A4. Khi dịch vẫn thấ
 
 ### SRT và thời gian
 
-- Nhập SRT bằng tham chiếu theo P1. Đề nghị giữ thêm nguyên văn đã đọc và thông tin encoding trong dữ liệu kiểm định. Giữ số gốc kể cả khi trùng. Với lỗi giải mã, báo lỗi và cho chọn lại encoding. Không nhận ký tự thay thế như kết quả đã xác minh.
+- Nhập SRT bằng tham chiếu theo P1. Theo S1, giữ nguyên văn đã đọc cùng thông tin encoding trong dữ liệu kiểm định. Giữ số gốc kể cả khi trùng. Với lỗi giải mã, báo lỗi và cho chọn lại encoding. Không nhận ký tự thay thế như kết quả đã xác minh.
 - Khi nhập, chọn mốc theo timeline, theo đầu vùng chọn hoặc theo nguồn. Mốc theo nguồn cần chọn lần đặt clip nếu dùng lặp. Mốc theo vùng cần cộng điểm đầu vùng. Không áp tốc độ lần nữa cho SRT đã tính theo timeline.
 - Lưu mốc cue theo µs và tham chiếu phép ánh xạ chính xác của E4. Khoảng gồm đầu, loại cuối. Giữ bản thô khi thời gian sai, báo vị trí lỗi thay vì tự sắp xếp hoặc bỏ câu. Không kéo dài cue qua clip khác chỉ để đủ thời lượng đọc.
 - Khi xuất, ghi rõ gốc thời gian toàn timeline hoặc đầu vùng. Đánh số lại riêng từng tệp từ 1. Đổi biên tuyệt đối theo gốc đã chọn sang ms, làm tròn gần nhất, hòa chọn chẵn. Báo khoảng âm, đảo hoặc co về 0. Không tự đẩy các câu sau. Câu vắt qua vùng xuất cần được rà trước khi cắt.
 
-## 5. Quy tắc kế thừa cần PO xác nhận
+## 5. Áp dụng S1–S6 và các quy tắc kế thừa
 
 ### Kiểm định và dịch
 
 1. Đối chiếu cả hai chiều theo nghĩa trong cảnh. Gần nhau về thời gian chỉ tạo gợi ý. Giữ lặp có chủ ý, tiếng đệm, chữ trên hình và câu chỉ nghe thấy. Khi nguồn mâu thuẫn, ghi rõ phần đã xem hoặc nghe, phần còn thiếu.
 2. Mặc định dùng OCR đã kiểm định làm mốc dịch. Cho chọn ASR khi thiếu OCR hoặc bổ sung câu thiếu theo bằng chứng. Ghi lại nguồn của từng mốc. OCR đến sau không tự đổi mốc đang dùng. Khóa ID, thứ tự và timing ở bước dịch, duyệt. Muốn sửa mốc gốc thì quay lại kiểm định và tạo revision mới.
-3. Xác định đối thoại, nội tâm hay lời dẫn. Lưu người nói, người nghe, người được nhắc, cách tự xưng và gọi theo hai chiều. Rà lại khi đổi cảnh, người nghe hoặc hồi tưởng. Chỉ dùng tri thức đã duyệt phù hợp với mốc câu chuyện. Mô hình Knowledge chi tiết sẽ xét riêng.
+3. Xác định đối thoại, nội tâm hay lời dẫn. Lưu người nói, người nghe, người được nhắc, cách tự xưng và gọi theo hai chiều. Rà lại khi đổi cảnh, người nghe hoặc hồi tưởng. Chỉ dùng tri thức đã duyệt phù hợp với mốc câu chuyện. Xem [đề xuất về tri thức và ngữ cảnh](knowledge-context.md).
 4. Duyệt cả phần không có cảnh báo. Kiểm tra vai, ý định, phủ định, điều kiện, tên, số, mức độ và sắc thái. Đọc riêng từng mốc và đọc liền cả lượt. Một phần bị trả lại giữ lý do và chặn hoàn tất nhóm đó. Sửa phần nào thì rà lại phần ấy và những câu phụ thuộc.
 
 ### Biên tập Visual và Voice
@@ -124,9 +124,9 @@ Người kiểm định xác nhận nhóm O7 + O8 ↔ A4. Khi dịch vẫn thấ
 | T09. Cập nhật bản dựng có điểm cắt qua câu      | Xem lại bản cũ được, thấy các phần bằng chứng bị cắt, không tự chia lời theo thời lượng.             |
 | T10. Xuất hai SRT có số cue khác nhau           | Mỗi tệp đánh số riêng. Không lẫn ghi chú. Kiểm tra gốc thời gian, khoảng co về 0 và phạm vi đã chọn. |
 
-## 7. Sáu quyết định xin PO duyệt
+## 7. Quyết định đã duyệt
 
-| Mã  | Phương án                                                                                                       | Hệ quả                                                                     |
+| Mã  | Quyết định                                                                                                      | Hệ quả                                                                     |
 | --- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | S1  | Một tài liệu có bốn vai trò track, giữ từng lần nhận và nguyên văn SRT đã đọc.                                  | Có thể đối chiếu sau khi tệp ngoài thay đổi. Tốn thêm dung lượng văn bản.  |
 | S2  | Ghép OCR và ASR nhiều–nhiều, giữ phần chưa khớp. Mặc định dùng OCR, cho chọn ASR hoặc bổ sung mốc có căn cứ.    | Làm được khi thiếu một nguồn. Người dùng quyết định trường hợp mơ hồ.      |

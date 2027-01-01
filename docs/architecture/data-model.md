@@ -1,6 +1,6 @@
 # Dữ liệu CueFlow V4 từ kinh nghiệm V1–V3
 
-Bản đề xuất để PO duyệt ngày 01/01/2027. Phạm vi gồm đối tượng nghiệp vụ, quan hệ, quy tắc và ca nghiệm thu dự kiến. Chưa có quyết định về schema, định dạng file project hay nhập tự động dữ liệu cũ.
+Ngày 01/01/2027. PO đã duyệt P1–P5, E1–E6 và S1–S6. [Mục 6](#6-phạm-vi-chờ-duyệt) tổng hợp bốn nhóm đề xuất tiếp theo. Các trường minh họa dưới đây phục vụ thảo luận nghiệp vụ. Chưa chốt schema, định dạng file project hay nhập tự động dữ liệu cũ.
 
 **Khuyến nghị chính** — Cho phép bắt đầu bằng một Project trống, nhập nguồn một lần, dùng ở nhiều tài liệu. Mỗi lần dùng có vùng thời gian và thiết lập riêng. Trong Vietsub, giữ được đường đi từ bằng chứng tiếng gốc tới lời Việt đã duyệt và từ lời đó tới từng cue xuất bản. Đếm file hay ghép theo số thứ tự cue đều không đủ để khôi phục quan hệ này.
 
@@ -72,29 +72,30 @@ PO đã duyệt [E1–E6 về Video Editor](video-editor.md#7-quyết-định-đ
 
 PO đã duyệt [P1–P5 về Project và Asset Library](project-asset-library.md#7-quyết-định-đã-duyệt) ngày 01/01/2027. Asset bao gồm cả tệp nguồn bên ngoài và media do Project tạo để dùng lại. Tách AssetVersion và MediaBinding là phương án kỹ thuật để thực hiện các quyết định này.
 
-| Đối tượng                   | Thuộc tính chính                                                                                                                   | Quan hệ và trách nhiệm                                                                                                                                         |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Asset                       | id, kind, category, locator, fingerprint?, size, mtime, duration?, streams, availability                                           | Một nguồn ngoài có nhiều lần sử dụng. Đường dẫn có thể đổi. Dung lượng và mtime hỗ trợ kiểm tra, không đủ chứng minh hai file giống nhau.                      |
-| SourceGroup? / MediaBinding | groupId, originalAssetId / target, role, assetId, streamIndex?, offsetUs, version, active                                          | Nhóm các biến thể đồng bộ khi cần. Mỗi binding có đúng một đích. Giữ tối đa một lựa chọn mặc định cho mỗi đích và vai trò. Không giới hạn số track trộn tiếng. |
-| Timeline / Track            | documentRevisionId, timeBase, frameRate?, dimensions, trackOrder / id, type, order, muted, locked, hidden                          | Timeline là nội dung của tài liệu dựng. Track chứa nhiều clip. Thư viện hiển thị cả tài liệu chưa render bằng tham chiếu.                                      |
-| Clip                        | id, trackId, assetId hoặc documentRevisionId, stream?, originalRange, keepRange, timelineStart, speedOverride?, gain, muteEmbedded | Mỗi lần đặt có ID riêng. Giữ vùng chia gốc để nới trim. Cấm vòng tham chiếu bản dựng kể cả gián tiếp.                                                          |
-| StartLink / Layer           | memberIds, anchor, offsets / id, kind, interval, box, coordinateSpace, group?, style, contentRef?, flags                           | Liên kết chỉ tác động điểm đầu. Lớp hiển thị có thể dùng cue hoặc nguồn ảnh. Lưu hệ tọa độ và kích thước gốc để đổi độ phân giải.                              |
-| SpeedChange                 | targetId, oldPpm, newPpm, revisionId, changedAt                                                                                    | Truy lại tốc độ hiệu lực khi sinh phụ đề, đo thoại hoặc xuất. Tốc độ phát xem thử là trạng thái xem riêng.                                                     |
+| Đối tượng                   | Thuộc tính chính                                                                                                                          | Quan hệ và trách nhiệm                                                                                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Asset                       | id, projectId, displayName, kind, category, origin, currentVersionId                                                                      | Tài nguyên dạng tệp trong kho, có thể là nguồn nhập hoặc kết quả cần giữ.                                                                                      |
+| AssetVersion                | id, assetId, locator, fingerprint?, size, mtime, duration?, streams, availability, producerRef?                                           | Vị trí có thể đổi. Kích thước và mtime chỉ giúp tìm ứng viên. Muốn thay nội dung phải xét phạm vi sử dụng theo P4.                                             |
+| SourceGroup? / MediaBinding | groupId, originalAssetId / target, role, versionId, streamIndex?, offsetUs, active                                                        | Nhóm các biến thể đồng bộ khi cần. Mỗi binding có đúng một đích. Giữ tối đa một lựa chọn mặc định cho mỗi đích và vai trò. Không giới hạn số track trộn tiếng. |
+| Timeline / Track            | documentRevisionId, timeBase, frameRate?, dimensions, trackOrder / id, type, order, muted, locked, hidden                                 | Timeline là nội dung của tài liệu dựng. Track chứa nhiều clip. Thư viện hiển thị cả tài liệu chưa render bằng tham chiếu.                                      |
+| Clip                        | id, trackId, assetVersionId hoặc documentRevisionId, stream?, originalRange, keepRange, timelineStart, speedOverride?, gain, muteEmbedded | Mỗi lần đặt có ID riêng. Giữ vùng chia gốc để nới trim. Cấm vòng tham chiếu bản dựng kể cả gián tiếp.                                                          |
+| StartLink / Layer           | memberIds, anchor, offsets / id, kind, interval, box, coordinateSpace, group?, style, contentRef?, flags                                  | Liên kết chỉ tác động điểm đầu. Lớp hiển thị có thể dùng cue hoặc nguồn ảnh. Lưu hệ tọa độ và kích thước gốc để đổi độ phân giải.                              |
+| SpeedChange                 | targetId, oldPpm, newPpm, revisionId, changedAt                                                                                           | Truy lại tốc độ hiệu lực khi sinh phụ đề, đo thoại hoặc xuất. Tốc độ phát xem thử là trạng thái xem riêng.                                                     |
 
 Một SRT ngoài có thể vừa là Asset trong kho vừa là căn cứ cho một bản nhập phụ đề. Chỉnh cue tạo dữ liệu mới trong Project. Khi dùng timeline chưa xuất, danh mục chỉ cần hiển thị Document và revision tương ứng, tránh tạo bản sao có thể sửa độc lập.
 
 ### Phụ đề, ngữ cảnh và duyệt
 
-| Đối tượng           | Thuộc tính chính                                                                                                                         | Quan hệ và trách nhiệm                                                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SubtitleSet / Track | documentRevisionId, basisRevisionId, languagePair, brief / id, role, language, stage, origin                                             | Vai trò OCR, ASR, Visual, Voice độc lập với giai đoạn raw, validated, translated, edited. Không bắt buộc đủ bốn track khi mới nhập.                               |
-| SourceCapture       | id, assetId?, inputRevisionId?, method, engine?, model?, settings?, originalName?, encoding?, rawTextRef, diagnostics                    | Giữ đầu vào thô và lỗi parse kể cả khi chưa tạo được cue. Lưu văn bản nguồn cần đối chiếu trong project theo chính sách PO duyệt. Không sao chép media hay model. |
-| Cue                 | id, trackRevisionId, originalIndex?, order, startUs, endUs, text, sceneId?, turnId?, sentenceId?, repeated?, visualOnly?, pronunciation? | Chỉ số SRT được sinh lại lúc xuất. Khi split/merge tạo ID mới và liên hệ về các cue trước. Giữ timing cũ qua revision.                                            |
-| Alignment           | id, fromCueRefs[], toCueRefs[], method, status, evidenceRefs                                                                             | Cho phép 1–1, 1–n, n–1, n–n và chưa ghép. Trỏ đúng phiên bản. Chồng thời gian chỉ tạo gợi ý.                                                                      |
-| Scene / Turn        | id, range, context / id, sceneId, speaker?, addresseeIds, mentionedIds, mode, sourceCueRefs                                              | Phân biệt người nói, người nghe, người được nhắc. Cho phép chưa biết. Phân biệt đối thoại, độc thoại nội tâm, lời dẫn.                                            |
-| KnowledgeRevision   | id, entryKey, kind, value, scope, sourceItemId?, sourceRevisionId, evidence, reviewId                                                    | Tên, biệt danh, thuật ngữ, quan hệ, cách tự xưng và gọi người đối diện theo chiều và bối cảnh. Ghi danh sách phiên bản thực dùng khi dịch.                        |
-| TranslationUnit     | id, sourceCueRefs, turnId?, approvedTextRevisionId?, visualOnly, notes                                                                   | Một đơn vị nghĩa có lời Việt chung. Các cue đầu ra liên hệ tới một hoặc nhiều đơn vị theo thứ tự.                                                                 |
-| Finding / Review    | targetRef, interval?, code, severity, evidence, status / revisionId, reviewer, decision, reason?, at                                     | Cảnh báo và quyết định của người duyệt có lịch sử riêng. Thay chữ sau duyệt cần xét lại phần thay đổi. Từ chối phải lưu lý do.                                    |
+| Đối tượng           | Thuộc tính chính                                                                                                                         | Quan hệ và trách nhiệm                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| SubtitleSet / Track | documentRevisionId, basisRevisionId, languagePair, brief / id, role, language, stage, origin                                             | Vai trò OCR, ASR, Visual, Voice độc lập với giai đoạn raw, validated, translated, edited. Không bắt buộc đủ bốn track khi mới nhập.        |
+| SourceCapture       | id, assetId?, inputRevisionId?, method, engine?, model?, settings?, originalName?, encoding?, rawTextRef, diagnostics                    | Giữ đầu vào thô và lỗi parse kể cả khi chưa tạo được cue. Giữ nguyên văn SRT đã đọc theo S1. Không sao chép media hay model.               |
+| Cue                 | id, trackRevisionId, originalIndex?, order, startUs, endUs, text, sceneId?, turnId?, sentenceId?, repeated?, visualOnly?, pronunciation? | Chỉ số SRT được sinh lại lúc xuất. Khi split/merge tạo ID mới và liên hệ về các cue trước. Giữ timing cũ qua revision.                     |
+| Alignment           | id, fromCueRefs[], toCueRefs[], method, status, evidenceRefs                                                                             | Cho phép 1–1, 1–n, n–1, n–n và chưa ghép. Trỏ đúng phiên bản. Chồng thời gian chỉ tạo gợi ý.                                               |
+| Scene / Turn        | id, range, context / id, sceneId, speaker?, addresseeIds, mentionedIds, mode, sourceCueRefs                                              | Phân biệt người nói, người nghe, người được nhắc. Cho phép chưa biết. Phân biệt đối thoại, độc thoại nội tâm, lời dẫn.                     |
+| KnowledgeRevision   | id, entryKey, kind, value, scope, sourceItemId?, sourceRevisionId, evidence, reviewId                                                    | Tên, biệt danh, thuật ngữ, quan hệ, cách tự xưng và gọi người đối diện theo chiều và bối cảnh. Ghi danh sách phiên bản thực dùng khi dịch. |
+| TranslationUnit     | id, sourceCueRefs, turnId?, approvedTextRevisionId?, visualOnly, notes                                                                   | Một đơn vị nghĩa có lời Việt chung. Các cue đầu ra liên hệ tới một hoặc nhiều đơn vị theo thứ tự.                                          |
+| Finding / Review    | targetRef, interval?, code, severity, evidence, status / revisionId, reviewer, decision, reason?, at                                     | Cảnh báo và quyết định của người duyệt có lịch sử riêng. Thay chữ sau duyệt cần xét lại phần thay đổi. Từ chối phải lưu lý do.             |
 
 ### Công việc và đầu ra
 
@@ -116,12 +117,12 @@ Nghiệp vụ như kiểm tra vùng trim, quyền duyệt và tính phụ thuộ
 - Khi đổi tốc độ mặc định, tính lại các đoạn kế thừa và các điểm đặt thực sự bị dịch. Đoạn override giữ tốc độ riêng nhưng có thể đổi vị trí vì đoạn đứng trước. Phân biệt thay đổi nội dung, thay đổi timing và thay đổi bố cục.
 - Khi nguồn mất, giữ ID và toàn bộ vùng đã dùng. Nếu cùng tên nhưng khác nội dung, yêu cầu xác nhận thay nguồn. Nếu chỉ đổi vị trí và xác minh đúng nguồn, giữ nguyên duyệt. Nếu nội dung đổi, lưu lịch sử và chỉ đánh dấu kết quả phụ thuộc cần rà.
 
-### Quy trình Vietsub kế thừa từ V1–V3, đề nghị PO xác nhận cho V4
+### Quy trình Vietsub theo [S1–S6 đã duyệt](subtitle-studio.md#7-quyết-định-đã-duyệt)
 
 1. Xác định đúng tập, đoạn dựng và phiên bản. Kiểm tra hình tham chiếu, thoại và nền có cùng mốc và tốc độ. OCR đối chiếu hình, ASR đối chiếu tiếng của cùng đoạn. Nếu nhập SRT ngoài chưa biết mốc, ghi rõ chưa xác minh.
 2. Giữ riêng bản thô, bản sửa có bằng chứng và bản dịch. Phân biệt nghi vấn kiểu FrameVane với lỗi đã xem hoặc nghe xác nhận. Không tự xóa tiếng đệm, lặp có nghĩa, chữ chỉ xuất hiện trên hình hoặc câu chỉ nghe được. Lưu cả phần chưa ghép.
 3. Trước dịch, xác định cảnh, lượt, nhân vật, thuật ngữ và cách xưng hô hai chiều. Không đoán giới tính khi thiếu bằng chứng. Theo V3, tri thức theo tập chỉ lấy bản duyệt từ tập trước trong cùng trình tự. Với đoạn chứa nhiều tập, đề xuất xét mốc câu chuyện của từng cảnh để tránh dùng thông tin xuất hiện sau cảnh đó. Nếu chưa rõ trình tự, không tự suy ra từ tên tệp hay thứ tự dựng. Nếu sửa thứ tự hoặc đính chính, chỉ ra phiên dịch chịu ảnh hưởng, không viết lại lịch sử.
-4. Khi dịch và rà, giữ ID, thứ tự và timing OCR theo V3. Khi chỉ có ASR, đề nghị cho người dùng chọn ASR làm mốc như V1 và ghi lại lựa chọn. Duyệt cả câu không bị cảnh báo. Cho làm thủ công nếu không dùng AI.
+4. Khi dịch và rà, giữ ID, thứ tự và timing của mốc đã chọn. Ưu tiên OCR, cho chọn ASR hoặc bổ sung mốc có căn cứ theo S2. Duyệt cả câu không bị cảnh báo. Cho làm thủ công nếu không dùng AI.
 5. Sau duyệt, Visual và Voice dùng chung lời Việt. Có thể khác cách ghi số, phát âm, dấu câu và cách ngắt. Không tự diễn ý lại riêng cho Voice. Chữ chỉ để nhìn có thể không có Voice. Nếu cần đổi nghĩa, quay lại sửa lời chung rồi duyệt lại.
 6. Khi biên tập, cho tách/gộp trong cùng lượt theo nghĩa và nhịp thở, giữ biên ngoài của nhóm theo mặc định. Không vượt người nói, điểm cắt hoặc khoảng ngắt có chủ ý. Không làm mất phủ định, tên và số. Tận dụng khoảng trống hợp lệ trước khi rút lời. Mốc kết thúc sớm 120 ms và cách xử lý Vi/Xi cho CapCut chỉ là gợi ý rà theo profile cũ.
 7. Xuất hai SRT độc lập, giữ quan hệ trong Project vì SRT không mang được lịch sử, bằng chứng và ID ổn định. Ghi lại bản đầu vào, quy tắc làm tròn và cấu hình xuất.
@@ -156,12 +157,71 @@ Các ca sau là tiêu chí đề xuất, **chưa chạy**. Chúng cũng là các
 
 Nếu sau này nhập dữ liệu cũ, cần đối chiếu số lượng nguồn, track, cue, khoảng thời gian, quan hệ cha, lịch sử tốc độ, bản duyệt và trường chưa ánh xạ. Giữ ms của V1 khi quy đổi sang µs, kiểm tra đơn vị theo từng trường V2/V3. Không tự nâng trạng thái “đã duyệt” hoặc suy ra phiên bản cha khi dữ liệu cũ thiếu. Chưa xác minh độ đầy đủ trên các project thật của PO.
 
-## 6. Thứ tự PO cần quyết định
+## 6. Phạm vi chờ duyệt
 
-| Ưu tiên | Câu hỏi                                            | Khuyến nghị và ảnh hưởng                                                                                                                   |
-| ------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1       | Visual và Voice có được dịch khác nghĩa không?     | Giữ một lời duyệt chung theo V3. Nếu cần biên soạn hai lời khác nhau thì cần hai luồng duyệt riêng.                                        |
-| 2       | Có cho bắt đầu chỉ bằng ASR?                       | Cho chọn mốc rõ ràng, lưu nguồn mốc khi OCR đến sau. Không tự đổi mốc giữa chừng.                                                          |
-| 3       | Khi nào cần lưu nguyên văn SRT và nhập project cũ? | Đề nghị lưu văn bản phục vụ đối chiếu khi nhập, luôn tham chiếu media. Chốt riêng nhu cầu đọc project V1–V3 trước khi thiết kế chuyển đổi. |
+**Rà soát ngày 02/01/2027.** Đã mô tả cả bảy nhóm nghiệp vụ. P1–P5, E1–E6 và S1–S6 đã duyệt. Bốn nhóm bên dưới vẫn là đề xuất. Các ví dụ đối chiếu và cách xử lý ngoại lệ trong mục này giúp PO đánh giá 18 đề xuất, không bổ sung quyết định đã duyệt.
 
-Đề nghị chốt hai câu đầu trước khi định nghĩa schema. Bước kế tiếp là đối chiếu một đoạn thực có nhiều nguồn, thoại lệch OCR và sửa sau duyệt với mô hình này.
+| Nhóm                                                           | Việc PO cần xem xét                                                                      | Mối liên hệ với quyết định cũ                                 |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [K1–K4 · Tri thức, nhân vật và ngữ cảnh](knowledge-context.md) | Mốc tiết lộ, xưng hô hai chiều, lịch sử tri thức và ngữ cảnh agent được phép dùng        | Bảo vệ lời chung và duyệt đúng phạm vi theo S3, S5            |
+| [I1–I4 · Quan hệ giữa các Studio](studio-integration.md)       | Nơi sửa chính, chuyển vùng có mốc, vòng phụ thuộc, nhận thay đổi từng phần               | Áp dụng P4, E4–E6 và S6 khi đi từ dựng qua phụ đề rồi trở lại |
+| [R1–R5 · Lưu và khôi phục](revision-recovery.md)               | Nháp, undo, phiên bản, chống ghi đè, phục hồi và sao lưu                                 | Bảo vệ dữ liệu theo P1, P3, P5, giữ căn cứ duyệt theo S1, S5  |
+| [W1–W5 · Workflow, Job và Worker](workflow-execution.md)       | Phân công, chờ người duyệt, dừng và chạy tiếp, nhận kết quả đúng một lần, quyền truy cập | Thực hiện yêu cầu đóng workspace và cho phép dịch thủ công    |
+
+### Từ thao tác trong V4.5 đến dữ liệu cần giữ
+
+Đối chiếu [studio.js](../design/CueFlow-V4.5/studio.js), đặc biệt make, arrange, value, trim, paint và exportSrt. Mẫu dùng một bản dựng, bốn track và mốc 30 fps. Dữ liệu mẫu, số thứ tự mảng và giới hạn điều khiển không quyết định cấu trúc của ứng dụng.
+
+| Người dùng làm gì                                          | Nơi giữ dữ liệu                                                                                      | Điều phải còn đúng sau khi đóng mở lại                                                                                                                              |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Đổi kích thước panel, chiều cao track, zoom hoặc tìm kiếm  | Bố cục trên máy theo Studio và trạng thái xem theo tài liệu                                          | Không làm bản dựng có thay đổi chưa lưu. Chiều cao theo ID track để không chuyển nhầm khi đổi thứ tự.                                                               |
+| Kéo một tệp từ kho vào timeline hai lần                    | Hai lần đặt tham chiếu đúng phiên bản tài nguyên                                                     | Sắp xếp kho không đổi nguồn. Hai lần đặt có thể khác vùng giữ, lớp và âm lượng. “Đã dùng” được tính từ nơi dùng thực tế.                                            |
+| Đặt marker và chọn vùng để làm phụ đề                      | Đề nghị lưu marker biên tập theo revision timeline. Vùng bôi chọn là tạm thời cho tới khi giao việc. | Phân biệt marker tại thời điểm dựng với dấu gắn vào nội dung clip. Mặc định đề nghị giữ marker theo timeline. Nếu cần bám clip phải thể hiện rõ trước khi dồn đoạn. |
+| Trim, tách hoặc đổi tốc độ                                 | Clip giữ vùng chia, vùng dùng, vị trí đặt và tốc độ. Binding giữ độ lệch của từng luồng.             | Không cộng số giây đã cắt vào độ lệch thoại. Tốc độ xem và tốc độ sản xuất thay đổi độc lập.                                                                        |
+| Chỉnh màu, âm lượng, opacity, keyframe                     | Thuộc tính có chủ sở hữu cụ thể trên clip, lớp hoặc track. Keyframe dùng thời gian cục bộ theo E4.   | Dời clip giữ chuyển động. Khi trim qua hai keyframe, giữ giá trị tại biên mới. Đề nghị giữ đường cong gốc để nới trim khôi phục được chuyển động.                   |
+| Solo, đổi nguồn nghe, hiện vùng an toàn hoặc đối chiếu OCR | Trạng thái nghe và xem thử trên máy                                                                  | Không thay bản phối xuất hoặc nguồn nhận dạng đã chọn. Mute và ẩn dùng cho thành phẩm phải thể hiện riêng trên track.                                               |
+| Chỉnh câu trên timeline                                    | Phân biệt chữ tự tạo với Visual tham chiếu tài liệu                                                  | Chữ tự tạo thuộc bản dựng. Sửa lời Visual cần mở đúng cue và bản lời. Dời lớp hoặc đổi font không sửa timing kiểm định.                                             |
+| Xuất rồi nhập lại SRT                                      | Lần giao và lần nhập có nguồn gốc riêng                                                              | Giữ nguyên văn theo S1. Không nhận lại quyết định duyệt dựa vào tên, số cue hay chuỗi giống nhau.                                                                   |
+
+**Ví dụ kiểm tra đơn vị.** Clip lấy nguồn từ giây 10, phát ở 1,25×. Sau khi bỏ 2 giây đầu trên timeline, biên trái nguồn thành 12,5 giây. Luồng thoại trễ 0,2 giây thì tại biên mới đọc giây 12,3 của tệp thoại. Offset luồng vẫn là 0,2 giây. Không dùng phép cộng trực tiếp thời gian trên timeline như bản thử 1×.
+
+### Những danh tính phải phân biệt xuyên suốt
+
+- ID tài liệu trả lời “đang mở cái gì”, revision trả lời “lần đó đã dùng nội dung nào”. Đầu nhánh có thể đổi, căn cứ của lần giao thì giữ nguyên.
+- ID nguồn, phiên bản nội dung và lần đặt là ba thông tin khác nhau. Đổi đường dẫn đã xác minh chỉ đổi vị trí. Đổi nội dung cần xem ảnh hưởng. Cùng một nguồn dùng hai lần cần nhận diện đúng clip.
+- Bản tri thức, bản lời và lần duyệt có lịch sử riêng. Một quyết định đồng ý về nhân vật không duyệt thay lời dịch. Duyệt lời cũng không cấp quyền gửi dữ liệu ra bên ngoài.
+- Job tạo kết quả, tài liệu nhận kết quả, người dùng duyệt nội dung, tệp xuất được ghi thành công. Bốn sự kiện có thể xảy ra tại các thời điểm khác nhau. Không dùng một trạng thái hoàn tất chung.
+
+### Rà soát xuyên suốt một đoạn Vietsub
+
+Ví dụ thiết kế dùng lại A–B–C trong [Video Editor](video-editor.md). D1, D2 là phiên bản dựng. Sub1, Sub2 là phiên bản phụ đề. Đây là kịch bản để đối chiếu khi duyệt, chưa phải kết quả chạy ứng dụng.
+
+| Bước | Tình huống                                                                                        | Điều phải kiểm tra                                                                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | D1 có A dài 8 giây, B ở [8, 20), C ở [20, 30). Người dùng làm cảnh cuối trước.                    | Mốc truyện của cảnh đầu không đổi. Thông tin tiết lộ ở C không được đưa vào ngữ cảnh dịch B.                                                          |
+| 2    | Chọn B làm vùng nhập. OCR dùng hình gốc, ASR dùng thoại lệch +0,2 giây. Hai cue OCR khớp một ASR. | Giây 2 của vùng ứng với giây 10 trên D1, hình nguồn 12 và tiếng 11,8. Ghi theo clip và gốc vùng. Hai cue giữ ID riêng.                                |
+| 3    | Đóng khi nhận dạng còn dở, rồi mở lại với cùng nguồn đã chuyển ổ.                                 | Liên kết lại đúng nội dung một lần. Đối chiếu checkpoint và quyền lần thử. Không chạy lại phần đã nhận hoặc tự gửi lại yêu cầu phát sinh phí.         |
+| 4    | Người dùng sửa lời trong khi lần nhận dạng bổ sung trả muộn.                                      | Giữ nháp, nhận bản thô mới riêng. Duyệt lời tạo Sub1. Hai Visual và một Voice có thể trỏ cùng lời.                                                    |
+| 5    | D2 đổi tốc độ A từ 1,25× về 1× và dồn các đoạn. B chuyển đến [10, 22).                            | Câu B từng ở [10, 11) được đề nghị chuyển đến [12, 13). Giữ Sub1 theo D1. Chỉ tạo Sub2 theo D2 sau xác nhận. Không cộng lại độ lệch thoại vào cue.    |
+| 6    | Đính chính cách gọi ở cảnh C sau khi đã duyệt Sub2.                                               | Chỉ các lượt cùng phạm vi cần rà, kể cả lượt từng dùng quy tắc mặc định. Không tự thay tên trong B, không hủy duyệt lịch sử.                          |
+| 7    | Sau khi rà, xuất từ cùng một revision. Visual ghi được, Voice bị khóa.                            | Lần giao chưa đủ. Mở lại và thử riêng Voice từ đúng revision. Nếu lời đã đổi, tạo lần giao mới thay vì trộn hai bản.                                  |
+| 8    | Đặt Visual lên bản dựng mới, sao lưu và chuyển máy không mang theo media nguồn.                   | Xem được lời, lịch sử và liên kết phiên bản. Chỉ chặn phần cần nguồn. Báo thiếu trước khi nhận dạng hoặc render. Không khởi chạy job cũ ngoài ý muốn. |
+
+### Điều kiện giao và xử lý phần chưa hoàn tất
+
+Đây là cách kiểm tra chéo S5–S6 với các đề xuất K, I, R và W. Xét riêng phạm vi người dùng chọn giao. Không để một đoạn chưa làm ở cuối phim chặn phần đầu đã đủ điều kiện.
+
+| Trường hợp                                     | Được tiếp tục                                                    | Còn phải giải quyết                                                                                    |
+| ---------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Mất hình, vẫn có lời đã duyệt và timing hợp lệ | Mở tài liệu, chỉnh văn bản, xuất lại SRT đã duyệt từ bản cũ      | Chặn thao tác cần hình. Không ghi nhận đã xem hình mới.                                                |
+| Chỉ có ASR được chọn theo S2                   | Dịch, duyệt và giao theo mốc đã xác nhận                         | OCR không phải điều kiện bắt buộc. Phân biệt nguồn chủ động bỏ qua với lỗi nhận dạng chưa xử lý.       |
+| Chữ chỉ có trên hình                           | Giao Visual và ghi nhận không cần Voice cho phần ấy              | Không tạo Voice trống để cân số lượng. Nếu toàn vùng không có lời đọc, báo rõ khi chọn xuất Voice.     |
+| Đã duyệt nghĩa nhưng vừa thay cách đọc số      | Giữ lời chung và Visual nếu không bị tác động                    | Rà cách đọc và thời lượng Voice liên quan trước khi bàn giao Voice mới.                                |
+| Không biết một danh xưng hoặc gặp mâu thuẫn    | Lưu nháp, xem bằng chứng, chọn cách diễn đạt an toàn             | Câu có nghi vấn bắt buộc cần quyết định có căn cứ. Không bắt buộc điền hồ sơ nhân vật không liên quan. |
+| Bản dựng mới cắt qua câu đã duyệt              | Có thể dùng bản cũ. Cho nhận vùng không mơ hồ theo I4.           | Không giao phần bị cắt như đã khớp khi chưa xác nhận. Giữ nguyên lời nguồn và các phần bằng chứng.     |
+| Job đã xong nhưng chưa nhận kết quả            | Xem, đối chiếu hoặc bỏ kết quả. Tiếp tục dùng tài liệu hiện tại. | Không tự thay lời thủ công, không tự đánh dấu đã duyệt hoặc hoàn tất bước giao.                        |
+| Tệp đã xuất bị sửa bên ngoài                   | Lịch sử vẫn ghi nhận lần giao ban đầu                            | Cảnh báo nội dung hiện tại khác bản đã giao. Nếu dùng lại, xử lý như thay nguồn theo P4.               |
+
+### Ranh giới của vòng duyệt này
+
+Chưa chuyển sang ERD hoặc thiết kế database. Chưa chốt nhập project V1–V3, ngưỡng hiệu năng, chu kỳ tự lưu, thời hạn giữ backup, khả năng tiếp tục của từng engine hoặc quyền gửi dữ liệu đến nhà cung cấp cụ thể. Không có quyết định triển khai TTS, Motion Studio, hệ plugin hay Server. Các ca kiểm tra ở bốn tài liệu đều là tiêu chí đề nghị, cần kiểm chứng riêng khi có triển khai.
