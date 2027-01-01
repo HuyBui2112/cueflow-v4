@@ -68,6 +68,8 @@ Nếu cần tra cứu tập, đề xuất gắn nhãn tập cho các khoảng n�
 
 ### Media, bản dựng và lần sử dụng
 
+Xem [đề xuất Project và Asset Library](project-asset-library.md) về cách phân biệt nguồn ngoài, media do Project tạo, tài liệu dùng chung và cache. Phương án tách AssetVersion và MediaBinding đang chờ PO duyệt.
+
 | Đối tượng                   | Thuộc tính chính                                                                                                                   | Quan hệ và trách nhiệm                                                                                                                                         |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Asset                       | id, kind, category, locator, fingerprint?, size, mtime, duration?, streams, availability                                           | Một nguồn ngoài có nhiều lần sử dụng. Đường dẫn có thể đổi. Dung lượng và mtime hỗ trợ kiểm tra, không đủ chứng minh hai file giống nhau.                      |
