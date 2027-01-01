@@ -68,6 +68,8 @@ Nếu cần tra cứu tập, đề xuất gắn nhãn tập cho các khoảng n�
 
 ### Media, bản dựng và lần sử dụng
 
+Xem [mô hình Video Editor](video-editor.md) để đối chiếu quan hệ Track, Clip, Layer, quy tắc thời gian và cách cập nhật phụ đề sau khi sửa bản dựng. Các quyết định E1–E6 đang chờ PO duyệt.
+
 PO đã duyệt [P1–P5 về Project và Asset Library](project-asset-library.md#7-quyết-định-đã-duyệt) ngày 01/01/2027. Asset bao gồm cả tệp nguồn bên ngoài và media do Project tạo để dùng lại. Tách AssetVersion và MediaBinding là phương án kỹ thuật để thực hiện các quyết định này.
 
 | Đối tượng                   | Thuộc tính chính                                                                                                                   | Quan hệ và trách nhiệm                                                                                                                                         |
