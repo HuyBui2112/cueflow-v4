@@ -24,6 +24,10 @@ Mục tiêu đầu tiên là hoàn thành một đoạn Vietsub từ video có p
 - Khi đóng không gian làm việc, các tác vụ phải tạm dừng. Cần thiết kế cách lưu tiến độ cho worker không hỗ trợ dừng giữa một đoạn.
 - V4.4 chỉ định hướng bố cục và phong cách. Không suy ra quy tắc nghiệp vụ từ nút bấm, dữ liệu mẫu hay hành vi mô phỏng. Yêu cầu mới nhất được chủ sản phẩm xác nhận được ưu tiên. Ghi lại thay đổi và cập nhật kiểm thử liên quan ngay cả sau nghiệm thu.
 
+### Project và Asset Library
+
+Ngày 01/01/2027, PO đã duyệt [P1–P5](../architecture/project-asset-library.md#7-quyết-định-đã-duyệt) về lưu trữ Project, thư viện dùng chung, phân loại cache, liên kết lại hoặc thay nguồn và bảo vệ dữ liệu khi xóa Project.
+
 ### Đơn vị làm việc và vai trò của Video Editor
 
 Trong quy trình Vietsub, người dùng tổ chức công việc theo **đoạn dựng**. Đây là phần nội dung người dùng chọn xử lý cùng nhau, có thể dài một phần tập, trọn một tập hoặc trải qua nhiều tập. Người dùng quyết định điểm cắt theo mạch cảnh và hội thoại. Khoảng 20–30 phút là thói quen làm việc của PO, không phải giới hạn thời lượng hay quy tắc chia tự động.

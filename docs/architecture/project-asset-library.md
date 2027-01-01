@@ -1,6 +1,6 @@
 # Project và Asset Library
 
-**Đề xuất chờ PO duyệt** · 01/01/2027 · Bổ sung cho [mô hình dữ liệu](data-model.md) và [phạm vi sản phẩm](../product/PRODUCT.md). Tài liệu mô tả hành vi và dữ liệu cần giữ. Chưa chọn hệ quản trị cơ sở dữ liệu hay triển khai chức năng.
+**PO đã duyệt P1–P5 ngày 01/01/2027.** Tài liệu bổ sung cho [mô hình dữ liệu](data-model.md) và [phạm vi sản phẩm](../product/PRODUCT.md). Chưa chọn hệ quản trị cơ sở dữ liệu hay triển khai chức năng.
 
 ## 1. Phương án đề nghị
 
@@ -12,7 +12,9 @@ Mỗi Project quản lý một thư viện dùng chung cho các Studio. Khi ch�
 - Nhập bằng tham chiếu, không sao chép nguồn. Giữ dữ liệu khi mất liên kết. Gỡ khỏi kho không xóa tệp gốc. Liên kết lại đúng nguồn một lần cho mọi nơi sử dụng trong Project.
 - Người dùng tự chia hoặc ghép đoạn theo mạch nội dung. Video Editor hoạt động độc lập. Subtitle Studio nhận bản dựng trực tiếp. Giữ kết quả OCR và ASR ban đầu khi kiểm định.
 
-**Đề xuất để duyệt** cho toàn bộ các mục 2–7. Tiêu chí quyết định cách lưu là quyền sở hữu, khả năng sử dụng lại và hậu quả nếu mất dữ liệu. Ví dụ cùng là WAV, một tệp do người dùng nhập thuộc nguồn ngoài, một bản thoại tách bằng công cụ có thể là kết quả cần giữ, còn dữ liệu vẽ dạng sóng có thể tạo lại.
+**Phạm vi phê duyệt** gồm năm quyết định ở mục 7. Các mục 2–5 diễn giải cách áp dụng. Tên thư mục, cấu trúc bảng và trường dữ liệu cụ thể vẫn là đề xuất kỹ thuật. Mục 6 liệt kê các ca chưa chạy.
+
+Tiêu chí quyết định cách lưu là quyền sở hữu, khả năng sử dụng lại và hậu quả nếu mất dữ liệu. Ví dụ cùng là WAV, một tệp do người dùng nhập thuộc nguồn ngoài, một bản thoại tách bằng công cụ có thể là kết quả cần giữ, còn dữ liệu vẽ dạng sóng có thể tạo lại.
 
 ## 2. Project và cấu trúc lưu trữ
 
@@ -115,9 +117,9 @@ Khi thay nguồn, đánh dấu cần rà theo đầu vào thực tế. Ví dụ 
 7. Khôi phục trên máy khác khi chưa gắn ổ media. Mở được tài liệu và biết nguồn nào thiếu. Đăng ký lại không tạo Project trùng.
 8. Gỡ đăng ký rồi mở lại. Thử xóa trên Project thử nghiệm có tệp nhập bên trong thư mục, tệp ngoài và bản xuất. Cả ba loại tệp được bảo vệ.
 
-## 7. Những quyết định cần PO duyệt
+## 7. Quyết định đã duyệt
 
-| Mã  | Đề xuất                                                                                                                       | Đánh đổi                                                                |
+| Mã  | Quyết định                                                                                                                    | Đánh đổi                                                                |
 | --- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | P1  | Thư mục Project tự chứa DB và kết quả cần giữ, tham chiếu nguồn ngoài. Bản sao lưu công việc liệt kê nguồn phải chuyển riêng. | Nhẹ hơn khi di chuyển, cần mang theo nguồn nếu đổi máy.                 |
 | P2  | Một thư viện hiển thị cả Asset và Document. Dùng thư mục ảo cùng tag.                                                         | Dễ tìm xuyên Studio, cần phân biệt rõ loại mục và vị trí thật trên đĩa. |
