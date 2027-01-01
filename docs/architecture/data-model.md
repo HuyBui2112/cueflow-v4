@@ -1,6 +1,6 @@
 # Dữ liệu CueFlow V4 từ kinh nghiệm V1–V3
 
-Ngày 01/01/2027. PO đã duyệt P1–P5, E1–E6 và S1–S6. [Mục 6](#6-phạm-vi-chờ-duyệt) tổng hợp bốn nhóm đề xuất tiếp theo. Các trường minh họa dưới đây phục vụ thảo luận nghiệp vụ. Chưa chốt schema, định dạng file project hay nhập tự động dữ liệu cũ.
+Ngày 02/01/2027. PO đã duyệt 35 quyết định trong bảy nhóm và sáu nguyên tắc A1–A6. [Mục 6](#6-quyết-định-sau-phản-biện) liên kết các quy tắc và ca đối chiếu. Tên trường là minh họa. Chưa thiết kế ERD, schema hoặc cơ chế nhập tự động dữ liệu cũ.
 
 **Khuyến nghị chính** — Cho phép bắt đầu bằng một Project trống, nhập nguồn một lần, dùng ở nhiều tài liệu. Mỗi lần dùng có vùng thời gian và thiết lập riêng. Trong Vietsub, giữ được đường đi từ bằng chứng tiếng gốc tới lời Việt đã duyệt và từ lời đó tới từng cue xuất bản. Đếm file hay ghép theo số thứ tự cue đều không đủ để khôi phục quan hệ này.
 
@@ -68,7 +68,7 @@ Nếu cần tra cứu tập, đề xuất gắn nhãn tập cho các khoảng n�
 
 ### Media, bản dựng và lần sử dụng
 
-PO đã duyệt [E1–E6 về Video Editor](video-editor.md#7-quyết-định-đã-duyệt) ngày 01/01/2027. Xem [đề xuất Subtitle Studio](subtitle-studio.md) về cách áp dụng các quyết định này khi xử lý phụ đề.
+PO đã duyệt [E1–E6 về Video Editor](video-editor.md#7-quyết-định-đã-duyệt) ngày 01/01/2027. Xem [quy tắc Subtitle Studio](subtitle-studio.md) về cách áp dụng các quyết định này khi xử lý phụ đề.
 
 PO đã duyệt [P1–P5 về Project và Asset Library](project-asset-library.md#7-quyết-định-đã-duyệt) ngày 01/01/2027. Asset bao gồm cả tệp nguồn bên ngoài và media do Project tạo để dùng lại. Tách AssetVersion và MediaBinding là phương án kỹ thuật để thực hiện các quyết định này.
 
@@ -121,7 +121,7 @@ Nghiệp vụ như kiểm tra vùng trim, quyền duyệt và tính phụ thuộ
 
 1. Xác định đúng tập, đoạn dựng và phiên bản. Kiểm tra hình tham chiếu, thoại và nền có cùng mốc và tốc độ. OCR đối chiếu hình, ASR đối chiếu tiếng của cùng đoạn. Nếu nhập SRT ngoài chưa biết mốc, ghi rõ chưa xác minh.
 2. Giữ riêng bản thô, bản sửa có bằng chứng và bản dịch. Phân biệt nghi vấn kiểu FrameVane với lỗi đã xem hoặc nghe xác nhận. Không tự xóa tiếng đệm, lặp có nghĩa, chữ chỉ xuất hiện trên hình hoặc câu chỉ nghe được. Lưu cả phần chưa ghép.
-3. Trước dịch, xác định cảnh, lượt, nhân vật, thuật ngữ và cách xưng hô hai chiều. Không đoán giới tính khi thiếu bằng chứng. Theo V3, tri thức theo tập chỉ lấy bản duyệt từ tập trước trong cùng trình tự. Với đoạn chứa nhiều tập, đề xuất xét mốc câu chuyện của từng cảnh để tránh dùng thông tin xuất hiện sau cảnh đó. Nếu chưa rõ trình tự, không tự suy ra từ tên tệp hay thứ tự dựng. Nếu sửa thứ tự hoặc đính chính, chỉ ra phiên dịch chịu ảnh hưởng, không viết lại lịch sử.
+3. Trước dịch, xác định cảnh, lượt, nhân vật, thuật ngữ và cách xưng hô hai chiều. Không đoán giới tính khi thiếu bằng chứng. Theo V3, tri thức theo tập chỉ lấy bản duyệt từ tập trước trong cùng trình tự. Với đoạn chứa nhiều tập, xét mốc câu chuyện của từng cảnh để tránh dùng thông tin xuất hiện sau cảnh đó. Nếu chưa rõ trình tự, không tự suy ra từ tên tệp hay thứ tự dựng. Nếu sửa thứ tự hoặc đính chính, chỉ ra phiên dịch chịu ảnh hưởng, không viết lại lịch sử.
 4. Khi dịch và rà, giữ ID, thứ tự và timing của mốc đã chọn. Ưu tiên OCR, cho chọn ASR hoặc bổ sung mốc có căn cứ theo S2. Duyệt cả câu không bị cảnh báo. Cho làm thủ công nếu không dùng AI.
 5. Sau duyệt, Visual và Voice dùng chung lời Việt. Có thể khác cách ghi số, phát âm, dấu câu và cách ngắt. Không tự diễn ý lại riêng cho Voice. Chữ chỉ để nhìn có thể không có Voice. Nếu cần đổi nghĩa, quay lại sửa lời chung rồi duyệt lại.
 6. Khi biên tập, cho tách/gộp trong cùng lượt theo nghĩa và nhịp thở, giữ biên ngoài của nhóm theo mặc định. Không vượt người nói, điểm cắt hoặc khoảng ngắt có chủ ý. Không làm mất phủ định, tên và số. Tận dụng khoảng trống hợp lệ trước khi rút lời. Mốc kết thúc sớm 120 ms và cách xử lý Vi/Xi cho CapCut chỉ là gợi ý rà theo profile cũ.
@@ -157,31 +157,56 @@ Các ca sau là tiêu chí đề xuất, **chưa chạy**. Chúng cũng là các
 
 Nếu sau này nhập dữ liệu cũ, cần đối chiếu số lượng nguồn, track, cue, khoảng thời gian, quan hệ cha, lịch sử tốc độ, bản duyệt và trường chưa ánh xạ. Giữ ms của V1 khi quy đổi sang µs, kiểm tra đơn vị theo từng trường V2/V3. Không tự nâng trạng thái “đã duyệt” hoặc suy ra phiên bản cha khi dữ liệu cũ thiếu. Chưa xác minh độ đầy đủ trên các project thật của PO.
 
-## 6. Phạm vi chờ duyệt
+## 6. Quyết định sau phản biện
 
-**Rà soát ngày 02/01/2027.** Đã mô tả cả bảy nhóm nghiệp vụ. P1–P5, E1–E6 và S1–S6 đã duyệt. Bốn nhóm bên dưới vẫn là đề xuất. Các ví dụ đối chiếu và cách xử lý ngoại lệ trong mục này giúp PO đánh giá 18 đề xuất, không bổ sung quyết định đã duyệt.
+**Đã duyệt ngày 02/01/2027.** K1–K4, I1–I4, R1–R5 và W1–W5 bổ sung cho P1–P5, E1–E6 và S1–S6. Các nguyên tắc bên dưới áp dụng khi đọc những mô tả tóm tắt trước đó.
 
-| Nhóm                                                           | Việc PO cần xem xét                                                                      | Mối liên hệ với quyết định cũ                                 |
+| Nhóm                                                           | Nội dung đã duyệt                                                                        | Mối liên hệ với quyết định cũ                                 |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | [K1–K4 · Tri thức, nhân vật và ngữ cảnh](knowledge-context.md) | Mốc tiết lộ, xưng hô hai chiều, lịch sử tri thức và ngữ cảnh agent được phép dùng        | Bảo vệ lời chung và duyệt đúng phạm vi theo S3, S5            |
 | [I1–I4 · Quan hệ giữa các Studio](studio-integration.md)       | Nơi sửa chính, chuyển vùng có mốc, vòng phụ thuộc, nhận thay đổi từng phần               | Áp dụng P4, E4–E6 và S6 khi đi từ dựng qua phụ đề rồi trở lại |
 | [R1–R5 · Lưu và khôi phục](revision-recovery.md)               | Nháp, undo, phiên bản, chống ghi đè, phục hồi và sao lưu                                 | Bảo vệ dữ liệu theo P1, P3, P5, giữ căn cứ duyệt theo S1, S5  |
 | [W1–W5 · Workflow, Job và Worker](workflow-execution.md)       | Phân công, chờ người duyệt, dừng và chạy tiếp, nhận kết quả đúng một lần, quyền truy cập | Thực hiện yêu cầu đóng workspace và cho phép dịch thủ công    |
 
+### Sáu nguyên tắc đã duyệt và nơi áp dụng
+
+| Mã  | Quy tắc bắt buộc ở cấp nghiệp vụ                                                              | Phát hiện đã xử lý trong tài liệu                                                       |
+| --- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| A1  | [Tách bản đang sửa, lịch sử thao tác, revision và backup](revision-recovery.md).              | C01, M04 · Mỗi mốc tái hiện được nội dung. Undo theo bản làm việc.                      |
+| A2  | [Phân biệt nguồn gốc, quyền quản lý và chính sách lưu giữ](project-asset-library.md).         | C02 · Bảo vệ tệp làm nguồn cho Project khác khi dọn hoặc xóa.                           |
+| A3  | [Phân loại phụ thuộc theo mục đích, phiên bản, vùng và đường sử dụng](studio-integration.md). | C03 · Hai lần lồng cùng tài liệu vẫn định vị riêng từng lần.                            |
+| A4  | [Tách thực thi, yêu cầu điều khiển, tình trạng đầu ra và tiếp nhận](workflow-execution.md).   | C04 · Không khởi động lại job đã yêu cầu hủy sau mất kết nối.                           |
+| A5  | [Tách sự thật, niềm tin, nhận thức, tiết lộ và danh tính công khai](knowledge-context.md).    | M01 · Dùng đúng góc nhìn khi nhân vật nhận nhầm người hoặc che giấu quan hệ.            |
+| A6  | [Chốt phạm vi đầu vào và ghi cấu hình thực tế từng lần thử](workflow-execution.md).           | M05, M06 · Chạy lại một vùng không ghi sang phần chỉ đọc và không dùng nhầm checkpoint. |
+
+Hai phát hiện còn lại cũng được xử lý trong nhóm đã duyệt. [M02 về tiến độ](workflow-execution.md) giới hạn phép tổng hợp theo tài liệu đích, ngôn ngữ, phiên bản và phạm vi, không yêu cầu thêm ProductionItem. [M03 về dấu mốc](video-editor.md) phân biệt Marker, Annotation và Finding theo mục đích và vòng đời.
+
+### Những việc chuyển sang giai đoạn sau
+
+| Mã  | Việc chưa chốt                             | Khi nào xem xét                                                      |
+| --- | ------------------------------------------ | -------------------------------------------------------------------- |
+| N01 | Hạn mức cache và thứ tự thu hồi dung lượng | Khi có số đo dung lượng theo loại cache. A2 vẫn áp dụng.             |
+| N02 | Chu kỳ tự lưu, lịch và thời hạn giữ backup | Khi đo được chi phí ghi và phục hồi Project thực.                    |
+| N03 | Ngưỡng nhận diện tệp trùng                 | Khi kiểm tra relink với tệp lớn, đổi tên và trùng tên khác nội dung. |
+| N04 | Số job đồng thời theo CPU, GPU, RAM        | Khi đo tài nguyên của từng engine trên máy đích.                     |
+| N05 | Đồng bộ nhiều máy và cộng tác đồng thời    | Khi có phạm vi Server. Trước đó giữ R3, một phiên ghi Project.       |
+
+Các kết luận C và M là quy tắc thiết kế đã thống nhất. Chưa kiểm chứng trên triển khai thật. N01–N05 không thay đổi các quyền bảo vệ dữ liệu đã duyệt.
+
 ### Từ thao tác trong V4.5 đến dữ liệu cần giữ
 
 Đối chiếu [studio.js](../design/CueFlow-V4.5/studio.js), đặc biệt make, arrange, value, trim, paint và exportSrt. Mẫu dùng một bản dựng, bốn track và mốc 30 fps. Dữ liệu mẫu, số thứ tự mảng và giới hạn điều khiển không quyết định cấu trúc của ứng dụng.
 
-| Người dùng làm gì                                          | Nơi giữ dữ liệu                                                                                      | Điều phải còn đúng sau khi đóng mở lại                                                                                                                              |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Đổi kích thước panel, chiều cao track, zoom hoặc tìm kiếm  | Bố cục trên máy theo Studio và trạng thái xem theo tài liệu                                          | Không làm bản dựng có thay đổi chưa lưu. Chiều cao theo ID track để không chuyển nhầm khi đổi thứ tự.                                                               |
-| Kéo một tệp từ kho vào timeline hai lần                    | Hai lần đặt tham chiếu đúng phiên bản tài nguyên                                                     | Sắp xếp kho không đổi nguồn. Hai lần đặt có thể khác vùng giữ, lớp và âm lượng. “Đã dùng” được tính từ nơi dùng thực tế.                                            |
-| Đặt marker và chọn vùng để làm phụ đề                      | Đề nghị lưu marker biên tập theo revision timeline. Vùng bôi chọn là tạm thời cho tới khi giao việc. | Phân biệt marker tại thời điểm dựng với dấu gắn vào nội dung clip. Mặc định đề nghị giữ marker theo timeline. Nếu cần bám clip phải thể hiện rõ trước khi dồn đoạn. |
-| Trim, tách hoặc đổi tốc độ                                 | Clip giữ vùng chia, vùng dùng, vị trí đặt và tốc độ. Binding giữ độ lệch của từng luồng.             | Không cộng số giây đã cắt vào độ lệch thoại. Tốc độ xem và tốc độ sản xuất thay đổi độc lập.                                                                        |
-| Chỉnh màu, âm lượng, opacity, keyframe                     | Thuộc tính có chủ sở hữu cụ thể trên clip, lớp hoặc track. Keyframe dùng thời gian cục bộ theo E4.   | Dời clip giữ chuyển động. Khi trim qua hai keyframe, giữ giá trị tại biên mới. Đề nghị giữ đường cong gốc để nới trim khôi phục được chuyển động.                   |
-| Solo, đổi nguồn nghe, hiện vùng an toàn hoặc đối chiếu OCR | Trạng thái nghe và xem thử trên máy                                                                  | Không thay bản phối xuất hoặc nguồn nhận dạng đã chọn. Mute và ẩn dùng cho thành phẩm phải thể hiện riêng trên track.                                               |
-| Chỉnh câu trên timeline                                    | Phân biệt chữ tự tạo với Visual tham chiếu tài liệu                                                  | Chữ tự tạo thuộc bản dựng. Sửa lời Visual cần mở đúng cue và bản lời. Dời lớp hoặc đổi font không sửa timing kiểm định.                                             |
-| Xuất rồi nhập lại SRT                                      | Lần giao và lần nhập có nguồn gốc riêng                                                              | Giữ nguyên văn theo S1. Không nhận lại quyết định duyệt dựa vào tên, số cue hay chuỗi giống nhau.                                                                   |
+| Người dùng làm gì                                          | Nơi giữ dữ liệu                                                                                    | Điều phải còn đúng sau khi đóng mở lại                                                                                                                              |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Đổi kích thước panel, chiều cao track, zoom hoặc tìm kiếm  | Bố cục trên máy theo Studio và trạng thái xem theo tài liệu                                        | Không làm bản dựng có thay đổi chưa lưu. Chiều cao theo ID track để không chuyển nhầm khi đổi thứ tự.                                                               |
+| Kéo một tệp từ kho vào timeline hai lần                    | Hai lần đặt tham chiếu đúng phiên bản tài nguyên                                                   | Sắp xếp kho không đổi nguồn. Hai lần đặt có thể khác vùng giữ, lớp và âm lượng. “Đã dùng” được tính từ nơi dùng thực tế.                                            |
+| Đặt marker và chọn vùng để làm phụ đề                      | Lưu marker biên tập theo revision timeline. Vùng bôi chọn là tạm thời cho tới khi giao việc.       | Phân biệt marker tại thời điểm dựng với dấu gắn vào nội dung clip. Mặc định đề nghị giữ marker theo timeline. Nếu cần bám clip phải thể hiện rõ trước khi dồn đoạn. |
+| Trim, tách hoặc đổi tốc độ                                 | Clip giữ vùng chia, vùng dùng, vị trí đặt và tốc độ. Binding giữ độ lệch của từng luồng.           | Không cộng số giây đã cắt vào độ lệch thoại. Tốc độ xem và tốc độ sản xuất thay đổi độc lập.                                                                        |
+| Chỉnh màu, âm lượng, opacity, keyframe                     | Thuộc tính có chủ sở hữu cụ thể trên clip, lớp hoặc track. Keyframe dùng thời gian cục bộ theo E4. | Dời clip giữ chuyển động. Khi trim qua hai keyframe, giữ giá trị tại biên mới. Đề nghị giữ đường cong gốc để nới trim khôi phục được chuyển động.                   |
+| Solo, đổi nguồn nghe, hiện vùng an toàn hoặc đối chiếu OCR | Trạng thái nghe và xem thử trên máy                                                                | Không thay bản phối xuất hoặc nguồn nhận dạng đã chọn. Mute và ẩn dùng cho thành phẩm phải thể hiện riêng trên track.                                               |
+| Chỉnh câu trên timeline                                    | Phân biệt chữ tự tạo với Visual tham chiếu tài liệu                                                | Chữ tự tạo thuộc bản dựng. Sửa lời Visual cần mở đúng cue và bản lời. Dời lớp hoặc đổi font không sửa timing kiểm định.                                             |
+| Xuất rồi nhập lại SRT                                      | Lần giao và lần nhập có nguồn gốc riêng                                                            | Giữ nguyên văn theo S1. Không nhận lại quyết định duyệt dựa vào tên, số cue hay chuỗi giống nhau.                                                                   |
 
 **Ví dụ kiểm tra đơn vị.** Clip lấy nguồn từ giây 10, phát ở 1,25×. Sau khi bỏ 2 giây đầu trên timeline, biên trái nguồn thành 12,5 giây. Luồng thoại trễ 0,2 giây thì tại biên mới đọc giây 12,3 của tệp thoại. Offset luồng vẫn là 0,2 giây. Không dùng phép cộng trực tiếp thời gian trên timeline như bản thử 1×.
 
@@ -209,7 +234,7 @@ Ví dụ thiết kế dùng lại A–B–C trong [Video Editor](video-editor.md
 
 ### Điều kiện giao và xử lý phần chưa hoàn tất
 
-Đây là cách kiểm tra chéo S5–S6 với các đề xuất K, I, R và W. Xét riêng phạm vi người dùng chọn giao. Không để một đoạn chưa làm ở cuối phim chặn phần đầu đã đủ điều kiện.
+Đây là cách kiểm tra chéo S5–S6 với các quyết định K, I, R và W. Xét riêng phạm vi người dùng chọn giao. Không để một đoạn chưa làm ở cuối phim chặn phần đầu đã đủ điều kiện.
 
 | Trường hợp                                     | Được tiếp tục                                                    | Còn phải giải quyết                                                                                    |
 | ---------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |

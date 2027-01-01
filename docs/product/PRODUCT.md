@@ -42,6 +42,14 @@ Video Editor hoạt động độc lập. Người dùng có thể cắt ghép, 
 
 Ngày 01/01/2027, PO đã duyệt [S1–S6](../architecture/subtitle-studio.md#7-quyết-định-đã-duyệt). Giữ từng lần nhận và nguyên văn SRT, đối chiếu nhiều–nhiều, mặc định dùng OCR và cho chọn ASR. Visual và Voice dùng chung lời đã duyệt, có thể chia cue độc lập và liên kết từng cặp mốc đầu. Theo dõi tiến độ theo đơn vị lời và bằng chứng chưa xử lý. Duyệt theo phiên bản, phân biệt bản nháp với bản hoàn tất và cho chọn gốc thời gian khi nhập, xuất.
 
+### Quy tắc dùng chung sau phản biện
+
+Ngày 02/01/2027, PO duyệt thêm [K1–K4](../architecture/knowledge-context.md), [I1–I4](../architecture/studio-integration.md), [R1–R5](../architecture/revision-recovery.md), [W1–W5](../architecture/workflow-execution.md) cùng [A1–A6](../architecture/data-model.md#6-quyết-định-sau-phản-biện). Phạm vi là hành vi nghiệp vụ trước ERD. Các ví dụ thuộc tính, công cụ lưu trữ và ngưỡng hiệu năng chưa phải quyết định triển khai.
+
+- Giữ đúng góc nhìn và mốc tiết lộ khi dịch. Chỉ cập nhật phần thực sự chịu ảnh hưởng khi nguồn, bản dựng hoặc tri thức thay đổi.
+- Bảo vệ tệp dùng chung. Tách hoàn tác trong tài liệu, mốc nghiệp vụ và sao lưu. Chỉ một phiên có quyền ghi Project.
+- Chốt phạm vi khi bắt đầu công việc. Ghi cấu hình thực dùng. Phân biệt việc máy đã xử lý xong với việc tài liệu đã nhận và người dùng đã duyệt. Không tiếp tục job đã yêu cầu hủy khi mở lại workspace.
+
 ## 3. Đề xuất cho bản Vietsub đầu tiên
 
 Tích hợp hai chức năng **OCR burned-in subtitles** và **Speech to text** từ mã nguồn [Subtitle Edit](https://github.com/SubtitleEdit/subtitleedit) vào bước OCR/ASR. Giữ phương thức hoạt động, model và tùy chọn cấu hình của Subtitle Edit. Chỉ điều chỉnh giao diện, cách khởi chạy và trao đổi dữ liệu với CueFlow. Giữ khả năng nhập SRT riêng cho từng track.

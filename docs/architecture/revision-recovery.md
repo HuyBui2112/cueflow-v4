@@ -1,6 +1,6 @@
 # Lưu công việc, phiên bản và khôi phục
 
-**R1–R5 chờ PO duyệt.** Mục tiêu là người dùng biết phần nào đã an toàn trên đĩa, có thể quay lại lời từng duyệt và không vô tình làm mất nguồn. Tuân thủ [P1–P5](project-asset-library.md), [E6](video-editor.md) và [S1–S6](subtitle-studio.md).
+**PO đã duyệt R1–R5 ngày 02/01/2027.** Mục tiêu là người dùng biết phần nào đã an toàn trên đĩa, có thể quay lại lời từng duyệt và không vô tình làm mất nguồn. Tuân thủ [P1–P5](project-asset-library.md), [E6](video-editor.md) và [S1–S6](subtitle-studio.md).
 
 V2, crates/database/migrations/series_001.sql, giữ phiên cha cùng revision cha. V3, docs/architecture/data-model.md và storage-layout.md, tách lịch sử thao tác, phiên bản và backup. Chính sách dưới đây áp dụng cho V4, không khẳng định V3 đã triển khai đầy đủ.
 
@@ -25,6 +25,16 @@ V2, crates/database/migrations/series_001.sql, giữ phiên cha cùng revision c
 - Quyết định duyệt, rút duyệt và lần giao có lịch sử riêng. Undo lời đã giao tạo thay đổi mới trên bản làm việc. Không xóa dấu vết duyệt, thu hồi tệp ngoài hay gọi lại dịch vụ mất phí.
 - Một thay đổi kéo theo tài liệu khác đi qua [quy trình nhận thay đổi](studio-integration.md). Nếu phần thứ hai thất bại, giữ nguyên bản đã giao và cho thử lại thao tác nhận. Không hiển thị cả hai đã cập nhật.
 
+### A1 · Phạm vi hoàn tác và phiên bản
+
+Bản đang sửa là trạng thái người dùng nhìn thấy. Lịch sử thao tác cho phép quay lại trong phiên. Revision giữ mốc nghiệp vụ có thể tái hiện. Backup bảo vệ công việc khi dữ liệu gốc bị hỏng hoặc mất. Tự lưu nháp không tự tạo mốc duyệt, xóa lịch sử thao tác hay xác nhận đã sao lưu.
+
+- **C01.** Sửa 100 cue và hoàn tác 5 lần trước khi chốt kiểm định. Mốc chốt phải tái hiện đúng lời, timing, liên kết, căn cứ duyệt và các đầu vào của mốc đó. Không bắt buộc sao chép mọi cue hoặc tạo một revision sản xuất cho từng phím. Thành phần không đổi được phép dùng chung nếu bất biến và còn được giữ. Tệp nguồn ngoài vẫn cần được bảo vệ riêng.
+- **M04.** Sửa bản dựng A, chuyển sang phụ đề B, sửa một câu rồi quay về A và nhấn Ctrl+Z. Chỉ thao tác cuối của A bị hoàn tác. Các tab cùng chỉnh một bản làm việc chia sẻ lịch sử đó. Nhánh khác có lịch sử riêng. Nếu A không còn gì để hoàn tác, không chuyển lệnh sang B.
+- Một lệnh thay đổi nhiều phần tử trong cùng bản làm việc phải thành công hoặc hoàn tác trọn nhóm. Với hai tài liệu, ghi bên tạo trước rồi nhận vào bên đích bằng thao tác riêng theo I4. Hoàn tác bên nhận chỉ gỡ thay đổi tại đích. Nếu muốn đồng bộ lại, phải đối chiếu phiên bản. Không hoàn tác xuyên tài liệu ngầm.
+
+Chi tiết lưu đầy đủ hay chỉ lưu phần thay đổi thuộc giai đoạn kỹ thuật. Điều kiện nghiệm thu là khôi phục cùng nội dung nghiệp vụ sau khi mở lại, kể cả khi lịch sử Ctrl+Z trong phiên không còn.
+
 ## 3. Khi nào ghi revision?
 
 | Sự kiện                                           | Cần giữ                                                                                                                                                              |
@@ -40,7 +50,7 @@ V2, crates/database/migrations/series_001.sql, giữ phiên cha cùng revision c
 Một tài liệu mở ở hai tab nên dùng chung phiên chỉnh sửa nếu cùng nhánh. Dù vậy, khi ghi vẫn so sánh revision gốc và số thay đổi dự kiến. Ví dụ tab A và worker xuất phát từ S4. A đã lưu thành S5, worker trả bản từ S4. Giữ kết quả của worker ở mục chờ nhận với căn cứ S4. Cho so sánh, nhận phần tương thích, lưu thành nhánh riêng hoặc bỏ kết quả. Không chọn bản thắng theo đồng hồ máy.
 
 - Nếu A còn nháp chưa lưu, không được coi đầu nhánh S4 là đủ để ghi đè. Ghi nháp hoặc giữ kết quả chờ. Khi hai bên sửa cùng cue hoặc cùng khoảng trim, hiển thị cả hai giá trị.
-- Hai Project trùng ID tại hai vị trí cần xử lý theo P1. Khi mở lần thứ hai cùng thư mục, đề nghị chỉ một phiên có quyền ghi, phiên kia chỉ đọc. Sau sự cố, xác minh phiên cũ đã dừng trước khi lấy lại quyền. Không hỗ trợ ghi đồng thời qua thư mục đồng bộ trong giai đoạn này.
+- Hai Project trùng ID tại hai vị trí cần xử lý theo P1. Khi mở lần thứ hai cùng thư mục, chỉ một phiên có quyền ghi, phiên kia chỉ đọc. Sau sự cố, xác minh phiên cũ đã dừng trước khi lấy lại quyền. Không hỗ trợ ghi đồng thời qua thư mục đồng bộ trong giai đoạn này.
 - Khôi phục S2 khi đầu nhánh là S5 tạo S6 có nội dung từ S2 và ghi lại thao tác khôi phục. S5 vẫn truy cập được. Quyết định duyệt của S2 được hiển thị như lịch sử, không tự cấp duyệt mới cho S6.
 
 ## 4. Sự cố khi ghi dữ liệu và tệp
@@ -68,6 +78,10 @@ Nếu tệp xuất ngoài đã tồn tại, mặc định đề nghị tên khá
 3. Phục hồi vào thư mục riêng. Xác minh phiên bản, ID và các tệp nội bộ. Mở xem trước, báo nguồn ngoài thiếu. Chọn thay đăng ký của Project cũ hoặc cấp ID mới cho bản độc lập. Không tự chạy lại tác vụ, ghi tệp xuất hay sử dụng kết nối AI từ máy cũ.
 4. Xác nhận ánh xạ nguồn, kiểm tra một timeline và một tài liệu có lời đã duyệt. Chỉ cho phép tiếp tục job sau khi kiểm tra checkpoint với môi trường hiện tại. Giữ bản cũ cho tới khi người dùng quyết định.
 
+### Kiểm tra quyền trước khi dọn hoặc phục hồi
+
+Áp dụng [A2 về quyền quản lý tệp](project-asset-library.md). Bản sao lưu phải phân biệt tệp được quản lý, tệp chỉ tham chiếu và bản xuất được bảo vệ. Khôi phục vào thư mục mới không chuyển quyền sở hữu tệp ngoài cho Project. Nếu một tệp nội bộ đồng thời là nguồn của Project khác đã biết, giữ tệp ở đường dẫn đang được dùng hoặc hoàn tất chuyển liên kết có xác nhận trước khi dọn. Kiểm tra lại định danh và quyền ngay trước thao tác xóa. Nếu thông tin thay đổi kể từ lúc xem trước, dừng và yêu cầu rà lại.
+
 ### Nguyên tắc giữ lại
 
 Giữ mọi phiên bản cần cho đầu nhánh, nháp khôi phục, bản duyệt, lần giao, tài liệu phụ thuộc và job có thể tiếp tục. Theo cả phụ thuộc gián tiếp, chẳng hạn bản dựng dùng phụ đề có tham chiếu về bản dựng trước. Phân biệt liên kết cần đọc nội dung với bản ghi lịch sử đã lưu đủ thông tin. Chưa tự xóa revision hoặc kết quả sản xuất cũ theo tuổi. Dọn cache có thể tái tạo riêng, báo trước nếu proxy là phương tiện xem duy nhất khi nguồn mất. Không xóa backup hoặc nguồn ngoài theo thao tác dọn cache.
@@ -85,9 +99,9 @@ Trường hợp cần phân biệt theo R3–R5 là phục hồi để tiếp t�
 
 Sau khi phục hồi, nếu thấy một job chưa rõ kết quả ở nhà cung cấp thì tra theo yêu cầu cũ theo [W5](workflow-execution.md) trước khi gửi lệnh mới. Không dựa vào trạng thái “đang chạy” ghi trong bản sao để suy ra tiến trình còn hoạt động.
 
-## 6. Quyết định chờ duyệt và ca kiểm tra
+## 6. Quyết định đã duyệt và ca kiểm tra
 
-| Mã  | Đề nghị                                                                     | Tình huống nghiệm thu dự kiến, chưa chạy                                                                       |
+| Mã  | Quyết định                                                                  | Tình huống nghiệm thu dự kiến, chưa chạy                                                                       |
 | --- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | R1  | Tự lưu nháp theo thao tác, undo/redo trong phiên theo nhóm.                 | Di chuyển cặp Voice–Visual, tự lưu, undo, sửa mới. Không còn redo sai, không đổi mốc nguồn.                    |
 | R2  | Mốc bất biến khi giao, duyệt hoặc chạy job. Khôi phục tạo phiên bản mới.    | S4 → S5, khôi phục S2 thành S6. Mở lại đúng kết quả đã giao từ S5.                                             |

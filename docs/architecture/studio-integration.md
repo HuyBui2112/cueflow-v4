@@ -1,6 +1,6 @@
 # Quan hệ dữ liệu giữa các Studio
 
-**I1–I4 chờ PO duyệt.** Áp dụng [P1–P5](project-asset-library.md), [E1–E6](video-editor.md) và [S1–S6](subtitle-studio.md). Tài liệu này xác định ai được sửa dữ liệu, bên nhận phải biết gì và cách xử lý khi hai bên không còn cùng phiên bản.
+**PO đã duyệt I1–I4 ngày 02/01/2027.** Áp dụng [P1–P5](project-asset-library.md), [E1–E6](video-editor.md) và [S1–S6](subtitle-studio.md). Tài liệu này xác định ai được sửa dữ liệu, bên nhận phải biết gì và cách xử lý khi hai bên không còn cùng phiên bản.
 
 ## 1. Ai giữ bản chính?
 
@@ -36,6 +36,26 @@ Trước khi nhận, kiểm tra cùng Project, phiên bản tồn tại, loại 
 | Ghi kết quả | Đích, revision đích dự kiến, ID thao tác, đầu vào và cấu hình đã dùng                                   | Nếu đích đã đổi, giữ kết quả riêng để so sánh. Khi cùng thao tác được gửi lại, trả kết quả đã ghi thay vì nhân đôi. |
 
 Các thông tin này có thể được tra theo tham chiếu bất biến. Không cần sao chép toàn bộ timeline hay truyền toàn bộ video qua IPC. Với tài liệu có thay đổi chưa lưu, tạo mốc ổn định cho phần được giao trước khi bắt đầu. Nếu lưu thất bại, báo rõ và không giả định bản trên đĩa giống màn hình.
+
+### A3 · Nhận diện từng lần dùng xuyên bản dựng
+
+Mỗi phụ thuộc phải trả lời được bốn câu hỏi. Bên nào dùng phiên bản nào, dùng để làm gì, dùng phần nào và qua những lần đặt nào? Một đầu vào có thể phục vụ nhiều mục đích. Tách phần phải tính lại khỏi phần chỉ cần người dùng xem xét.
+
+| Mục đích  | Thông tin ảnh hưởng                                     | Khi thay đổi                                                                         |
+| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Thời gian | Vùng giữ, vị trí, tốc độ, offset và biên nối            | Tính lại ánh xạ và rà cue giao biên.                                                 |
+| Hình      | Phiên bản hình, luồng, vùng OCR và lớp thực sự được đọc | Rà bằng chứng hình trong vùng ảnh hưởng.                                             |
+| Tiếng     | Luồng, vùng và phép trộn thực dùng                      | Rà ASR nếu tín hiệu đưa vào nhận dạng đã đổi.                                        |
+| Văn bản   | Phiên bản lời và phần lời được dùng                     | Rà Visual, Voice hoặc cả hai theo S3.                                                |
+| Ngữ cảnh  | Phiên bản tri thức, mốc truyện và lựa chọn theo lượt    | Kiểm tra cả quy tắc mới có thể thay lựa chọn cũ theo K3.                             |
+| Trình bày | Font, vị trí, màu, hiệu ứng dùng ở đầu ra               | Rà bố cục và bản xuất. Chỉ tác động OCR nếu nằm trong hình đầu vào OCR.              |
+| Truy vết  | Nguồn xuất phát và lịch sử quyết định                   | Giữ dấu vết. Liên kết chỉ để tra cứu không tự buộc chạy lại hoặc tạo vòng tính toán. |
+
+**Ca đối chiếu C03.** Tại bản A lần lưu 4, clip A1 và A2 cùng đặt bản B lần lưu 7. Trong B, clip B3 đọc giây 20–30 của phiên bản nguồn X5. Hai đường sử dụng là A4/A1 → B7/B3 → X5 và A4/A2 → B7/B3 → X5. Giữ phiên bản và ID lần đặt ở từng cấp, kể cả khi hai nhánh ra cùng một frame. Không dùng tên hiển thị để nhận diện.
+
+Giả sử B3 bắt đầu ở giây 0 của B, tốc độ 1×. A1 phát B từ giây 0 tại giây 5 với tốc độ 1×. A2 phát cùng vùng tại giây 30 với tốc độ 2×. Giây 24 của X5 xuất hiện ở giây 9 và 32 trên A. Dời A2 chỉ ảnh hưởng lần thứ hai. Nếu điều tra X5, phải tìm được cả hai. Khi nhận B8 thay B7 cho A2, A1 tiếp tục dùng B7.
+
+Tại từng cấp, lấy giao với vùng được đặt rồi mới chuyển thời gian sang cấp tiếp theo theo E4. Giữ các đoạn riêng qua điểm cắt, chuyển cảnh và các lớp cùng hoạt động. Không suy ra một đường duy nhất từ playhead. Nếu mất quan hệ cha sau tách hoặc gộp thì đưa vào danh sách cần chọn lại theo I4.
 
 ## 3. Ví dụ hai chiều Video Editor ↔ Subtitle Studio
 
@@ -84,9 +104,9 @@ Core kiểm tra tham chiếu, tính ánh xạ và ảnh hưởng một cách xá
 
 Voice Studio sau này có thể nhận Voice theo revision và trả audio kèm vùng lời. Motion Studio có thể trả một tài liệu hiển thị có thời lượng. Cả hai là ví dụ kiểm tra khả năng mở rộng. Không bổ sung tính năng, engine hay giao thức mới trong đợt này.
 
-## 6. Quyết định chờ duyệt và ca kiểm tra
+## 6. Quyết định đã duyệt và ca kiểm tra
 
-| Mã  | Đề nghị                                                                       | Ca nghiệm thu dự kiến, chưa chạy                                                                                   |
+| Mã  | Quyết định                                                                    | Ca nghiệm thu dự kiến, chưa chạy                                                                                   |
 | --- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | I1  | Mỗi loại dữ liệu có nơi sửa chính. Phân biệt dùng lại, tạo bản riêng và xuất. | Dời lần đặt không sửa cue gốc. Đổi tên trong kho không ảnh hưởng timeline. Nhập lại SRT không mang theo duyệt giả. |
 | I2  | Giao vùng có hệ thời gian, lần đặt và nguồn cụ thể.                           | Thử ví dụ giây 10 với B lặp. Kiểm tra cả khi mất luồng và khi có khoảng im thật.                                   |

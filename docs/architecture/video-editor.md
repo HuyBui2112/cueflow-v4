@@ -66,6 +66,16 @@ Các đối tượng này để kiểm tra khả năng mở rộng. Chưa cần 
 - Chọn nhiều clip để di chuyển là thao tác biên tập. Không mặc định tạo liên kết vĩnh viễn. Clip audio độc lập chỉ bị dịch nếu thuộc phạm vi người dùng chọn.
 - Liên kết tùy chọn Voice → Visual của Subtitle Studio chỉ cập nhật mốc đầu theo yêu cầu đã xác nhận. Không tự đồng bộ điểm cuối, không sửa OCR hoặc ASR. Nếu mốc đầu mới vượt biên cuối, báo xung đột.
 
+### M03 · Phân biệt dấu mốc, ghi chú và vấn đề cần xử lý
+
+| Loại       | Ví dụ                            | Quy tắc khi sửa dựng                                                                                             |
+| ---------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Marker     | 12:30 bắt đầu tập 5              | Dấu tại một điểm, có nhãn. Phân biệt mốc cố định trên timeline và mốc bám lần đặt. Không cần quy trình duyệt.    |
+| Annotation | 13:04–13:12 là hồi tưởng         | Ghi chú có tác giả tại một điểm, khoảng hoặc đối tượng. Khi vùng bị cắt, giữ căn cứ cũ và báo đoạn mất liên kết. |
+| Finding    | 13:06–13:08 có thể thiếu lời OCR | Gắn vấn đề với phiên bản, bằng chứng và phạm vi. Cho xác nhận, bác bỏ hoặc ghi nhận đã xử lý kèm căn cứ.         |
+
+Khi dồn đoạn, mốc cố định giữ thời gian dựng. Mốc bám clip đi theo nội dung qua đường sử dụng cụ thể theo [A3](studio-integration.md). Nếu phần nguồn bị loại, không tự chuyển mốc sang clip hàng xóm. Khi có nhiều vị trí ứng viên, cho người dùng chọn lại. Xóa ghi chú không đóng vấn đề liên quan. Nếu phát hiện vấn đề từ ghi chú, tạo Finding có tham chiếu về ghi chú gốc. Không xuất các thông tin này vào lời SRT.
+
 ## 4. Thời gian dùng chung cho hình, tiếng và phụ đề
 
 Kế thừa ba hệ thời gian V3 và đối chiếu [M01.02C, mục 3](../milestones/M01/M01.02C/REPORT-M01.02C.md). Đây là quy ước đề nghị, chưa phải kết quả đo.

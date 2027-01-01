@@ -86,7 +86,7 @@ Người kiểm định xác nhận nhóm O7 + O8 ↔ A4. Khi dịch vẫn thấ
 
 1. Đối chiếu cả hai chiều theo nghĩa trong cảnh. Gần nhau về thời gian chỉ tạo gợi ý. Giữ lặp có chủ ý, tiếng đệm, chữ trên hình và câu chỉ nghe thấy. Khi nguồn mâu thuẫn, ghi rõ phần đã xem hoặc nghe, phần còn thiếu.
 2. Mặc định dùng OCR đã kiểm định làm mốc dịch. Cho chọn ASR khi thiếu OCR hoặc bổ sung câu thiếu theo bằng chứng. Ghi lại nguồn của từng mốc. OCR đến sau không tự đổi mốc đang dùng. Khóa ID, thứ tự và timing ở bước dịch, duyệt. Muốn sửa mốc gốc thì quay lại kiểm định và tạo revision mới.
-3. Xác định đối thoại, nội tâm hay lời dẫn. Lưu người nói, người nghe, người được nhắc, cách tự xưng và gọi theo hai chiều. Rà lại khi đổi cảnh, người nghe hoặc hồi tưởng. Chỉ dùng tri thức đã duyệt phù hợp với mốc câu chuyện. Xem [đề xuất về tri thức và ngữ cảnh](knowledge-context.md).
+3. Xác định đối thoại, nội tâm hay lời dẫn. Lưu người nói, người nghe, người được nhắc, cách tự xưng và gọi theo hai chiều. Rà lại khi đổi cảnh, người nghe hoặc hồi tưởng. Chỉ dùng tri thức đã duyệt phù hợp với mốc câu chuyện. Xem [quy tắc tri thức và ngữ cảnh](knowledge-context.md).
 4. Duyệt cả phần không có cảnh báo. Kiểm tra vai, ý định, phủ định, điều kiện, tên, số, mức độ và sắc thái. Đọc riêng từng mốc và đọc liền cả lượt. Một phần bị trả lại giữ lý do và chặn hoàn tất nhóm đó. Sửa phần nào thì rà lại phần ấy và những câu phụ thuộc.
 
 ### Biên tập Visual và Voice

@@ -71,6 +71,22 @@ Chỉ tạo thư mục khi phát sinh dữ liệu. Tên project.db minh họa m�
 - **Nơi sử dụng** — Từ một nguồn tra được clip, tài liệu, phiên bản còn giữ, job và đầu ra liên quan. Phân biệt đầu vào còn cần để mở lại với dấu vết lịch sử chỉ dùng để tra cứu. Tính trạng thái đang dùng từ quan hệ thực thay vì một cờ người dùng tự đặt.
 - **Quyền sở hữu** — Tách origin (nhập hoặc sinh ra), quyền quản lý tệp, tình trạng truy cập và tình trạng còn phù hợp với đầu vào. Ví dụ, một tệp thoại cũ vẫn đọc được dù bản dựng mới đã thay đổi.
 
+### A2 · Quyền quản lý và lưu giữ tệp
+
+Xét ba thuộc tính riêng cho từng tệp ở phiên bản đang dùng. Nguồn gốc mô tả cách có tệp. Quyền quản lý xác định bên có thể quản lý vòng đời tệp. Chính sách lưu giữ giới hạn những thao tác được phép. Quyền quản lý chỉ áp dụng trong phạm vi Project tương ứng.
+
+| Ví dụ                                                 | Nguồn gốc                          | Quyền quản lý    | Lưu giữ                                                       |
+| ----------------------------------------------------- | ---------------------------------- | ---------------- | ------------------------------------------------------------- |
+| Video người dùng đặt trong thư mục Project            | Nhập                               | Bên ngoài        | Bảo vệ, chỉ gỡ tham chiếu                                     |
+| Thoại tách hoặc hình sạch do A tạo                    | Sinh ra                            | Project A        | Cần giữ, không dọn cùng cache                                 |
+| Cùng hình sạch được B nhập                            | Nhập vào B, giữ dấu vết A nếu biết | B chỉ tham chiếu | B không xóa tệp của A                                         |
+| Proxy do A tạo                                        | Sinh ra                            | Project A        | Có thể tái tạo nếu còn nguồn và không có phụ thuộc cần bảo vệ |
+| SRT hoặc video đã xuất, kể cả nằm trong thư mục dự án | Xuất                               | Người dùng       | Bảo vệ sau khi giao                                           |
+
+**Ca C02.** Trước khi dọn hoặc xóa A, kiểm tra quyền quản lý, chính sách lưu giữ, các tham chiếu còn sống trong A và các tham chiếu ngoài đã biết. Nếu B dùng clean.mp4, hiển thị B trong danh sách ảnh hưởng và giữ tệp đó khi xóa A. Không gộp tài liệu A và B. B vẫn dùng tệp ngoài theo P1. Nếu xóa B trước thì chỉ gỡ tham chiếu của B.
+
+Không thể bảo đảm phát hiện Project chưa đăng ký, ngoại tuyến hoặc ở máy khác. Khi không xác minh được, hiển thị giới hạn kiểm tra và mặc định giữ những kết quả sản xuất đó. Không diễn giải “không tìm thấy nơi dùng” thành quyền xóa. Tệp không rõ chủ, tệp đã bị thay nội dung và tệp được bảo vệ không được xóa hàng loạt. Nếu một tệp thuộc nhiều nhóm, ưu tiên chính sách bảo vệ cao hơn. Không suy từ tên, đường dẫn hoặc đuôi tệp.
+
 ## 4. Kết quả từ cùng một video được quản lý thế nào?
 
 Các hàng dưới đây phân loại kết quả nếu có. Không đưa thêm engine tách tiếng, xóa chữ hay TTS vào phạm vi triển khai.

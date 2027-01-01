@@ -1,6 +1,6 @@
 # Tri thức, nhân vật và ngữ cảnh
 
-**K1–K4 chờ PO duyệt.** Dùng cho dịch thủ công và hỗ trợ bằng AI. [S1–S6](subtitle-studio.md) đã quy định giữ lời gốc và lịch sử duyệt. Việc duyệt một câu dịch không mặc nhiên biến nhận xét trong câu đó thành quy tắc chung cho phim.
+**PO đã duyệt K1–K4 ngày 02/01/2027.** Dùng cho dịch thủ công và hỗ trợ bằng AI. [S1–S6](subtitle-studio.md) đã quy định giữ lời gốc và lịch sử duyệt. Việc duyệt một câu dịch không mặc nhiên biến nhận xét trong câu đó thành quy tắc chung cho phim.
 
 ## 1. Bài toán từ các bản cũ
 
@@ -33,6 +33,22 @@ Mốc truyện là vị trí có thứ tự do người dùng xác nhận, có t
 | ContextSnapshot        | id, turnRefs, orderRevision, selectedRevisionIds, giá trị thực dùng, manualChoices, unresolved, policyVersion | Lưu đủ để xem người dịch đã thấy gì. Không chứa khóa API hoặc dữ kiện bị loại do chưa tới mốc.                               |
 
 Mọi tham chiếu sản xuất thuộc cùng Project. Quy tắc mặc định có thể dùng toàn Project chỉ khi được xác nhận an toàn cho mọi câu chuyện. Không buộc tạo hồ sơ nhân vật đầy đủ mới được dịch.
+
+### A5 · Sự thật và góc nhìn của từng người
+
+Một tình tiết có thể đồng thời có các cách hiểu khác nhau. Mỗi nhận định cần có chủ thể, nội dung, phạm vi truyện, khoảng hiệu lực, bằng chứng và mức xác minh. Phân biệt năm câu hỏi sau khi chọn ngữ cảnh theo K1–K4.
+
+| Câu hỏi                                    | Ví dụ về cha của B                         | Cách dùng                                                                                     |
+| ------------------------------------------ | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Sự thật nào đã được xác nhận?              | A là cha của B                             | Dùng khi đối chiếu hồ sơ nội bộ. Chưa đủ căn cứ thì để chưa xác định.                         |
+| Ai đang tin điều gì?                       | B tin C là cha mình                        | Giữ niềm tin của B khi dịch lời B, kể cả khi người dịch biết B đã nhầm.                       |
+| Ai đã biết và từ lúc nào?                  | D biết sự thật từ cảnh 2, B biết từ cảnh 8 | Gắn việc biết với người, tình tiết, mốc và căn cứ. Chưa rõ khác với đã xác nhận là chưa biết. |
+| Khi nào khán giả được biết?                | Cảnh 5 mới tiết lộ cho người xem           | Không đưa bí mật vào tên gợi ý, bảng tra cứu khi dịch hay ngữ cảnh AI trước mốc.              |
+| Danh tính nào đang được sử dụng công khai? | A xuất hiện với tên “ông Lâm”              | Dù hai người đã biết sự thật, họ vẫn có thể dùng tên công khai trước người khác.              |
+
+Duyệt nhận định “B tin C là cha” xác nhận **niềm tin của B**. Không chuyển C thành cha thật hoặc mặc nhiên coi mọi nhân vật cùng tin như vậy. Khi B biết sự thật, kết thúc hiệu lực của niềm tin cũ tại mốc có căn cứ. Không sửa ngược lời thoại quá khứ.
+
+**Ca đối chiếu M01.** Tại cảnh 6, khán giả và D đã biết, B chưa biết, A đang che giấu. Giữ cách xưng hô đúng góc nhìn trong từng lượt. Nếu cảnh 9 hồi tưởng cảnh 2, xét lại thời kỳ của nhân vật. Khi tri thức bị hạn chế, chỉ đưa cho người dịch hoặc agent cách gọi công khai cần dùng, không tiết lộ lý do bí mật. Không bắt nhập cả năm loại thông tin cho mọi nhân vật.
 
 ## 4. Chọn tri thức trước khi dịch
 
@@ -71,9 +87,9 @@ Ví dụ Lan gọi Minh là “anh” ở nhà, gọi “giám đốc” tại c
 3. Không sửa chiều Minh → Lan, cảnh ở nhà hoặc câu Lan nói về Minh với người thứ ba. Không tự thay mọi chuỗi “giám đốc” trong Project.
 4. Nếu lời chỉ đổi cách xưng hô, đề nghị sửa lời chung, duyệt lại đúng phần và rà hai đầu ra theo S3. Nếu giữ nguyên vì nhân vật cố tình phá lệ, ghi lý do tại lượt. Không thay quy tắc chung.
 
-## 7. Quyết định chờ duyệt và ca kiểm tra
+## 7. Quyết định đã duyệt và ca kiểm tra
 
-| Mã  | Đề nghị                                                      | Tình huống nghiệm thu dự kiến, chưa chạy                                                                            |
+| Mã  | Quyết định                                                   | Tình huống nghiệm thu dự kiến, chưa chạy                                                                            |
 | --- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | K1  | Đặt mốc tiết lộ ở cấp cảnh hoặc lượt, tách khỏi thứ tự dựng. | Đảo hai clip và dịch tập sau trước. Lượt cũ vẫn không thấy tên thật. Chưa rõ thứ tự thì không tự kế thừa tình tiết. |
 | K2  | Lưu tên, quan hệ và xưng hô có hướng theo bối cảnh.          | Giữ hai nhân vật trùng tên, kiểm tra chiều đáp, thoại nhóm và cảnh hồi tưởng không có người nghe.                   |
