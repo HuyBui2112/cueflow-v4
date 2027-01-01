@@ -320,7 +320,7 @@ function inspector() {
       );
       break;
   }
-  el.innerHTML = `<div class="bar">${icon(c.l === 1 ? "video" : c.l ? "music" : "sub")}<span class="name">${esc(nameOf(c))}</span><div class="space"></div>${locked(c) ? icon("lock") : ""}</div><div class="tabs">${tabs.map((t, i) => `<button data-tab="${i}" class="${tab === i ? "active" : ""}">${t}</button>`).join("")}</div><div class="fields">${content}${group("Trên bản dựng", entry("Bắt đầu", tc(c.s)) + entry("Kết thúc", tc(c.e)) + entry("Thời lượng", tc(c.e - c.s)))}</div>`;
+  el.innerHTML = `<div class="bar"><span class="name">${esc(nameOf(c))}</span><div class="space"></div>${locked(c) ? icon("lock") : ""}</div><div class="tabs">${tabs.map((t, i) => `<button data-tab="${i}" class="${tab === i ? "active" : ""}">${t}</button>`).join("")}</div><div class="fields">${content}${group("Trên bản dựng", entry("Bắt đầu", tc(c.s)) + entry("Kết thúc", tc(c.e)) + entry("Thời lượng", tc(c.e - c.s)))}</div>`;
   if (locked(c))
     el.querySelectorAll(".fields input,textarea,.fields button").forEach(
       (e) => (e.disabled = true),
@@ -415,9 +415,7 @@ function timeline(keepTools = false) {
       button("out", "minus", "Thu nhỏ") +
       `<input id="zoom" aria-label="Thu phóng timeline" type="range" min="1" max="8" step=".1" value="${zoom}">` +
       button("in", "plus", "Phóng to") +
-      '<button data-act="fit">' +
-      icon("fit") +
-      "Vừa khung</button>";
+      button("fit", "fit", "Vừa khung");
   q("[data-act=undo]").disabled = !past.length;
   q("[data-act=redo]").disabled = !future.length;
   const step =

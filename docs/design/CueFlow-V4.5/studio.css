@@ -72,7 +72,7 @@ strong svg {
   color: var(--mint);
   background: #233b36;
   padding: 3px 6px;
-  border-radius: 5px;
+  border-radius: 2px;
   font-size: 10px;
 }
 b {
@@ -117,7 +117,7 @@ textarea,
 .pick {
   background: var(--raised);
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 3px;
   padding: 5px 8px;
 }
 button {
@@ -129,6 +129,25 @@ button {
   min-height: 28px;
   color: #c6ccd5;
   padding: 5px 7px;
+}
+.bar button:where(:has(> svg:only-child)),
+header button[data-icon],
+.field button,
+.lane button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.field button,
+.lane button {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+}
+.lane:not(:has([data-act="solo"])) [data-act="muteTrack"] {
+  margin-right: 23px;
 }
 button:disabled {
   opacity: 0.3;
@@ -168,7 +187,7 @@ section {
   background: var(--panel);
   min-width: 0;
   min-height: 0;
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -185,7 +204,7 @@ section {
   content: "";
   height: 42px;
   width: 2px;
-  border-radius: 6px;
+  border-radius: 3px;
   background: #474b50;
 }
 .size:hover:after,
@@ -294,7 +313,7 @@ option {
   position: relative;
   aspect-ratio: 16/9;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 3px;
   background: #2c313a;
   display: grid;
   place-items: center;
@@ -329,7 +348,7 @@ option {
   background: #132923de;
   color: var(--mint);
   padding: 2px 5px;
-  border-radius: 4px;
+  border-radius: 2px;
   font-size: 10px;
 }
 .photo {
@@ -354,10 +373,7 @@ option {
   font-size: 11px;
   gap: 3px;
 }
-.pick svg {
-  color: var(--dim);
-  width: 14px;
-}
+
 #stage {
   flex: 1;
   min-height: 0;
@@ -427,7 +443,7 @@ option {
 #play {
   background: var(--fg);
   color: #131517;
-  border-radius: 50%;
+  border-radius: 4px;
   width: 32px;
   height: 32px;
 }
@@ -511,11 +527,11 @@ input[type="range"]::-webkit-slider-thumb {
   background: #e7eeef;
 }
 .field button {
-  padding: 3px;
   color: #929ba8;
 }
 .field svg {
   width: 14px;
+  height: 14px;
 }
 .field button.keyed {
   color: #ffcb70;
@@ -604,10 +620,7 @@ textarea {
   overflow: hidden;
   font-size: 11px;
 }
-.lane button {
-  padding: 3px;
-  min-height: 22px;
-}
+
 .lane svg {
   width: 14px;
   height: 14px;
@@ -624,7 +637,7 @@ textarea {
   position: absolute;
   top: 2px;
   bottom: 2px;
-  border-radius: 5px;
+  border-radius: 2px;
   overflow: hidden;
   background: #254c44;
   color: #b2fae5;
@@ -741,7 +754,7 @@ dialog {
   border: 1px solid var(--line);
   color: var(--fg);
   background: #202328;
-  border-radius: 12px;
+  border-radius: 4px;
   max-width: 510px;
   padding: 15px 22px;
   line-height: 1.7;
@@ -755,7 +768,7 @@ dialog::backdrop {
   left: 50%;
   transform: translateX(-50%);
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   background: #344440;
   color: white;
   z-index: 12;
@@ -765,7 +778,6 @@ dialog::backdrop {
   display: none;
 }
 @media (max-width: 1250px) {
-  .pick svg,
   #total,
   .demo {
     display: none;
@@ -787,24 +799,16 @@ dialog::backdrop {
     font-size: 11px;
   }
 }
-@container (max-width:470px) {
-  .pick svg {
-    display: none;
-  }
-}
+
 #preview {
   container-type: inline-size;
 }
 @container (max-width:510px) {
   #preview .bar > b,
-  #total,
-  .pick svg {
+  #total {
     display: none;
   }
   #transport #speed {
     width: 48px;
-  }
-  #transport button {
-    padding: 4px;
   }
 }
