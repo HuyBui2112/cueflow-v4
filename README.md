@@ -12,6 +12,16 @@ pnpm dev
 
 Chạy từ gốc repo. Dùng `pnpm verify` để kiểm tra và `pnpm build` để tạo file EXE.
 
+## Chuẩn bị phim đang tải trên Windows
+
+Để tạo Project mới từ thư mục có `original` và `metadata.txt` UTF-8, chạy từ gốc repo sau khi đóng Desktop.
+
+```powershell
+cargo run -p cueflow-storage --example setup_film -- "D:\media\Tên phim"
+```
+
+Dòng `Tên phim: ...` đặt tên Project. Công cụ lưu nội dung metadata vào ghi chú bản dựng Master, chốt mốc, đóng và mở lại để kiểm tra. Thay đổi tệp sau đó không tự đồng bộ. Nếu đã có Project, mở từ **Gần đây**. Khi tải hoàn tất, chọn **Nhập tệp**, mở Master và nhấp nguồn trong kho để nối vào timeline. Chọn đầu và cuối vùng rồi dùng **Tách thành bản dựng** để tạo từng phần.
+
 ## Project trên Desktop
 
 Nhập tên, chọn **Tạo Project** rồi chọn thư mục cha trên ổ cục bộ. CueFlow tạo thư mục riêng `CueFlow-<UUID>` chứa `project.db`. Dùng **Lưu tên** để đổi tên hiển thị. Thư mục và ID giữ nguyên. Đóng Project trước khi chuyển sang Project khác.
