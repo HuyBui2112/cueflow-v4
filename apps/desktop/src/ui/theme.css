@@ -1,0 +1,58 @@
+/* CueFlow V4.5 · shared by Tailwind utilities, editor CSS and canvas. */
+@theme static {
+  --color-canvas: #101114;
+  --color-panel: #191b1f;
+  --color-raised: #272a30;
+  --color-field: #1a1e25;
+  --color-hover: #38404b;
+  --color-line: #303339;
+  --color-edge: #424952;
+  --color-ink: #ebedf1;
+  --color-secondary: #ccd1da;
+  --color-muted: #a1a7b1;
+  --color-brand: #54e0bd;
+  --color-brand-hover: #83eadc;
+  --color-on-brand: #081813;
+  --color-selected: #183637;
+  --color-positive: #75eab0;
+  --color-warning: #f4c461;
+  --color-danger: #ff9b9b;
+  --color-danger-bg: #552427;
+  --color-playhead: #fb9b64;
+  --color-wave: #69e2c2;
+  --color-video: #274d72;
+  --color-video-edge: #3970a0;
+  --color-audio: #1e5047;
+  --color-audio-edge: #2c7464;
+  --color-missing: #673536;
+  --color-gridline: #23262c;
+  --color-rail: #15171b;
+  --color-divider: #0b0d10;
+  --color-overlay: #101114cc;
+  --color-shadow: #0008;
+  --color-preview: #000000;
+
+  --font-sans: "Be Vietnam Pro", "Segoe UI", sans-serif;
+  --font-mono: Consolas, ui-monospace, monospace;
+  --text-tick: 10px;
+  --text-caption: 11px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-clock: 15px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-title: 26px;
+  --text-title--line-height: 34px;
+
+  --radius-control: 3px;
+  --spacing: 4px;
+  --spacing-icon-sm: 14px;
+  --spacing-icon: 16px;
+  --spacing-icon-lg: 20px;
+  --spacing-compact: 24px;
+  --spacing-tool: 28px;
+  --spacing-control: 36px;
+  --spacing-header: 48px;
+}

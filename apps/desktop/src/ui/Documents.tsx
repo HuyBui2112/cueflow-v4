@@ -1,3 +1,5 @@
+import { buttonVariants } from "./Button";
+import { Input, fieldClass } from "./Field";
 import type { ImportMedia } from "./AssetLibrary";
 import { lazy, Suspense } from "react";
 import type { Asset } from "../application/assets";
@@ -46,10 +48,7 @@ const errors: Record<string, string> = {
   InvalidInput: "Kiểm tra tên tài liệu, tên nhánh hoặc mốc đã chọn.",
   StaleSession: "Phiên Project đã thay đổi. Hãy sao chép nội dung chưa lưu.",
 };
-const button =
-  "rounded border border-white/15 px-3 py-2 text-sm hover:bg-white/10 disabled:opacity-40";
-const input =
-  "min-w-0 rounded border border-white/15 bg-[#1a1e25] px-3 py-2 text-sm focus:border-teal-300 focus:outline-none";
+const button = buttonVariants({ variant: "outline", size: "compact" });
 const date = (ms: number) => new Date(ms).toLocaleString("vi-VN");
 
 export function Documents({
@@ -205,7 +204,7 @@ export function Documents({
   return (
     <fieldset
       disabled={busy}
-      className="mt-7 min-w-0 border-t border-white/10 pt-5"
+      className="mt-7 min-w-0 border-t border-line pt-5"
     >
       <h3 className="mb-3 text-lg font-semibold">Tài liệu</h3>
       <form
@@ -220,7 +219,7 @@ export function Documents({
         }}
       >
         <select
-          className={input}
+          className={fieldClass}
           aria-label="Loại tài liệu"
           value={kind}
           onChange={(e) => setKind(e.target.value)}
@@ -231,8 +230,8 @@ export function Documents({
             </option>
           ))}
         </select>
-        <input
-          className={input + " flex-1"}
+        <Input
+          className="flex-1"
           aria-label="Tên tài liệu"
           placeholder="Tên tài liệu"
           value={title}
@@ -243,7 +242,7 @@ export function Documents({
         </button>
       </form>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-rose-300">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {error}
           {pending && (
             <button
@@ -281,7 +280,7 @@ export function Documents({
               aria-pressed={selected === w.branch}
               className={
                 button +
-                " max-w-full truncate aria-pressed:border-teal-300 aria-pressed:text-teal-200"
+                " max-w-full truncate aria-pressed:border-brand aria-pressed:text-brand-hover"
               }
               onClick={() =>
                 void exclusive(() =>
@@ -301,7 +300,7 @@ export function Documents({
         <div className="mt-4">
           {active.kind === "timeline" && !editing && (
             <button
-              className={button + " mb-4 text-teal-200"}
+              className={button + " mb-4 text-brand-hover"}
               onClick={() => setEditing(true)}
             >
               Mở Video Editor
@@ -334,7 +333,7 @@ export function Documents({
             >
               Ghi chú tài liệu
             </label>
-            <span role="status" className="text-xs text-slate-400">
+            <span role="status" className="text-xs text-muted">
               {pending
                 ? "Chưa lưu xong"
                 : (active.dirty ? "Nháp đã lưu · " : "Đã chốt · ") +
@@ -346,7 +345,7 @@ export function Documents({
               hidden={selected !== id}
               key={id + "-" + (reset[id] ?? 0)}
               id={"notes-" + id}
-              className={input + " w-full resize-y"}
+              className={fieldClass + " w-full resize-y"}
               rows={4}
               defaultValue={copies.find((w) => w.branch === id)?.notes}
               onChange={(e) => {
@@ -371,14 +370,14 @@ export function Documents({
               </button>
             )}
             <button
-              className={button + " text-teal-200"}
+              className={button + " text-brand-hover"}
               disabled={!pending && !active.dirty}
               onClick={() => change({ type: "checkpoint" })}
             >
               Lưu mốc
             </button>
-            <input
-              className={input + " ml-auto w-36"}
+            <Input
+              className="ml-auto w-36"
               placeholder="Tên nhánh"
               aria-label="Tên nhánh"
               value={fork}
@@ -393,17 +392,17 @@ export function Documents({
             </button>
           </div>
           <details className="mt-4 text-sm" key={selected}>
-            <summary className="cursor-pointer text-slate-300">
+            <summary className="cursor-pointer text-secondary">
               Lịch sử phiên bản ({history.length})
             </summary>
             {history.map((r) => (
-              <div className="mt-3 border-l border-white/15 pl-3" key={r.id}>
+              <div className="mt-3 border-l border-edge pl-3" key={r.id}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="mr-auto">
                     {reasons[r.reason] ?? "Phục hồi"} · {date(r.createdMs)}
                   </span>
                   {r.id === active.head && (
-                    <span className="text-teal-200">Hiện tại</span>
+                    <span className="text-brand-hover">Hiện tại</span>
                   )}
                   {(r.id !== active.head || pending || active.dirty) && (
                     <button className={button} onClick={() => setRestore(r.id)}>
@@ -411,7 +410,7 @@ export function Documents({
                     </button>
                   )}
                 </div>
-                <p className="max-h-36 overflow-auto text-xs break-words whitespace-pre-wrap text-slate-400">
+                <p className="max-h-36 overflow-auto text-xs break-words whitespace-pre-wrap text-muted">
                   {r.notes || "Chưa có ghi chú"}
                 </p>
                 {restore === r.id && (
@@ -419,7 +418,7 @@ export function Documents({
                     <span>Giữ nháp hiện tại và tạo mốc mới từ bản này?</span>
                     <button onClick={() => setRestore("")}>Hủy</button>
                     <button
-                      className="text-teal-200"
+                      className="text-brand-hover"
                       onClick={() => change({ type: "restore", value: r.id })}
                     >
                       Xác nhận phục hồi

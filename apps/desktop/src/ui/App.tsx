@@ -1,3 +1,4 @@
+import { Input } from "./Field";
 import { Button } from "./Button";
 import { AssetLibrary, type ImportMedia } from "./AssetLibrary";
 import type { Asset } from "../application/assets";
@@ -79,11 +80,11 @@ export function App({
   }
   const changed = active && title !== active.project.title;
   return (
-    <main className="min-h-screen bg-[#101216] text-[#edf0f4]">
-      <header className="flex h-14 items-center gap-3 border-b border-white/10 px-6">
+    <main className="min-h-screen bg-canvas text-ink">
+      <header className="flex h-header items-center gap-3 border-b border-line px-6">
         <span
           aria-hidden
-          className="size-5 rounded-full border-4 border-teal-300 border-r-transparent"
+          className="size-5 rounded-full border-4 border-brand border-r-transparent"
         />
         <h1 className="text-sm font-semibold">{label}</h1>
       </header>
@@ -94,13 +95,13 @@ export function App({
             : "mx-auto max-w-3xl px-6 py-12"
         }
       >
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-teal-300">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-brand">
           {active ? "Project đang mở" : "Quản lý Project"}
         </p>
-        <h2 className="mb-2 text-3xl font-semibold break-words">
+        <h2 className="mb-2 text-title font-semibold break-words">
           {active?.project.title ?? "Mở hoặc tạo Project"}
         </h2>
-        <p className="mb-7 text-sm break-all text-slate-400">
+        <p className="mb-7 text-sm break-all text-muted">
           {active?.project.folder ??
             "Khi tạo mới, hãy chọn thư mục cha để CueFlow lưu Project."}
         </p>
@@ -116,8 +117,8 @@ export function App({
               );
             }}
           >
-            <input
-              className="min-w-36 flex-1 rounded border border-white/15 bg-[#1a1e25] px-3 py-2 text-sm focus:border-teal-300 focus:outline-none"
+            <Input
+              className="min-w-36 flex-1"
               aria-label="Tên Project"
               placeholder="Tên Project"
               required
@@ -153,12 +154,12 @@ export function App({
             </Button>
           </form>
           {error && (
-            <p role="alert" className="mt-4 text-sm text-rose-300">
+            <p role="alert" className="mt-4 text-sm text-danger">
               {error}
             </p>
           )}
           {active ? (
-            <p role="status" className="mt-5 text-sm text-slate-400">
+            <p role="status" className="mt-5 text-sm text-muted">
               {active.catalogPending
                 ? "Đã lưu trong Project. Danh sách gần đây chưa đồng bộ."
                 : changed
@@ -169,14 +170,14 @@ export function App({
             <section className="mt-12">
               <h3 className="mb-3 font-semibold">Gần đây</h3>
               {!busy && !error && !recent.length && (
-                <p className="border-t border-white/10 py-6 text-sm text-slate-400">
+                <p className="border-t border-line py-6 text-sm text-muted">
                   Chưa có Project nào được mở trên thiết bị này.
                 </p>
               )}
               {recent.map((p) => (
                 <button
                   key={p.id}
-                  className="flex w-full items-center gap-3 border-t border-white/10 p-3 text-left hover:bg-white/5"
+                  className="flex w-full items-center gap-3 border-t border-line p-3 text-left hover:bg-raised"
                   onClick={() => void run(() => projects.open(p.id))}
                 >
                   <span className="min-w-0 flex-1">
@@ -184,13 +185,13 @@ export function App({
                       {p.title}
                     </strong>
                     <span
-                      className="block truncate text-xs text-slate-400"
+                      className="block truncate text-xs text-muted"
                       title={p.folder}
                     >
                       {p.folder}
                     </span>
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-muted">
                     {p.offline ? "Mất liên kết" : "Mở →"}
                   </span>
                 </button>

@@ -26,6 +26,9 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@fontsource/be-vietnam-pro':
+        specifier: 6.0.2
+        version: 6.0.2
       '@radix-ui/react-slot':
         specifier: ^1.5.6
         version: 1.5.6(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -388,6 +391,9 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@fontsource/be-vietnam-pro@6.0.2':
+    resolution: {integrity: sha512-eZ4w4YpvGqlxqKiiK766amug8Mu0toppQBQcD+UQagvqO2hO5ncgiQ7Ai09V5WMDSQNihBj8y3xDkNBRzaHPjQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1913,6 +1919,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.13': {}
+
+  '@fontsource/be-vietnam-pro@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

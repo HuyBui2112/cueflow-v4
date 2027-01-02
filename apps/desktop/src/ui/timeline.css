@@ -1,15 +1,15 @@
 .cut {
-  background: #101114;
-  border: 1px solid #303339;
-  color: #e3e7ec;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
   margin: 12px 0 18px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   outline: none;
   min-width: 0;
   color-scheme: dark;
 }
 .cut-panels {
-  background: #303339;
+  background: var(--color-line);
 }
 .cut-panels section {
   height: 100%;
@@ -20,17 +20,17 @@
 .cut-panels section {
   min-width: 0;
   padding: 12px;
-  background: #191b1f;
+  background: var(--color-panel);
 }
 .cut h4 {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   margin: 0 0 10px;
 }
 .cut p,
 .cut small {
-  font-size: 11px;
-  color: #a3abb7;
+  font-size: var(--text-caption);
+  color: var(--color-muted);
   margin: 6px 0;
 }
 .cut p {
@@ -51,35 +51,35 @@
 .cut button,
 .cut input,
 .cut select {
-  border-radius: 3px;
+  border-radius: var(--radius-control);
   font: inherit;
   border: 1px solid transparent;
   padding: 4px 7px;
-  background: #282c32;
+  background: var(--color-raised);
 }
 .cut input:not([type="checkbox"]),
 .cut select {
-  background: #101216;
+  background: var(--color-canvas);
   max-width: 140px;
-  border-color: #383e46;
+  border-color: var(--color-edge);
 }
 .cut input[type="range"] {
   margin-left: auto;
-  accent-color: #63dfce;
+  accent-color: var(--color-brand);
   width: 100px;
 }
 .cut input[type="checkbox"] {
-  accent-color: #63dfce;
+  accent-color: var(--color-brand);
 }
 .cut button:enabled:hover {
-  background: #38404b;
+  background: var(--color-hover);
 }
 .cut button:disabled {
   opacity: 0.45;
 }
 .cut button[aria-pressed="true"] {
-  color: #77efda;
-  background: #183637;
+  color: var(--color-brand);
+  background: var(--color-selected);
 }
 .cut-sources {
   overflow: auto;
@@ -89,7 +89,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  gap: 8px;
+  gap: calc(2 * var(--spacing));
   justify-content: space-between;
   margin-bottom: 3px;
   text-align: left;
@@ -111,7 +111,7 @@
   max-height: 42vh;
   margin: auto;
   isolation: isolate;
-  background: black;
+  background: var(--color-preview);
   overflow: hidden;
 }
 .cut-layers,
@@ -129,16 +129,16 @@
 .cut-info {
   position: absolute;
   inset: auto 0 0;
-  background: #111c;
+  background: var(--color-overlay);
   text-align: center;
-  padding: 8px;
-  color: #ccd1da;
+  padding: calc(2 * var(--spacing));
+  color: var(--color-secondary);
 }
 .cut-transport,
 .cut-navigation {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(2 * var(--spacing));
   flex-wrap: wrap;
 }
 .cut-transport {
@@ -147,8 +147,8 @@
 .cut .cut-play {
   display: grid;
   place-items: center;
-  color: #83eadc;
-  height: 28px;
+  color: var(--color-brand-hover);
+  height: var(--spacing-tool);
   width: 32px;
 }
 .cut .cut-transport input[type="range"] {
@@ -159,23 +159,23 @@
   width: 86px;
 }
 .cut-clock {
-  font: 500 15px/2 monospace;
-  color: #83eadc;
+  font: 500 var(--text-clock)/2 var(--font-mono);
+  color: var(--color-brand-hover);
   white-space: nowrap;
 }
 .cut-bar,
 .cut-range {
   padding: 6px 10px;
-  border-block: 1px solid #303339;
-  background: #191b1f;
+  border-block: 1px solid var(--color-line);
+  background: var(--color-panel);
 }
 .cut-range {
-  background: #15171b;
+  background: var(--color-rail);
 }
 .cut-scroll {
   overflow: auto;
   max-height: 390px;
-  scrollbar-color: #424852 #14161a;
+  scrollbar-color: var(--color-edge) var(--color-rail);
 }
 .cut-grid {
   display: grid;
@@ -185,49 +185,53 @@
 .cut-head,
 .cut-lane,
 .cut-ruler {
-  border-bottom: 1px solid #303339;
+  border-bottom: 1px solid var(--color-line);
   position: relative;
   overflow: hidden;
 }
 .cut-head {
   position: sticky;
   left: 0;
-  background: #1c1f24;
+  background: var(--color-panel);
   z-index: 3;
   padding: 4px 6px;
-  border-right: 1px solid #303339;
+  border-right: 1px solid var(--color-line);
 }
 .cut-head button {
-  font-size: 11px;
+  font-size: var(--text-caption);
   padding: 3px;
   background: transparent;
 }
 .cut-head .cut-tools {
   gap: 2px;
-  color: #abb5c0;
+  color: var(--color-muted);
 }
 .cut-lane {
   min-height: 65px;
-  background: linear-gradient(to right, #23262c 1px, transparent 1px) 0 0/12.5%
-    100%;
+  background: linear-gradient(
+      to right,
+      var(--color-gridline) 1px,
+      transparent 1px
+    )
+    0 0/12.5% 100%;
 }
 .cut-ruler {
   height: 35px;
   cursor: crosshair;
   touch-action: none;
-  background: #1a1d21;
+  background: var(--color-panel);
 }
 .cut-ruler small,
 .cut-ruler button {
   position: absolute;
-  font: 10px monospace;
+  font: var(--text-tick) var(--font-mono);
   top: 0;
   margin: 0;
   padding: 3px;
 }
 .cut-ruler button {
   top: 15px;
-  color: #f4c461;
+  color: var(--color-warning);
   transform: translateX(-50%);
   background: transparent;
 }
@@ -236,7 +240,7 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: #fb9b64;
+  background: var(--color-playhead);
   pointer-events: none;
   z-index: 2;
 }
@@ -254,24 +258,24 @@
   touch-action: none;
   white-space: nowrap;
   cursor: grab;
-  background: #274d72;
-  border: 1px solid #3970a0;
+  background: var(--color-video);
+  border: 1px solid var(--color-video-edge);
 }
 .cut .cut-clip.audio {
-  background: #1e5047;
-  border-color: #2c7464;
+  background: var(--color-audio);
+  border-color: var(--color-audio-edge);
 }
 .cut .cut-clip.missing {
-  background: #673536;
+  background: var(--color-missing);
 }
 .cut .cut-clip[aria-pressed="true"] {
-  border-color: #6ef6dc;
+  border-color: var(--color-brand);
   box-shadow:
-    inset 4px 0 #6ef6dc,
-    inset -4px 0 #6ef6dc;
+    inset 4px 0 var(--color-brand),
+    inset -4px 0 var(--color-brand);
 }
 .cut-clip small {
-  color: #c4d2dd;
+  color: var(--color-secondary);
 }
 .cut-clip:before,
 .cut-clip:after {
@@ -304,16 +308,16 @@ dialog.cut[open] {
 .cut-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(2 * var(--spacing));
 }
 .cut-header {
   padding: 6px 10px;
-  border-bottom: 1px solid #303339;
-  background: #181a1e;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-panel);
 }
 .cut-header b,
 .cut-state {
-  color: #78ddcd;
+  color: var(--color-brand);
 }
 .cut-title {
   margin-left: 10px;
@@ -323,7 +327,7 @@ dialog.cut[open] {
 }
 .cut .cut-save,
 .cut .cut-import {
-  background: #21675f;
+  background: var(--color-selected);
 }
 .cut-help {
   position: absolute;
@@ -331,13 +335,13 @@ dialog.cut[open] {
   top: 44px;
   z-index: 8;
   padding: 14px;
-  background: #20242a;
-  border: 1px solid #424952;
-  box-shadow: 0 8px 30px #0008;
+  background: var(--color-raised);
+  border: 1px solid var(--color-edge);
+  box-shadow: 0 8px 30px var(--color-shadow);
 }
 .cut-error {
   padding: 4px 12px;
-  background: #552427;
+  background: var(--color-danger-bg);
   max-height: 54px;
   overflow: auto;
 }
@@ -347,17 +351,17 @@ dialog.cut[open] {
 }
 .cut-panels section {
   overflow: auto;
-  padding: 8px;
+  padding: calc(2 * var(--spacing));
 }
 .cut-grip {
-  background: #0b0d10;
+  background: var(--color-divider);
   cursor: col-resize;
   touch-action: none;
 }
 .cut-grip:hover,
 .cut-grip:focus-visible,
 .cut i.cut-drop {
-  background: #61e3ca;
+  background: var(--color-brand);
 }
 .grip-top,
 .grip-track {
@@ -421,7 +425,7 @@ dialog.cut[open] {
 .cut-poster {
   position: relative;
   aspect-ratio: 16/9;
-  background: #101216;
+  background: var(--color-canvas);
 }
 .as-list .cut-poster {
   flex: 0 0 70px;
@@ -430,9 +434,9 @@ dialog.cut[open] {
   position: absolute;
   bottom: 0;
   right: 0;
-  background: #000b;
+  background: var(--color-overlay);
   padding: 1px 3px;
-  color: #eef;
+  color: var(--color-ink);
 }
 .cut-tile,
 .cut-tile img {
@@ -445,8 +449,8 @@ dialog.cut[open] {
 .cut .edit-tool {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: var(--spacing-tool);
+  height: var(--spacing-tool);
   padding: 0;
   background: transparent;
   flex-shrink: 0;
@@ -498,7 +502,7 @@ dialog.cut[open] {
   width: 3px;
 }
 .cut-head .edit-tool {
-  height: 24px;
+  height: var(--spacing-compact);
 }
 .cut-bar,
 .cut-range {

@@ -72,7 +72,9 @@ function Wave({ cache, version, from, to }: Props) {
       const bins = new Uint8Array(data, 4);
       const sample = (x: number) =>
         Math.floor((from + ((to - from) * x) / w) / perBin);
-      ctx.fillStyle = "#69e2c2";
+      ctx.fillStyle = getComputedStyle(el)
+        .getPropertyValue("--color-wave")
+        .trim();
       for (let x = 0; x < w; x++) {
         const start = sample(x);
         const stop = Math.min(bins.length, Math.max(start + 1, sample(x + 1)));

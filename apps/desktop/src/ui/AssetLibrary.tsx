@@ -1,3 +1,4 @@
+import { Input } from "./Field";
 import { useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Button } from "./Button";
@@ -137,17 +138,15 @@ export function AssetLibrary({
   return (
     <fieldset
       disabled={!!busy}
-      className="mt-9 min-w-0 border-t border-white/10 pt-5"
+      className="mt-9 min-w-0 border-t border-line pt-5"
     >
       <div className="flex flex-wrap items-center gap-3">
         <h3 className="mr-auto text-lg font-semibold">
           Thư viện{" "}
-          <span className="text-sm text-slate-400">
-            {library?.items.length}
-          </span>
+          <span className="text-sm text-muted">{library?.items.length}</span>
         </h3>
         <button
-          className="text-sm text-slate-300 hover:text-white"
+          className="text-sm text-secondary hover:text-ink"
           onClick={() => void run("Đang kiểm tra nội dung…")}
         >
           Kiểm tra nguồn
@@ -162,12 +161,12 @@ export function AssetLibrary({
         </Button>
       </div>
       {busy && (
-        <p role="status" className="mt-3 text-sm text-teal-200">
+        <p role="status" className="mt-3 text-sm text-brand-hover">
           {busy}
         </p>
       )}
       {library?.catalogPending && (
-        <p className="mt-3 text-sm text-amber-300">
+        <p className="mt-3 text-sm text-warning">
           Đã lưu Project. Danh mục trên máy chưa đồng bộ.
         </p>
       )}
@@ -175,23 +174,23 @@ export function AssetLibrary({
         <p
           key={i}
           role="alert"
-          className="mt-2 text-sm break-words text-rose-300"
+          className="mt-2 text-sm break-words text-danger"
         >
           {message}
         </p>
       ))}
       {library && library.items.length > 0 && (
-        <input
+        <Input
           type="search"
           aria-label="Tìm tên tệp"
           placeholder="Tìm tên tệp"
-          className="mt-4 w-full rounded border border-white/10 bg-[#1a1e25] px-3 py-2 text-sm"
+          className="mt-4 w-full"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
       )}
       {!busy && library && !items.length && (
-        <p className="py-8 text-center text-sm text-slate-400">
+        <p className="py-8 text-center text-sm text-muted">
           {library.items.length
             ? "Không tìm thấy tệp phù hợp."
             : "Nhập video, âm thanh, ảnh hoặc SRT. CueFlow giữ nguyên tệp gốc."}
@@ -224,7 +223,7 @@ export function AssetLibrary({
                   <p className="truncate text-sm font-semibold" title={a.name}>
                     {a.name}
                   </p>
-                  <p className="my-1 truncate text-xs text-slate-400">
+                  <p className="my-1 truncate text-xs text-muted">
                     {[
                       kind[a.kind],
                       bytes(a.size),
@@ -234,21 +233,21 @@ export function AssetLibrary({
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  <p className="truncate text-xs text-slate-400" title={a.path}>
+                  <p className="truncate text-xs text-muted" title={a.path}>
                     {a.path}
                   </p>
                 </div>
                 <span
                   className={
                     a.status === "online"
-                      ? "text-xs text-teal-300"
-                      : "text-xs text-amber-300"
+                      ? "text-xs text-positive"
+                      : "text-xs text-warning"
                   }
                 >
                   {status[a.status]}
                 </span>
                 <button
-                  className="text-sm hover:text-teal-300"
+                  className="text-sm hover:text-brand"
                   onClick={() =>
                     void run("Đang đối chiếu nội dung…", () =>
                       service.relink(session, a.id),
@@ -258,7 +257,7 @@ export function AssetLibrary({
                   Liên kết lại
                 </button>
                 <button
-                  className="text-sm text-slate-400 hover:text-rose-300"
+                  className="text-sm text-muted hover:text-danger"
                   onClick={() => setConfirm(a.id)}
                 >
                   Gỡ
@@ -270,7 +269,7 @@ export function AssetLibrary({
                     </span>
                     <button onClick={() => setConfirm("")}>Hủy</button>
                     <button
-                      className="text-rose-300"
+                      className="text-danger"
                       onClick={() =>
                         void run("Đang gỡ…", () =>
                           service.remove(session, a.id),

@@ -2,7 +2,9 @@ import { Group, Panel, Separator, useGroupRef } from "react-resizable-panels";
 import { Provider as TooltipProvider } from "@radix-ui/react-tooltip";
 import { usePreferences } from "./EditorControls";
 import { useMemo, useEffect, type CSSProperties } from "react";
-import { Tool, Glyph, useLayout } from "./EditorControls";
+import { IconButton as Tool } from "./IconButton";
+import { Glyph } from "./Icon";
+import { useLayout } from "./EditorControls";
 import { Poster, MediaStrip } from "./MediaStrip";
 import type { ImportMedia } from "./AssetLibrary";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
@@ -505,17 +507,7 @@ export function TimelineEditor({
                   disabled={!duration}
                   onClick={() => player.current?.toggle()}
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="currentColor"
-                    aria-hidden
-                  >
-                    <path
-                      d={playing ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2v12l10-6z"}
-                    />
-                  </svg>
+                  <Glyph icon={playing ? "pause" : "play"} />
                 </button>
                 <div className="cut-clock">
                   {stamp(cursor)}
@@ -743,7 +735,7 @@ export function TimelineEditor({
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => seek(m)}
                 >
-                  ◆
+                  <Glyph icon="marker" size="sm" />
                 </button>
               ))}
               <i style={{ left: pct(cursor) }} />

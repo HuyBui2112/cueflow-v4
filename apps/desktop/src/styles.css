@@ -1,1 +1,26 @@
 @import "tailwindcss" source("./");
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "./ui/theme.css";
+
+@layer base {
+  body {
+    color-scheme: dark;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font: 400 var(--text-sm)/1.5 var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
+  }
+  ::selection {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+  * {
+    scrollbar-color: var(--color-edge) transparent;
+    scrollbar-width: thin;
+  }
+}
