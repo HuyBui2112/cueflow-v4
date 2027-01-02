@@ -1,5 +1,15 @@
 export type Time = [number, number];
+export type Appearance = {
+  scale: number;
+  x: number;
+  y: number;
+  rotation: number;
+  opacity: number;
+  blur: number;
+  volume: number;
+};
 export type Clip = {
+  appearance?: Appearance;
   id: string;
   start: Time;
   end: Time;
@@ -17,7 +27,7 @@ export type Clip = {
 };
 export type Track = {
   id: string;
-  role: "audio" | "video";
+  role: "audio" | "video" | "text";
   name: string;
   locked: boolean;
   muted: boolean;
@@ -26,6 +36,14 @@ export type Track = {
 };
 export type Timeline = { tracks: Track[]; markers: number[] };
 export type Edit =
+  | {
+      op: "overlay";
+      kind: "text" | "shape";
+      name: string;
+      at: Time;
+      appearance: Appearance;
+    }
+  | { op: "style"; clip: string; appearance: Appearance; name?: string }
   | { op: "place"; asset: string; track: string; at: Time }
   | { op: "addTrack"; role: Track["role"] }
   | { op: "toggle"; track: string; flag: "locked" | "hidden" | "muted" }

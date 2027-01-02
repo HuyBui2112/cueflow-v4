@@ -52,12 +52,20 @@ const button = buttonVariants({ variant: "outline", size: "compact" });
 const date = (ms: number) => new Date(ms).toLocaleString("vi-VN");
 
 export function Documents({
+  visible,
+  managing,
+  manage,
+  enter,
   importMedia,
   assets,
   session,
   service,
   ref,
 }: {
+  visible: boolean;
+  managing: boolean;
+  manage: () => void;
+  enter: () => void;
   importMedia: ImportMedia;
   assets: Asset[];
   session: string;
@@ -66,7 +74,7 @@ export function Documents({
 }) {
   const [copies, setCopies] = useState<WorkingCopy[]>([]);
   const [selected, setSelected] = useState("");
-  const [editing, setEditing] = useState(false);
+  const [loaded, ready] = useState(false);
   const [history, setHistory] = useState<Revision[]>([]);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState("timeline");
@@ -140,7 +148,18 @@ export function Documents({
     service
       .list(session)
       .then((rows) => {
-        if (mounted) setCopies(rows);
+        if (mounted) {
+          setCopies(rows);
+          const first =
+            rows.find(
+              (w) =>
+                w.kind === "timeline" &&
+                w.title === "Master" &&
+                w.name === "main",
+            ) ?? rows.find((w) => w.kind === "timeline");
+          ready(true);
+          if (first) return select(first, false);
+        }
       })
       .catch(report)
       .finally(() => {
@@ -171,8 +190,8 @@ export function Documents({
       void stop.then((unlisten) => unlisten()).catch(() => {});
     };
   }, [session, service]);
-  async function select(w: WorkingCopy) {
-    setEditing(w.kind === "timeline");
+  async function select(w: WorkingCopy, navigate = true) {
+    if (navigate && w.kind === "timeline") enter();
     update(w);
     text.current = w.notes;
     setSelected(w.branch);
@@ -184,6 +203,16 @@ export function Documents({
   }
   function change(action: Change) {
     void exclusive(async () => {
+      if (
+        (action.type === "timeline" ||
+          (action.type === "checkpoint" && visible)) &&
+        current.current?.kind !== "timeline"
+      ) {
+        const master =
+          copies.find((w) => w.kind === "timeline") ??
+          (await service.create(session, "timeline", "Master"));
+        await select(master, false);
+      }
       if (!current.current) return;
       const next = await service.edit(session, current.current, action);
       if (
@@ -201,235 +230,251 @@ export function Documents({
       await select(next);
     });
   }
+  const cut =
+    active?.kind === "timeline"
+      ? active
+      : copies.find((w) => w.kind === "timeline");
   return (
-    <fieldset
-      disabled={busy}
-      className="mt-7 min-w-0 border-t border-line pt-5"
-    >
-      <h3 className="mb-3 text-lg font-semibold">Tài liệu</h3>
-      <form
-        className="flex flex-wrap gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void exclusive(async () => {
-            const w = await service.create(session, kind, title);
-            setTitle("");
-            await select(w);
-          });
-        }}
-      >
-        <select
-          className={fieldClass}
-          aria-label="Loại tài liệu"
-          value={kind}
-          onChange={(e) => setKind(e.target.value)}
-        >
-          {Object.entries(kinds).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <Input
-          className="flex-1"
-          aria-label="Tên tài liệu"
-          placeholder="Tên tài liệu"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <button disabled={!title.trim()} className={button}>
-          Tạo tài liệu
-        </button>
-      </form>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-danger">
-          {error}
-          {pending && (
-            <button
-              className={button + " ml-2"}
-              onClick={() => {
-                if (
-                  writing.current ||
-                  !current.current ||
-                  !window.confirm(
-                    "Bỏ phần chưa lưu và quay về nháp đã ghi gần nhất?",
-                  )
-                )
-                  return;
-                window.clearTimeout(timer.current);
-                text.current = current.current.notes;
-                setReset((old) => ({
-                  ...old,
-                  [selected]: (old[selected] ?? 0) + 1,
-                }));
-                setPending(false);
-                setError("");
-              }}
-            >
-              Bỏ phần chưa lưu
-            </button>
-          )}
-        </p>
-      )}
-      {copies.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {copies.map((w) => (
-            <button
-              type="button"
-              key={w.branch}
-              aria-pressed={selected === w.branch}
-              className={
-                button +
-                " max-w-full truncate aria-pressed:border-brand aria-pressed:text-brand-hover"
-              }
-              onClick={() =>
-                void exclusive(() =>
-                  select(
-                    current.current?.branch === w.branch ? current.current : w,
-                  ),
-                )
-              }
-            >
-              {w.title} · {kinds[w.kind]} · {w.name}
-              {w.dirty ? " · Nháp" : ""}
-            </button>
-          ))}
-        </div>
-      )}
-      {active && (
-        <div className="mt-4">
-          {active.kind === "timeline" && !editing && (
-            <button
-              className={button + " mb-4 text-brand-hover"}
-              onClick={() => setEditing(true)}
-            >
-              Mở Video Editor
-            </button>
-          )}
-          {active.kind === "timeline" && editing && (
-            <Suspense fallback={<p role="status">Đang mở Video Editor…</p>}>
+    <>
+      <div hidden={!visible}>
+        {!loaded ? (
+          <p role="status">{error || "Đang mở dự án…"}</p>
+        ) : (
+          <fieldset className="min-w-0" disabled={busy}>
+            <Suspense fallback="Đang mở bản dựng…">
               <TimelineEditor
-                key={"editor-" + active.branch}
-                name={active.title}
-                branch={active.name}
-                dirty={pending || active.dirty}
+                visible={visible}
+                key={cut?.branch ?? "empty"}
+                name={cut?.title ?? "Bản dựng mới"}
+                branch={cut?.name ?? ""}
+                dirty={!!cut && !!(pending || cut.dirty)}
                 error={error}
-                onBack={() => setEditing(false)}
+                onBack={manage}
                 onSave={() => change({ type: "checkpoint" })}
                 onImport={importMedia}
                 details={service.details}
                 session={session}
                 preview={service.preview}
-                timeline={active.timeline}
+                timeline={cut?.timeline ?? null}
                 assets={assets}
                 edit={(value) => change({ type: "timeline", value })}
               />
             </Suspense>
-          )}
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label
-              htmlFor={"notes-" + selected}
-              className="text-sm font-semibold"
+          </fieldset>
+        )}
+      </div>
+      <div className="studio-page" hidden={!managing}>
+        <fieldset
+          disabled={busy}
+          className="mt-7 min-w-0 border-t border-line pt-5"
+        >
+          <h3 className="mb-3 text-lg font-semibold">Tài liệu</h3>
+          <form
+            className="flex flex-wrap gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void exclusive(async () => {
+                const w = await service.create(session, kind, title);
+                setTitle("");
+                await select(w);
+              });
+            }}
+          >
+            <select
+              className={fieldClass}
+              aria-label="Loại tài liệu"
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
             >
-              Ghi chú tài liệu
-            </label>
-            <span role="status" className="text-xs text-muted">
-              {pending
-                ? "Chưa lưu xong"
-                : (active.dirty ? "Nháp đã lưu · " : "Đã chốt · ") +
-                  date(active.updatedMs)}
-            </span>
-          </div>
-          {tabs.map((id) => (
-            <textarea
-              hidden={selected !== id}
-              key={id + "-" + (reset[id] ?? 0)}
-              id={"notes-" + id}
-              className={fieldClass + " w-full resize-y"}
-              rows={4}
-              defaultValue={copies.find((w) => w.branch === id)?.notes}
-              onChange={(e) => {
-                text.current = e.target.value;
-                setPending(true);
-                setError("");
-                window.clearTimeout(timer.current);
-                timer.current = window.setTimeout(
-                  () => void save().catch(report),
-                  450,
-                );
-              }}
-            />
-          ))}
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {pending && (
-              <button
-                className={button}
-                onClick={() => void exclusive(async () => {})}
-              >
-                Lưu nháp
-              </button>
-            )}
-            <button
-              className={button + " text-brand-hover"}
-              disabled={!pending && !active.dirty}
-              onClick={() => change({ type: "checkpoint" })}
-            >
-              Lưu mốc
-            </button>
+              {Object.entries(kinds).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
             <Input
-              className="ml-auto w-36"
-              placeholder="Tên nhánh"
-              aria-label="Tên nhánh"
-              value={fork}
-              onChange={(e) => setFork(e.target.value)}
+              className="flex-1"
+              aria-label="Tên tài liệu"
+              placeholder="Tên tài liệu"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
             />
-            <button
-              className={button}
-              disabled={!fork.trim()}
-              onClick={() => change({ type: "fork", value: fork })}
-            >
-              Tạo nhánh
+            <button disabled={!title.trim()} className={button}>
+              Tạo tài liệu
             </button>
-          </div>
-          <details className="mt-4 text-sm" key={selected}>
-            <summary className="cursor-pointer text-secondary">
-              Lịch sử phiên bản ({history.length})
-            </summary>
-            {history.map((r) => (
-              <div className="mt-3 border-l border-edge pl-3" key={r.id}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="mr-auto">
-                    {reasons[r.reason] ?? "Phục hồi"} · {date(r.createdMs)}
-                  </span>
-                  {r.id === active.head && (
-                    <span className="text-brand-hover">Hiện tại</span>
-                  )}
-                  {(r.id !== active.head || pending || active.dirty) && (
-                    <button className={button} onClick={() => setRestore(r.id)}>
-                      Khôi phục
-                    </button>
-                  )}
-                </div>
-                <p className="max-h-36 overflow-auto text-xs break-words whitespace-pre-wrap text-muted">
-                  {r.notes || "Chưa có ghi chú"}
-                </p>
-                {restore === r.id && (
-                  <div className="my-3 flex flex-wrap items-center gap-3">
-                    <span>Giữ nháp hiện tại và tạo mốc mới từ bản này?</span>
-                    <button onClick={() => setRestore("")}>Hủy</button>
-                    <button
-                      className="text-brand-hover"
-                      onClick={() => change({ type: "restore", value: r.id })}
-                    >
-                      Xác nhận phục hồi
-                    </button>
-                  </div>
-                )}
+          </form>
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-danger">
+              {error}
+              {pending && (
+                <button
+                  className={button + " ml-2"}
+                  onClick={() => {
+                    if (
+                      writing.current ||
+                      !current.current ||
+                      !window.confirm(
+                        "Bỏ phần chưa lưu và quay về nháp đã ghi gần nhất?",
+                      )
+                    )
+                      return;
+                    window.clearTimeout(timer.current);
+                    text.current = current.current.notes;
+                    setReset((old) => ({
+                      ...old,
+                      [selected]: (old[selected] ?? 0) + 1,
+                    }));
+                    setPending(false);
+                    setError("");
+                  }}
+                >
+                  Bỏ phần chưa lưu
+                </button>
+              )}
+            </p>
+          )}
+          {copies.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {copies.map((w) => (
+                <button
+                  type="button"
+                  key={w.branch}
+                  aria-pressed={selected === w.branch}
+                  className={
+                    button +
+                    " max-w-full truncate aria-pressed:border-brand aria-pressed:text-brand-hover"
+                  }
+                  onClick={() =>
+                    void exclusive(() =>
+                      select(
+                        current.current?.branch === w.branch
+                          ? current.current
+                          : w,
+                      ),
+                    )
+                  }
+                >
+                  {w.title} · {kinds[w.kind]} · {w.name}
+                  {w.dirty ? " · Nháp" : ""}
+                </button>
+              ))}
+            </div>
+          )}
+          {active && (
+            <div className="mt-4">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor={"notes-" + selected}
+                  className="text-sm font-semibold"
+                >
+                  Ghi chú tài liệu
+                </label>
+                <span role="status" className="text-xs text-muted">
+                  {pending
+                    ? "Chưa lưu xong"
+                    : (active.dirty ? "Nháp đã lưu · " : "Đã chốt · ") +
+                      date(active.updatedMs)}
+                </span>
               </div>
-            ))}
-          </details>
-        </div>
-      )}
-    </fieldset>
+              {tabs.map((id) => (
+                <textarea
+                  hidden={selected !== id}
+                  key={id + "-" + (reset[id] ?? 0)}
+                  id={"notes-" + id}
+                  className={fieldClass + " w-full resize-y"}
+                  rows={4}
+                  defaultValue={copies.find((w) => w.branch === id)?.notes}
+                  onChange={(e) => {
+                    text.current = e.target.value;
+                    setPending(true);
+                    setError("");
+                    window.clearTimeout(timer.current);
+                    timer.current = window.setTimeout(
+                      () => void save().catch(report),
+                      450,
+                    );
+                  }}
+                />
+              ))}
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {pending && (
+                  <button
+                    className={button}
+                    onClick={() => void exclusive(async () => {})}
+                  >
+                    Lưu nháp
+                  </button>
+                )}
+                <button
+                  className={button + " text-brand-hover"}
+                  disabled={!pending && !active.dirty}
+                  onClick={() => change({ type: "checkpoint" })}
+                >
+                  Lưu mốc
+                </button>
+                <Input
+                  className="ml-auto w-36"
+                  placeholder="Tên nhánh"
+                  aria-label="Tên nhánh"
+                  value={fork}
+                  onChange={(e) => setFork(e.target.value)}
+                />
+                <button
+                  className={button}
+                  disabled={!fork.trim()}
+                  onClick={() => change({ type: "fork", value: fork })}
+                >
+                  Tạo nhánh
+                </button>
+              </div>
+              <details className="mt-4 text-sm" key={selected}>
+                <summary className="cursor-pointer text-secondary">
+                  Lịch sử phiên bản ({history.length})
+                </summary>
+                {history.map((r) => (
+                  <div className="mt-3 border-l border-edge pl-3" key={r.id}>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="mr-auto">
+                        {reasons[r.reason] ?? "Phục hồi"} · {date(r.createdMs)}
+                      </span>
+                      {r.id === active.head && (
+                        <span className="text-brand-hover">Hiện tại</span>
+                      )}
+                      {(r.id !== active.head || pending || active.dirty) && (
+                        <button
+                          className={button}
+                          onClick={() => setRestore(r.id)}
+                        >
+                          Khôi phục
+                        </button>
+                      )}
+                    </div>
+                    <p className="max-h-36 overflow-auto text-xs break-words whitespace-pre-wrap text-muted">
+                      {r.notes || "Chưa có ghi chú"}
+                    </p>
+                    {restore === r.id && (
+                      <div className="my-3 flex flex-wrap items-center gap-3">
+                        <span>
+                          Giữ nháp hiện tại và tạo mốc mới từ bản này?
+                        </span>
+                        <button onClick={() => setRestore("")}>Hủy</button>
+                        <button
+                          className="text-brand-hover"
+                          onClick={() =>
+                            change({ type: "restore", value: r.id })
+                          }
+                        >
+                          Xác nhận phục hồi
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </details>
+            </div>
+          )}
+        </fieldset>
+      </div>
+    </>
   );
 }

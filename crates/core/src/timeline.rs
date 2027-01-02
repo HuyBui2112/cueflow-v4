@@ -71,7 +71,9 @@ pub struct Media {
 }
 impl Media {
     fn role(&self) -> &str {
-        if self.kind == "audio" {
+        if self.kind == "text" || self.kind == "shape" {
+            "text"
+        } else if self.kind == "audio" {
             "audio"
         } else {
             "video"
@@ -79,7 +81,32 @@ impl Media {
     }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Appearance {
+    pub scale: i64,
+    pub x: i64,
+    pub y: i64,
+    pub rotation: i64,
+    pub opacity: i64,
+    pub blur: i64,
+    pub volume: i64,
+}
+impl Default for Appearance {
+    fn default() -> Self {
+        Self {
+            scale: 100,
+            x: 0,
+            y: 0,
+            rotation: 0,
+            opacity: 100,
+            blur: 0,
+            volume: 100,
+        }
+    }
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Clip {
+    #[serde(default)]
+    pub appearance: Appearance,
     pub id: String,
     pub parent: Option<String>,
     pub media: Media,
@@ -163,6 +190,17 @@ impl Default for Timeline {
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
 pub enum Edit {
+    Overlay {
+        appearance: Appearance,
+        kind: String,
+        name: String,
+        at: Time,
+    },
+    Style {
+        clip: String,
+        appearance: Appearance,
+        name: Option<String>,
+    },
     Place {
         asset: String,
         track: String,
@@ -227,6 +265,7 @@ impl Timeline {
         let prefix = match role {
             "video" => "Video",
             "audio" => "Audio",
+            "text" => "Lớp",
             _ => return Err(WrongTrack),
         };
         let num = self.tracks.iter().filter(|t| t.role == role).count() + 1;
@@ -264,6 +303,7 @@ impl Timeline {
         let range = [Time::ZERO, media.duration];
         let start = t.end();
         t.clips.push(Clip {
+            appearance: Appearance::default(),
             id: id(),
             parent: None,
             start,
@@ -336,6 +376,44 @@ impl Timeline {
     fn apply(&mut self, action: Edit, media: Option<Media>) -> Result<()> {
         use Edit::*;
         let target = match &action {
+            Overlay {
+                kind,
+                name,
+                at,
+                appearance,
+            } => {
+                if !matches!(kind.as_str(), "text" | "shape")
+                    || name.trim().is_empty()
+                    || name.len() > 4096
+                {
+                    return Err(InvalidInput);
+                }
+                let i = self.add_track("text")?;
+                let track = self.tracks[i].id.clone();
+                self.append(
+                    Media {
+                        version: String::new(),
+                        name: name.clone(),
+                        kind: kind.clone(),
+                        duration: Time(5_000_000, 1),
+                        video: None,
+                        audio: None,
+                    },
+                    Some(&track),
+                )?;
+                self.tracks[i].clips[0].place(*at)?;
+                let clip = self.tracks[i].clips[0].id.clone();
+                self.tracks.rotate_right(1);
+                return self.apply(
+                    Style {
+                        clip,
+                        appearance: appearance.clone(),
+                        name: None,
+                    },
+                    None,
+                );
+            }
+            Style { clip, .. } => clip,
             AddTrack { role } => {
                 self.add_track(role)?;
                 return Ok(());
@@ -403,6 +481,30 @@ impl Timeline {
         let mut c = t.clips.remove(j);
         let old_end = c.end;
         match action {
+            Style {
+                appearance: a,
+                name,
+                ..
+            } => {
+                if !(1..=500).contains(&a.scale)
+                    || !(-100..=100).contains(&a.x)
+                    || !(-100..=100).contains(&a.y)
+                    || !(-360..=360).contains(&a.rotation)
+                    || !(0..=100).contains(&a.opacity)
+                    || !(0..=50).contains(&a.blur)
+                    || !(0..=100).contains(&a.volume)
+                {
+                    return Err(InvalidInput);
+                }
+                if let Some(n) = name {
+                    if c.media.role() != "text" || n.trim().is_empty() || n.len() > 4096 {
+                        return Err(InvalidInput);
+                    }
+                    c.media.name = n;
+                }
+                c.appearance = a;
+                t.clips.push(c);
+            }
             Split { at, .. } => {
                 if at <= c.start || at >= c.end {
                     return Err(InvalidRange);

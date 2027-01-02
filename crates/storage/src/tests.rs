@@ -4,6 +4,37 @@ mod library;
 mod timeline;
 
 #[test]
+fn library_actions_preserve_original_and_copy() {
+    let dir = Temp::new();
+    let mut store = Store::new(dir.0.clone());
+    let p = store.create(&dir.0, "A").unwrap();
+    store
+        .create_document(&p.session, "timeline", "Master")
+        .unwrap();
+    let id = &p.entry.project.id;
+    assert_eq!(store.forget(id), Err(Error::ProjectBusy));
+    store.close(&p.session).unwrap();
+    store.change_registered(id, "B", false).unwrap();
+    store.change_registered(id, "C", true).unwrap();
+    let copy = store
+        .list()
+        .unwrap()
+        .into_iter()
+        .find(|e| e.project.title == "C")
+        .unwrap();
+    assert_ne!(&copy.project.id, id);
+    assert_eq!(copy.timeline_count().unwrap(), 1);
+    store.forget(id).unwrap();
+    assert_eq!(store.list().unwrap().len(), 1);
+    let reopened = store.open(&p.entry.folder, Some(id)).unwrap();
+    assert_eq!(reopened.entry.project.title, "B");
+    assert_eq!(
+        store.documents(&reopened.session).unwrap()[0].title,
+        "Master"
+    );
+}
+
+#[test]
 fn process_lock_and_restart() {
     const KEY: &str = "CUEFLOW_TEST_PROCESS_DIR";
     if let Some(dir) = std::env::var_os(KEY) {

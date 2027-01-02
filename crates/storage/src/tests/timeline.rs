@@ -6,6 +6,40 @@ use cueflow_core::{
 };
 
 #[test]
+fn overlay_roundtrip() {
+    let dir = Temp::new();
+    let mut store = Store::new(dir.0.clone());
+    let p = store.create(&dir.0, "Overlay").unwrap();
+    let s = &p.session;
+    let a = store.create_document(s, "timeline", "Master").unwrap();
+    let b = store
+        .edit_document(
+            s,
+            &a.branch,
+            &a.head,
+            &a.generation,
+            Change::Timeline(Overlay {
+                kind: "text".into(),
+                name: "Thông báo".into(),
+                at: Time(100, 1),
+                appearance: cueflow_core::timeline::Appearance {
+                    blur: 8,
+                    ..Default::default()
+                },
+            }),
+        )
+        .unwrap();
+    let c = store
+        .edit_document(s, &b.branch, &b.head, &b.generation, Change::Checkpoint)
+        .unwrap();
+    store.close(s).unwrap();
+    let reopened = store.open(&p.entry.folder, None).unwrap();
+    assert_eq!(
+        store.documents(&reopened.session).unwrap()[0].timeline,
+        c.timeline
+    );
+}
+#[test]
 fn cut_and_recover() {
     let dir = Temp::new();
     let mut store = Store::new(dir.0.clone());

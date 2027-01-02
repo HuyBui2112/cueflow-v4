@@ -1,6 +1,8 @@
 # Xem trước bản dựng trên Windows
 
-Mở tài liệu bản dựng để vào Video Editor. Nhấp nguồn để nối cuối hoặc kéo vào khoảng trống trên track tương thích. Phím N bật/tắt hút điểm, F thu gọn panel, Esc trở về Project. Kéo thanh phân cách để chỉnh bố cục, nhấp đúp để đặt lại. Kích thước được lưu cục bộ trên máy.
+Mở dự án để vào Video Editor. Nút tên bản dựng mở tài liệu, ghi chú và lịch sử. Mũi tên cạnh CueFlow đóng dự án. Trong kho nguồn, nhấp để chọn, Ctrl để chọn rời, Shift để chọn khoảng, nhấp đúp để nối cuối hoặc kéo vào khoảng trống trên track tương thích. Gỡ nhiều tệp xử lý từng mục và báo lỗi cho nguồn đang dùng. Dấu sao lưu tham chiếu đến tệp trong dự án. Mẫu chữ và hình lưu cục bộ trong hồ sơ ứng dụng.
+
+Phím N bật/tắt hút hai mép clip trong phạm vi 7 px, F thu gọn panel, Esc đóng trợ giúp. Vạch xanh đánh dấu mốc hút. Trong lúc kéo, ưu tiên vị trí mới nhất, giữ hình đã giải mã, tạm bỏ qua seek track tiếng riêng và dùng fastSeek nếu trình phát hỗ trợ. Thả chuột sẽ yêu cầu đúng thời gian nguồn bằng currentTime. Phải đo khung hình hiển thị riêng để đánh giá độ chính xác. Các thuộc tính clip hiện áp dụng cho preview và được lưu trong bản dựng.
 
 Thumbnail và sóng âm cần `ffmpeg` trong PATH của Desktop (đã thử với FFmpeg 9.0.1 trên Windows). WebView2 vẫn đảm nhiệm phát. Khi thiếu FFmpeg hoặc nguồn không giải mã được, ảnh có thể hiện dấu gạch và sóng âm để trống.
 

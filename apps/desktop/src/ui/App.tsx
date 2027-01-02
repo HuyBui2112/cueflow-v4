@@ -1,5 +1,15 @@
-import { Input } from "./Field";
-import { Button } from "./Button";
+import { ProjectLibrary } from "./ProjectLibrary";
+import {
+  ArrowLeft,
+  Video,
+  Captions,
+  Music,
+  Blocks,
+  FolderOpen,
+  Files,
+  Settings2,
+} from "lucide-react";
+import { usePreferences } from "./EditorControls";
 import { AssetLibrary, type ImportMedia } from "./AssetLibrary";
 import type { Asset } from "../application/assets";
 import { useEffect, useState, useRef } from "react";
@@ -33,7 +43,9 @@ export function App({
   const importer = useRef<ImportMedia>(null);
   const [recent, setRecent] = useState<Project[]>([]);
   const [active, setActive] = useState<Current | null>(null);
-  const [title, setTitle] = useState("");
+  const [studio, switchStudio] = useState("Video Editor");
+  const [drawer, open] = useState("");
+  const prefs = usePreferences();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   function report(e: unknown) {
@@ -46,7 +58,10 @@ export function App({
   function show(item: Current | null) {
     if (!item) setAssets([]);
     setActive(item);
-    setTitle(item?.project.title ?? "");
+    if (!item) {
+      switchStudio("Video Editor");
+      open("");
+    }
   }
   useEffect(() => {
     loadLabel()
@@ -62,7 +77,7 @@ export function App({
       .finally(() => setBusy(false));
   }, [loadLabel, projects]);
   async function run(action: () => Promise<Current | null>) {
-    if (busy) return;
+    if (busy) return false;
     setBusy(true);
     setError("");
     try {
@@ -72,153 +87,150 @@ export function App({
         setRecent([]);
         setRecent(await projects.list());
       }
+      return true;
     } catch (e) {
       report(e);
+      return false;
     } finally {
       setBusy(false);
     }
   }
-  const changed = active && title !== active.project.title;
+  if (!active)
+    return (
+      <ProjectLibrary
+        {...{ label, projects, recent, busy, error, run }}
+        clearError={() => setError("")}
+      />
+    );
+  const visible = studio === "Video Editor" && !drawer;
+  const close = () =>
+    void run(async () => {
+      if (documents.current && !(await documents.current.flush()))
+        throw "Cancelled";
+      await projects.close(active.session);
+      return null;
+    });
   return (
-    <main className="min-h-screen bg-canvas text-ink">
-      <header className="flex h-header items-center gap-3 border-b border-line px-6">
-        <span
-          aria-hidden
-          className="size-5 rounded-full border-4 border-brand border-r-transparent"
-        />
-        <h1 className="text-sm font-semibold">{label}</h1>
-      </header>
-      <section
-        className={
-          active
-            ? "mx-auto max-w-[1500px] px-5 py-5"
-            : "mx-auto max-w-3xl px-6 py-12"
-        }
-      >
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-brand">
-          {active ? "Project đang mở" : "Quản lý Project"}
-        </p>
-        <h2 className="mb-2 text-title font-semibold break-words">
-          {active?.project.title ?? "Mở hoặc tạo Project"}
-        </h2>
-        <p className="mb-7 text-sm break-all text-muted">
-          {active?.project.folder ??
-            "Khi tạo mới, hãy chọn thư mục cha để CueFlow lưu Project."}
-        </p>
-        <fieldset disabled={busy} className="disabled:opacity-60">
-          <form
-            className="flex flex-wrap gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run(() =>
-                active
-                  ? projects.rename(active.session, title)
-                  : projects.create(title),
-              );
-            }}
-          >
-            <Input
-              className="min-w-36 flex-1"
-              aria-label="Tên Project"
-              placeholder="Tên Project"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-            <Button
-              type="submit"
-              disabled={!title.trim() || active?.project.title === title.trim()}
-            >
-              {active ? "Lưu tên" : "Tạo Project"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
+    <main className="workspace">
+      <header className="studio-nav">
+        <button
+          aria-label="Về thư viện"
+          title="Đóng dự án"
+          disabled={busy}
+          onClick={close}
+        >
+          <ArrowLeft size={16} />
+          CueFlow
+        </button>
+        <strong title={active.project.folder}>{active.project.title}</strong>
+        <nav>
+          {(
+            [
+              ["Video Editor", Video],
+              ["Subtitle Studio", Captions],
+              ["Voice Studio", Music],
+              ["Remotion Studio", Blocks],
+            ] as const
+          ).map(([name, Icon]) => (
+            <button
+              key={name}
+              aria-pressed={studio === name && !drawer}
               onClick={() => {
-                if (active) {
-                  if (
-                    changed &&
-                    !window.confirm("Bỏ tên chưa lưu và đóng Project?")
-                  )
-                    return;
-                  void run(async () => {
-                    if (documents.current && !(await documents.current.flush()))
-                      throw "Cancelled";
-                    await projects.close(active.session);
-                    return null;
-                  });
-                } else void run(() => projects.open());
+                switchStudio(name);
+                open("");
               }}
             >
-              {active ? "Đóng Project" : "Mở thư mục"}
-            </Button>
-          </form>
-          {error && (
-            <p role="alert" className="mt-4 text-sm text-danger">
-              {error}
-            </p>
+              <Icon size={15} />
+              {name}
+            </button>
+          ))}
+        </nav>
+        {(
+          [
+            ["Tài liệu", Files],
+            ["Quản lý nguồn", FolderOpen],
+            ["Cài đặt", Settings2],
+          ] as const
+        ).map(([name, Icon]) => (
+          <button
+            key={name}
+            title={name}
+            aria-label={name}
+            aria-pressed={drawer === name}
+            onClick={() => open(drawer === name ? "" : name)}
+          >
+            <Icon size={17} />
+          </button>
+        ))}
+      </header>
+      {(error || active.catalogPending) && (
+        <p role="alert" className="studio-alert">
+          {error || "Danh sách dự án chưa đồng bộ."}
+        </p>
+      )}
+      {drawer && (
+        <button className="studio-return" onClick={() => open("")}>
+          Quay lại {studio}
+        </button>
+      )}
+      {drawer === "Cài đặt" && (
+        <section className="studio-page">
+          <h2>Cài đặt ứng dụng</h2>
+          <label>
+            <input
+              type="checkbox"
+              checked={prefs.snap}
+              onChange={(e) =>
+                usePreferences.setState({ snap: e.target.checked })
+              }
+            />{" "}
+            Hút điểm khi dựng
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={prefs.list}
+              onChange={(e) =>
+                usePreferences.setState({ list: e.target.checked })
+              }
+            />{" "}
+            Kho media dạng danh sách
+          </label>
+        </section>
+      )}
+      {!drawer && studio !== "Video Editor" && (
+        <section className="studio-page">
+          <h2>{studio}</h2>
+          <p>Studio này đang được phát triển.</p>
+          {studio === "Subtitle Studio" && (
+            <button onClick={() => open("Tài liệu")}>Mở tài liệu phụ đề</button>
           )}
-          {active ? (
-            <p role="status" className="mt-5 text-sm text-muted">
-              {active.catalogPending
-                ? "Đã lưu trong Project. Danh sách gần đây chưa đồng bộ."
-                : changed
-                  ? "Tên mới chưa được lưu."
-                  : "Đã lưu tên Project."}
-            </p>
-          ) : (
-            <section className="mt-12">
-              <h3 className="mb-3 font-semibold">Gần đây</h3>
-              {!busy && !error && !recent.length && (
-                <p className="border-t border-line py-6 text-sm text-muted">
-                  Chưa có Project nào được mở trên thiết bị này.
-                </p>
-              )}
-              {recent.map((p) => (
-                <button
-                  key={p.id}
-                  className="flex w-full items-center gap-3 border-t border-line p-3 text-left hover:bg-raised"
-                  onClick={() => void run(() => projects.open(p.id))}
-                >
-                  <span className="min-w-0 flex-1">
-                    <strong className="block truncate text-sm">
-                      {p.title}
-                    </strong>
-                    <span
-                      className="block truncate text-xs text-muted"
-                      title={p.folder}
-                    >
-                      {p.folder}
-                    </span>
-                  </span>
-                  <span className="text-xs text-muted">
-                    {p.offline ? "Mất liên kết" : "Mở →"}
-                  </span>
-                </button>
-              ))}
-            </section>
-          )}
-          {active && (
-            <Documents
-              importMedia={async () => importer.current?.()}
-              assets={assets}
-              key={active.session}
-              ref={documents}
-              session={active.session}
-              service={projects.documents}
-            />
-          )}
-          {active && (
-            <AssetLibrary
-              ref={importer}
-              onAssets={setAssets}
-              key={"assets-" + active.session}
-              session={active.session}
-              service={projects.assets}
-            />
-          )}
-        </fieldset>
-      </section>
+        </section>
+      )}
+      <Documents
+        visible={visible}
+        managing={drawer === "Tài liệu"}
+        manage={() => open("Tài liệu")}
+        enter={() => {
+          open("");
+          switchStudio("Video Editor");
+        }}
+        importMedia={async (ids) => importer.current?.(ids)}
+        assets={assets}
+        key={active.session}
+        ref={documents}
+        session={active.session}
+        service={projects.documents}
+      />
+      <div hidden={drawer !== "Quản lý nguồn"} className="studio-page">
+        <AssetLibrary
+          ref={importer}
+          onAssets={setAssets}
+          key={"assets-" + active.session}
+          session={active.session}
+          service={projects.assets}
+        />
+      </div>
     </main>
   );
 }

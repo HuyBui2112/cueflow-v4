@@ -2,6 +2,19 @@ import { convertFileSrc } from "@tauri-apps/api/core";
 import type { Asset } from "./assets";
 import type { Clip, Track, Time } from "./timeline";
 
+export function transform(a: NonNullable<Clip["appearance"]>) {
+  return (
+    "translate(" +
+    a.x +
+    "%," +
+    a.y +
+    "%) rotate(" +
+    a.rotation +
+    "deg) scale(" +
+    a.scale / 100 +
+    ")"
+  );
+}
 const us = ([n, d]: Time) => n / d;
 const rate = (c: Clip) => c.speed / 1e6;
 const sourceSeconds = (c: Clip, time: number) =>
@@ -35,6 +48,7 @@ export class Preview {
   private message = "";
   private drawAt = 0;
   private pointerSeek = false;
+  private scrubbing = false;
   constructor(
     private root: HTMLElement,
     private tracks: Track[],
@@ -75,6 +89,12 @@ export class Preview {
       target: us(clip.keep[0]) / 1e6,
       failed: false,
     };
+    const a = clip.appearance;
+    if (a) {
+      node.style.transform = transform(a);
+      node.style.opacity = String(a.opacity / 100);
+      node.style.filter = a.blur ? "blur(" + a.blur + "px)" : "";
+    }
     node.hidden = true;
     node.onerror = () => this.fail(slot);
     if (node instanceof HTMLMediaElement) {
@@ -121,7 +141,13 @@ export class Preview {
       const target = slot.target;
       slot.target = null;
       if (Math.abs(el.currentTime - target) > 0.000001) {
-        el.currentTime = target;
+        if (
+          this.scrubbing &&
+          typeof el.fastSeek === "function" &&
+          Math.abs(el.currentTime - target) > 0.5
+        )
+          el.fastSeek(target);
+        else el.currentTime = target;
         return false;
       }
     }
@@ -148,10 +174,17 @@ export class Preview {
         const clip = track.clips[i];
         if (!clip) break;
         const live = us(clip.start) <= this.time;
-        if (!live && us(clip.start) - this.time > 2e6) break;
+        if (!live && (this.scrubbing || us(clip.start) - this.time > 2e6))
+          break;
         const visual = clip.media.video !== null && !track.hidden;
-        const audible = clip.media.audio !== null && !track.muted;
-        if (!visual && !audible) continue;
+        const audible =
+          !this.scrubbing && clip.media.audio !== null && !track.muted;
+        if (!visual && !audible) {
+          // Keep already loaded audio paused during a drag, without seeking it on every move.
+          if (this.scrubbing && live && this.slots.has(clip.id))
+            keep.add(clip.id);
+          continue;
+        }
         if (!this.online.has(clip.media.version)) {
           if (live)
             warning = "Nguồn không khả dụng. Kiểm tra liên kết trong Thư viện.";
@@ -187,7 +220,8 @@ export class Preview {
           if (el.playbackRate !== rate(clip)) el.playbackRate = rate(clip);
           const muted = !live || !audible || !this.volume;
           if (el.muted !== muted) el.muted = muted;
-          if (el.volume !== this.volume) el.volume = this.volume;
+          const gain = (this.volume * (clip.appearance?.volume ?? 100)) / 100;
+          if (el.volume !== gain) el.volume = gain;
           // Correct secondary decoder drift without seeking the master every frame.
           if (
             live &&
@@ -203,7 +237,8 @@ export class Preview {
         slot.active = live;
         slot.audible = audible;
         const ready = this.position(slot);
-        const hide = !live || !visual || !ready;
+        const hide =
+          !live || !visual || (!ready && (el.hidden || this.running));
         if (el.hidden !== hide) el.hidden = hide;
         if (!live) break;
         const layer = String(this.tracks.length - index);
@@ -214,7 +249,7 @@ export class Preview {
     }
     for (const slot of this.slots.values())
       if (!keep.has(slot.clip.id)) this.drop(slot);
-    const message = warning || (waiting ? "Đang nạp…" : "");
+    const message = warning || (waiting && !this.scrubbing ? "Đang nạp…" : "");
     if (message !== this.message) {
       this.message = message;
       this.ui.message(message);
@@ -274,13 +309,15 @@ export class Preview {
     this.last = now;
     this.sync(false);
   };
-  seek(time: number) {
+  seek(time: number, scrubbing = false) {
+    this.scrubbing = scrubbing;
     this.pause();
     this.time = Math.max(0, time);
     this.pointerSeek = true;
     this.request();
   }
   toggle() {
+    this.scrubbing = false;
     if (this.running) {
       this.pause();
       return;
@@ -306,7 +343,8 @@ export class Preview {
     this.volume = value;
     for (const slot of this.slots.values()) {
       if (slot.node instanceof HTMLMediaElement) {
-        slot.node.volume = value;
+        slot.node.volume =
+          (value * (slot.clip.appearance?.volume ?? 100)) / 100;
         slot.node.muted = !value || !slot.active || !slot.audible;
       }
     }

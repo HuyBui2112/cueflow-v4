@@ -56,7 +56,7 @@ function bytes(value: string) {
     ["B", "KB", "MB", "GB", "TB"][unit]
   );
 }
-export type ImportMedia = () => Promise<string | undefined>;
+export type ImportMedia = (ids?: string[]) => Promise<string | undefined>;
 export function AssetLibrary({
   ref,
   onAssets,
@@ -118,7 +118,23 @@ export function AssetLibrary({
   }
   useImperativeHandle(
     ref,
-    () => () => run("Đang nhập nguồn…", () => service.importFiles(session)),
+    () => (ids) =>
+      ids
+        ? run("Đang gỡ…", async () => {
+            const failed: [string, string][] = [];
+            for (const id of ids) {
+              try {
+                await service.remove(session, id);
+              } catch (err) {
+                failed.push([
+                  library?.items.find((a) => a.id === id)?.name ?? id,
+                  String(err),
+                ]);
+              }
+            }
+            return failed;
+          })
+        : run("Đang nhập nguồn…", () => service.importFiles(session)),
   );
   const items =
     library?.items.filter((a) =>

@@ -81,7 +81,7 @@ function Wave({ cache, version, from, to }: Props) {
         let peak = 0;
         for (let i = start; i < stop; i++) peak = Math.max(peak, bins[i]);
         const height = Math.max(1, (peak * h) / 128);
-        ctx.fillRect(x, (h - height) / 2, 1, height);
+        ctx.fillRect(x, h - height, 1, height);
       }
     };
     const resize = new ResizeObserver(paint);

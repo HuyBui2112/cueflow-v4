@@ -1,5 +1,6 @@
 mod assets;
 pub mod documents;
+mod library;
 mod timeline;
 pub use assets::{Asset, Source};
 use cueflow_core::{Project, ProjectError as Error, project_title};
@@ -213,6 +214,7 @@ fn init(path: &Path, p: Option<&Project>) -> Result<()> {
 
 #[derive(Debug, Clone)]
 pub struct Entry {
+    pub opened: Option<i64>,
     pub project: Project,
     pub folder: PathBuf,
 }
@@ -257,11 +259,12 @@ impl Store {
     pub fn list(&self) -> Result<Vec<Entry>> {
         self.catalog()?
             .prepare(
-                "SELECT id,title,location FROM registry ORDER BY pinned DESC,opened_ms DESC,id",
+                "SELECT id,title,location,opened_ms FROM registry ORDER BY pinned DESC,opened_ms DESC,id",
             )
             .map_err(sql)?
             .query_map([], |r| {
                 Ok(Entry {
+                    opened: r.get(3)?,
                     project: Project {
                         id: r.get(0)?,
                         title: r.get(1)?,
@@ -350,7 +353,11 @@ impl Store {
         }
         upgrade(&mut db, &file, PROJECT)?;
         writable(&db)?;
-        let entry = Entry { project, folder };
+        let entry = Entry {
+            project,
+            folder,
+            opened: None,
+        };
         let snapshot = Snapshot {
             catalog_pending: false,
             entry,

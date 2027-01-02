@@ -6,12 +6,12 @@ export const usePreferences = create(
     name: "cueflow.editor.preferences.1",
   }),
 );
-const defaults = { left: 23, right: 23, top: 49, track: 88 };
+const defaults = { left: 27, right: 27, top: 50, track: 68 };
 const limits = {
   left: [18, 31],
   right: [18, 31],
   top: [32, 64],
-  track: [58, 172],
+  track: [56, 132],
 };
 type Side = keyof typeof defaults;
 const bound = (side: Side, n: number) =>
@@ -64,7 +64,7 @@ export function useLayout() {
         }}
         onPointerDown={(e: PointerEvent<HTMLDivElement>) => {
           const el = e.currentTarget;
-          const rect = el.closest("dialog")!.getBoundingClientRect();
+          const rect = el.closest(".cut")!.getBoundingClientRect();
           const move = (p: globalThis.PointerEvent) => {
             const delta =
               (p.clientY - e.clientY) *

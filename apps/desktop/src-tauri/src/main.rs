@@ -36,6 +36,8 @@ fn main() {
             assets::relink_asset,
             assets::remove_asset,
             projects::list_projects,
+            projects::library_change,
+            projects::library_cover,
             projects::current_project,
             projects::create_project,
             projects::open_project,

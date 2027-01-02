@@ -51,6 +51,8 @@ impl Worker {
 }
 #[derive(Serialize)]
 pub struct Item {
+    opened: Option<i64>,
+    timelines: Option<u32>,
     id: String,
     title: String,
     folder: String,
@@ -60,6 +62,8 @@ impl From<Entry> for Item {
     fn from(e: Entry) -> Self {
         let path = e.folder.to_string_lossy();
         Self {
+            opened: e.opened,
+            timelines: e.timeline_count().ok(),
             id: e.project.id,
             title: e.project.title,
             folder: path.strip_prefix(r"\\?\").unwrap_or(&path).into(),
@@ -145,4 +149,34 @@ pub async fn update_project(
 #[tauri::command]
 pub async fn close_project(worker: State<'_, Worker>, session: String) -> Result<(), String> {
     worker.run(move |s| s.close(&session)).await
+}
+
+#[tauri::command]
+pub async fn library_change(
+    worker: State<'_, Worker>,
+    id: String,
+    action: String,
+    title: String,
+) -> Result<(), String> {
+    worker
+        .run(move |s| match action.as_str() {
+            "forget" => s.forget(&id),
+            "rename" | "duplicate" => s.change_registered(&id, &title, action == "duplicate"),
+            _ => Err(ProjectError::InvalidInput),
+        })
+        .await
+}
+#[tauri::command]
+pub async fn library_cover(
+    worker: State<'_, Worker>,
+    id: String,
+    index: u8,
+) -> Result<tauri::ipc::Response, String> {
+    let entry = worker.run(move |s| s.registered(&id)).await?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let (_file, path, at) = entry.cover(index).map_err(|_| "Offline".to_string())?;
+        crate::media_detail::decode(&path, Some(at)).map(tauri::ipc::Response::new)
+    })
+    .await
+    .map_err(|_| "DecodeFailed".to_string())?
 }

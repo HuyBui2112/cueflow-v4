@@ -60,6 +60,9 @@ impl History {
             }
         };
         for clip in result.0.tracks.iter().flat_map(|t| &t.clips) {
+            if matches!(clip.media.kind.as_str(), "text" | "shape") {
+                continue;
+            }
             if !db
                 .query_row(
                     "SELECT EXISTS(SELECT 1 FROM asset_version WHERE id=?)",
@@ -162,13 +165,23 @@ pub(super) fn write(db: &Connection, rev: &str, body: &str) -> Result<()> {
             let m = &c.media;
             let length = c.length()?;
             let range = json!({"unit":"us","original":c.original,"keep":c.keep});
-            let kind = if m.kind == "image" { "image" } else { "media" };
+            let overlay = t.role == "text";
+            let kind = if overlay {
+                "text"
+            } else if m.kind == "image" {
+                "image"
+            } else {
+                "media"
+            };
             db.execute("INSERT INTO clip(rev,id,track_id,kind,version_id,start_n,start_d,length_n,length_d,range_data,speed_ppm,settings)
- VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",params![rev,c.id,t.id,kind,m.version,c.start.0,c.start.1,length.0,length.1,range.to_string(),c.speed,json!({"parent":c.parent}).to_string()]).map_err(sql)?;
+ VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",params![rev,c.id,t.id,kind,(!overlay).then_some(&m.version),c.start.0,c.start.1,length.0,length.1,range.to_string(),c.speed,json!({"parent":c.parent,"appearance":c.appearance,"overlay":overlay.then_some(m)}).to_string()]).map_err(sql)?;
             for (role, idx) in [("video", m.video), ("audio", m.audio)] {
                 if let Some(idx) = idx {
                     db.execute("INSERT INTO binding(rev,clip_id,role,version_id,stream_idx,offset_us) VALUES(?,?,?,?,?,0)",params![rev,c.id,role,m.version,idx]).map_err(sql)?;
                 }
+            }
+            if overlay {
+                continue;
             }
             let key = Uuid::new_v4().to_string();
             db.execute(

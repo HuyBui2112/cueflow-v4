@@ -170,6 +170,9 @@ impl Store {
     }
     pub fn media_source(&mut self, session: &str, version: &str) -> Result<(File, PathBuf)> {
         let db = &self.current(session)?.db;
+        Self::checked_source(db, version)
+    }
+    pub(crate) fn checked_source(db: &Connection, version: &str) -> Result<(File, PathBuf)> {
         let (locator, size, mtime, kind): (String, i64, i64, String) = db
             .query_row(
                 "SELECT v.locator,v.size_bytes,v.mtime_ms,a.kind FROM asset_version v

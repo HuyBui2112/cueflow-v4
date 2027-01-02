@@ -124,7 +124,7 @@
   object-fit: contain;
 }
 .cut-layers {
-  isolation: isolate;
+  isolation: auto;
 }
 .cut-info {
   position: absolute;
@@ -180,7 +180,7 @@
 .cut-grid {
   display: grid;
   min-width: 650px;
-  grid-template-columns: 145px 1fr;
+  grid-template-columns: 148px 1fr;
 }
 .cut-head,
 .cut-lane,
@@ -247,6 +247,17 @@
 .cut-ruler i {
   width: 3px;
 }
+.cut .lane-playhead::before {
+  content: "";
+  position: absolute;
+  inset: 0 -3px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.cut .lane-playhead {
+  touch-action: none;
+}
 .cut .cut-clip {
   position: absolute;
   top: 5px;
@@ -289,9 +300,9 @@
   left: auto;
   right: 0;
 }
-dialog.cut {
+.workspace .cut {
   width: 100vw;
-  height: 100dvh;
+  height: calc(100dvh - var(--spacing-header));
   max-width: none;
   max-height: none;
   margin: 0;
@@ -299,7 +310,7 @@ dialog.cut {
   border: none;
   overflow: hidden;
 }
-dialog.cut[open] {
+.workspace .cut {
   display: flex;
   flex-direction: column;
 }
@@ -507,4 +518,276 @@ dialog.cut[open] {
 .cut-bar,
 .cut-range {
   padding-block: 3px;
+}
+
+.workspace {
+  min-height: 100dvh;
+  background: var(--color-canvas);
+}
+.studio-nav,
+.studio-nav nav,
+.studio-nav button,
+.bin-footer,
+.media-tabs,
+.media-tabs button,
+.cut-head {
+  display: flex;
+  align-items: center;
+}
+.studio-nav {
+  height: var(--spacing-header);
+  background: var(--color-panel);
+  border-bottom: 1px solid var(--color-line);
+  padding: 0 10px;
+  gap: 6px;
+  font-size: var(--text-xs);
+}
+.studio-nav strong {
+  min-width: 0;
+  max-width: 23vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-nav nav {
+  margin-inline: auto;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.studio-nav button,
+.studio-return,
+.studio-page > button {
+  padding: 7px 9px;
+  gap: 6px;
+  border-radius: var(--radius-control);
+  color: var(--color-secondary);
+  white-space: nowrap;
+}
+.studio-nav button:hover,
+.studio-return:hover {
+  background: var(--color-raised);
+}
+.studio-nav button[aria-pressed="true"],
+.studio-nav > button:first-child {
+  color: var(--color-brand);
+}
+.studio-nav button[aria-pressed="true"] {
+  background: var(--color-selected);
+}
+.studio-page {
+  margin: auto;
+  max-width: 1120px;
+  padding: 24px;
+}
+.studio-page h2 {
+  font-size: var(--text-lg);
+  margin-bottom: 16px;
+}
+.studio-page > label {
+  display: block;
+  margin: 12px;
+}
+.studio-alert {
+  position: fixed;
+  right: 10px;
+  top: 54px;
+  z-index: 20;
+  background: var(--color-danger-bg);
+  padding: 6px;
+}
+.cut-panels .cut-library {
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.tab-strip {
+  display: flex;
+  align-items: stretch;
+}
+.tab-strip > button {
+  padding: 1px;
+  background: var(--color-rail);
+}
+.media-tabs {
+  flex: 1;
+  min-width: 0;
+  scrollbar-width: none;
+  overflow: auto;
+  flex-shrink: 1;
+  background: var(--color-rail);
+}
+.media-tabs button {
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 0 auto;
+  min-width: 80px;
+  background: transparent;
+  font-size: var(--text-caption);
+  padding: 8px 9px;
+}
+.bin-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.bin-body aside {
+  width: 24%;
+  min-width: 66px;
+  padding: 6px 4px;
+  background: var(--color-canvas);
+  overflow: auto;
+}
+.bin-body aside button {
+  display: block;
+  width: 100%;
+  padding: 5px;
+  text-align: left;
+  font-size: var(--text-caption);
+  background: transparent;
+}
+.bin-content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 4px 7px;
+  overflow: auto;
+}
+.bin-content .cut-row input {
+  min-width: 0;
+  flex: 1;
+}
+.bin-content .cut-sources {
+  flex: 1;
+  min-height: 50px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 82px), 1fr));
+}
+.bin-content .as-list {
+  grid-template-columns: 1fr;
+}
+.bin-content .cut-sources button[aria-pressed="true"] {
+  border-color: var(--color-brand);
+}
+.bin-footer {
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: var(--text-caption);
+  padding-top: 4px;
+  border-top: 1px solid var(--color-line);
+}
+.bin-footer label {
+  margin-right: auto;
+}
+.bin-footer button {
+  padding: 4px;
+}
+@container (max-width:255px) {
+  .bin-body {
+    flex-direction: column;
+  }
+  .bin-body aside {
+    width: 100%;
+    display: flex;
+    flex-shrink: 0;
+  }
+  .bin-body aside button {
+    width: auto;
+    white-space: nowrap;
+  }
+}
+.overlay-item {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 32px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px var(--color-preview);
+}
+.properties {
+  border-block: 1px solid var(--color-line);
+  margin: 8px 0;
+  padding: 6px 0;
+}
+.cut .properties input[type="number"] {
+  width: 76px;
+}
+.cut-head {
+  padding: 1px 4px;
+}
+.cut-head .cut-tools {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.cut-head .edit-tool {
+  width: 24px;
+  height: 22px;
+}
+.cut-head button:first-child {
+  margin-right: auto;
+}
+.cut-lane.text {
+  min-height: calc(var(--height) / 2);
+}
+.cut .cut-range {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow-x: auto;
+  flex-shrink: 0;
+  gap: 4px;
+}
+.cut-range button {
+  font-size: var(--text-caption);
+}
+.cut-range input {
+  min-width: 86px;
+}
+.ruler-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--color-muted) 1px, transparent 1px)
+    left bottom repeat-x;
+}
+.ruler-ticks small {
+  height: 100%;
+  border-left: 1px solid var(--color-edge);
+}
+.cut .cut-ruler button {
+  z-index: 1;
+}
+.cut-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.cut-grid > .cut-head:first-child {
+  top: 0;
+  z-index: 4;
+}
+.cut .cut-drop {
+  background: var(--color-brand);
+  width: 1px;
+}
+.cut-header > button:first-child {
+  max-width: 32%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cut-stage .cut-info {
+  z-index: 100;
+}
+@media (max-width: 1050px) {
+  .studio-nav nav svg {
+    display: none;
+  }
+  .studio-nav button {
+    padding: 6px;
+  }
+  .studio-nav nav {
+    gap: 0;
+  }
 }

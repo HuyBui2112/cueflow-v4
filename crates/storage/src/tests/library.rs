@@ -129,6 +129,16 @@ fn local_sources() {
     let s = store.open(&p.entry.folder, None).unwrap().session;
     let items = store.assets(&s, true).unwrap();
     assert_eq!(items.len(), count);
+    if items
+        .iter()
+        .any(|a| matches!(a.kind.as_str(), "video" | "image"))
+    {
+        for index in 0..4 {
+            let (file, _, _) = p.entry.cover(index).unwrap();
+            assert!(file.metadata().unwrap().len() > 0);
+        }
+        assert!(p.entry.cover(4).is_err());
+    }
     let mut cut = store.create_document(&s, "timeline", "Media").unwrap();
     for a in items {
         assert_eq!(a.status, "online");

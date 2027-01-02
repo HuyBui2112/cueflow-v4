@@ -1,3 +1,31 @@
+import {
+  Film,
+  ChevronLeft,
+  ChevronRight,
+  AudioLines,
+  Type,
+  Shapes,
+  Sparkles,
+  Blend,
+  Trash2,
+  Star,
+} from "lucide-react";
+import { Inspector, defaults } from "./Inspector";
+import { transform } from "../application/preview";
+import type { Appearance } from "../application/timeline";
+const groups = [
+  ["Tệp phương tiện", Film],
+  ["Âm thanh", AudioLines],
+  ["Văn bản", Type],
+  ["Nhãn dán", Shapes],
+  ["Hiệu ứng", Sparkles],
+  ["Chuyển tiếp", Blend],
+] as const;
+type Bank = {
+  favorites: string[];
+  presets: { kind: "text" | "shape"; name: string; appearance: Appearance }[];
+};
+const emptyBank: Bank = { favorites: [], presets: [] };
 import { Group, Panel, Separator, useGroupRef } from "react-resizable-panels";
 import { Provider as TooltipProvider } from "@radix-ui/react-tooltip";
 import { usePreferences } from "./EditorControls";
@@ -17,7 +45,6 @@ import type {
   Track,
 } from "../application/timeline";
 import type { Asset } from "../application/assets";
-import "./timeline.css";
 
 const us = ([n, d]: Time) => n / d;
 const point = (n: number): Time => [Math.round(n), 1];
@@ -25,7 +52,11 @@ const seconds = (n: number) => Number((n / 1e6).toFixed(6));
 function stamp(n: number) {
   const ms = Math.floor(n / 1000);
   return (
-    [Math.floor(ms / 60000), Math.floor(ms / 1000) % 60]
+    [
+      Math.floor(ms / 3600000),
+      Math.floor(ms / 60000) % 60,
+      Math.floor(ms / 1000) % 60,
+    ]
       .map((v) => String(v).padStart(2, "0"))
       .join(":") +
     "." +
@@ -40,9 +71,11 @@ type Drag = {
   start: number;
   end: number;
   delta: number;
+  guide?: number;
 };
 const empty: Timeline = { tracks: [], markers: [] };
 export function TimelineEditor({
+  visible,
   name,
   branch,
   dirty,
@@ -57,6 +90,7 @@ export function TimelineEditor({
   assets,
   edit,
 }: {
+  visible: boolean;
   name: string;
   branch: string;
   dirty: boolean;
@@ -101,13 +135,18 @@ export function TimelineEditor({
   ]);
   const [label, setLabel] = useState("");
   const [ripple, setRipple] = useState(false);
-  const panel = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (visible) panel.current?.focus({ preventScroll: true });
+    else player.current?.pause();
+  }, [visible]);
   const [query, search] = useState("");
   const [filter, setFilter] = useState("all");
   const { list, snap } = usePreferences();
   const group = useGroupRef();
   const resetWidths = () =>
-    group.current?.setLayout({ left: 23, monitor: 54, right: 23 });
+    group.current?.setLayout({ left: 27, monitor: 46, right: 27 });
 
   const [focus, setFocus] = useState(false);
   const [importNotice, setImportNotice] = useState("");
@@ -119,28 +158,64 @@ export function TimelineEditor({
   const { layout, grip, reset, resize } = useLayout();
   const cache = useMemo(() => details(session), [details, session]);
   useEffect(() => () => cache.dispose(), [cache]);
-  useLayoutEffect(() => {
-    const el = panel.current!;
-    el.showModal();
-    el.focus();
-    return () => el.close();
-  }, []);
-  async function importFiles() {
+  async function importFiles(ids?: string[]) {
     player.current?.pause();
     setLoading(true);
     setImportNotice("");
     try {
-      setImportNotice((await onImport()) ?? "");
+      setImportNotice((await onImport(ids)) ?? "");
     } finally {
+      pick([]);
       setLoading(false);
     }
   }
-  const sources = assets.filter((a) => a.kind !== "srt");
-  const filtered = sources.filter(
+  const [tab, setTab] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const [picked, pick] = useState<string[]>([]);
+  const anchor = useRef("");
+  const [bank, setBank] = useState<Bank>(() => {
+    try {
+      return (
+        JSON.parse(localStorage.getItem("cueflow.library.presets") ?? "null") ??
+        emptyBank
+      );
+    } catch {
+      return emptyBank;
+    }
+  });
+  const { favorites, presets } = bank;
+  function saveBank(presets: Bank["presets"], favorites: string[]) {
+    try {
+      localStorage.setItem(
+        "cueflow.library.presets",
+        JSON.stringify({ presets, favorites }),
+      );
+      setBank({ presets, favorites });
+    } catch {
+      setImportNotice("Không lưu được tài sản trên máy.");
+    }
+  }
+  function overlay(
+    kind: "shape" | "text",
+    name: string,
+    appearance = defaults,
+  ) {
+    edit({ op: "overlay", kind, name, at: playhead, appearance });
+  }
+  const filtered = assets.filter(
     (a) =>
-      (filter === "all" || a.kind === filter) &&
+      (!saved || favorites.includes(a.id)) &&
+      (tab === 0
+        ? (a.kind === "video" || a.kind === "image") &&
+          (filter === "all" || a.kind === filter)
+        : tab === 1
+          ? a.kind === "audio"
+          : tab === 2
+            ? a.kind === "srt"
+            : tab === 3 && a.kind === "image") &&
       a.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
+
   const duration = tracks.reduce(
     (n, t) => Math.max(n, us(t.clips.at(-1)?.end ?? [0, 1])),
     0,
@@ -183,14 +258,17 @@ export function TimelineEditor({
   const remove = () => {
     if (canEdit) edit({ op: "delete", clip: clip.id, ripple });
   };
-  function magnet(value: number, width: number, ignore?: string): Time {
-    const raw = point(Math.max(0, value));
-    if (!snap || !width) return raw;
+  function magnet(
+    value: number,
+    width: number,
+    ignore?: string,
+  ): Time | undefined {
+    if (!snap || !width) return;
     const anchors: Time[] = [[0, 1], playhead, ...markers.map(point)];
     for (const track of tracks)
       for (const c of track.clips)
         if (c.id !== ignore) anchors.push(c.start, c.end);
-    let best = raw,
+    let best: Time | undefined,
       dist = (7 * span) / width;
     for (const anchor of anchors) {
       const d = Math.abs(us(anchor) - value);
@@ -212,7 +290,9 @@ export function TimelineEditor({
     const box = el.getBoundingClientRect();
     return {
       track: el.dataset.track,
-      at: magnet(((e.clientX - box.left) * span) / box.width, box.width),
+      at:
+        magnet(((e.clientX - box.left) * span) / box.width, box.width) ??
+        point(Math.max(0, ((e.clientX - box.left) * span) / box.width)),
     };
   }
   useLayoutEffect(() => {
@@ -224,12 +304,44 @@ export function TimelineEditor({
       el.scrollLeft = Math.max(0, x - viewport * 0.15);
   }, [cursor, span, playing]);
   function scrub(e: PointerEvent<HTMLDivElement>) {
-    const box = e.currentTarget.getBoundingClientRect();
-    seek(
-      Math.round(
-        Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * span,
-      ),
+    seekAt(
+      e.currentTarget,
+      e.clientX,
+      e.type !== "pointerup" && e.currentTarget.classList.contains("cut-ruler"),
     );
+  }
+  function seekLane(e: PointerEvent<HTMLElement>, dragging: boolean) {
+    seekAt(e.currentTarget.parentElement!, e.clientX, dragging);
+  }
+  function seekAt(el: HTMLElement, x: number, dragging: boolean) {
+    const box = el.getBoundingClientRect();
+    const n = Math.round(
+      Math.max(0, Math.min(1, (x - box.left) / box.width)) * span,
+    );
+    player.current?.seek(n, dragging);
+    display(point(n));
+  }
+  function placement(d: Drag, e: PointerEvent<HTMLButtonElement>) {
+    const width = e.currentTarget.parentElement!.clientWidth;
+    const raw =
+      (d.mode === "right" ? d.end : d.start) +
+      ((e.clientX - d.x) * span) / width;
+    const at = magnet(raw, width, d.id);
+    if (d.mode === "move" && clip) {
+      const length = d.end - d.start;
+      const end = magnet(raw + length, width, d.id);
+      if (
+        end &&
+        us(end) >= length &&
+        (!at || Math.abs(us(end) - length - raw) < Math.abs(us(at) - raw))
+      ) {
+        return { at: alignEnd(end, clip), guide: us(end) };
+      }
+    }
+    return {
+      at: at ?? point(Math.max(0, raw)),
+      guide: at ? us(at) : undefined,
+    };
   }
   function begin(e: PointerEvent<HTMLButtonElement>, t: Track, c: Clip) {
     choose(t, c);
@@ -256,13 +368,7 @@ export function TimelineEditor({
     setDrag(null);
     if (!drag || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3 || !row)
       return;
-    const width = e.currentTarget.parentElement!.clientWidth;
-    const at = magnet(
-      (drag.mode === "right" ? drag.end : drag.start) +
-        ((e.clientX - drag.x) * span) / width,
-      width,
-      drag.id,
-    );
+    const { at } = placement(drag, e);
     if (drag.mode === "move")
       edit({
         op: "move",
@@ -276,12 +382,7 @@ export function TimelineEditor({
     clip && row ? row.clips.filter((c) => us(c.start) >= us(clip.end)) : [];
   return (
     <TooltipProvider delayDuration={350}>
-      <dialog
-        onCancel={(e) => {
-          e.preventDefault();
-          if (help) setHelp(false);
-          else onBack();
-        }}
+      <div
         style={
           {
             "--top": layout.top + "dvh",
@@ -295,13 +396,15 @@ export function TimelineEditor({
         onKeyDown={(e) => {
           if (
             e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLTextAreaElement ||
             e.target instanceof HTMLSelectElement ||
             e.repeat ||
             panel.current?.closest("fieldset:disabled")
           )
             return;
           const key = e.key.toLowerCase();
-          if (key === "f") setFocus(!focus);
+          if (key === "escape") setHelp(false);
+          else if (key === "f") setFocus(!focus);
           else if (key === "?") setHelp(!help);
           else if (key === "n") usePreferences.setState({ snap: !snap });
           else if (key === " ") player.current?.toggle();
@@ -325,12 +428,9 @@ export function TimelineEditor({
         }}
       >
         <header className="cut-header">
-          <Tool icon="back" label="Về Project" onClick={onBack} />
-          <b>
-            <Glyph icon="logo" />
-            CueFlow
-          </b>
-          <span className="cut-title">{name}</span>
+          <button onClick={onBack} title="Bản dựng, ghi chú và lịch sử">
+            {name} ▾
+          </button>
           <small>{branch}</small>
           <span className="cut-state">{dirty ? "Nháp đã lưu" : "Đã chốt"}</span>
           <Tool
@@ -364,7 +464,7 @@ export function TimelineEditor({
             <p>Space · Phát hoặc dừng · ← → · Tua 1 giây</p>
             <p>S · Tách · Delete · Xóa · M · Dấu mốc</p>
             <p>Ctrl + Z / Y · Hoàn tác / Làm lại</p>
-            <p>N · Hút điểm · F · Thu gọn · Esc · Trở về</p>
+            <p>N · Hút điểm · F · Thu gọn · Esc · Đóng trợ giúp</p>
             <button onClick={() => setHelp(false)}>Đóng</button>
           </div>
         )}
@@ -385,102 +485,327 @@ export function TimelineEditor({
         >
           <Panel id="left" minSize="18%" maxSize="31%">
             <section className="cut-library">
-              <div className="cut-row">
-                <h4>Kho media</h4>
+              <div className="tab-strip">
                 <button
-                  className="cut-import"
-                  onClick={() => void importFiles()}
-                  disabled={loading}
+                  aria-label="Thẻ trước"
+                  onClick={() =>
+                    tabs.current?.scrollBy({ left: -175, behavior: "smooth" })
+                  }
                 >
-                  {loading ? "Đang nhập…" : "Nhập"}
+                  <ChevronLeft size={14} />
+                </button>
+                <div className="media-tabs" ref={tabs}>
+                  {groups.map(([name, Icon], i) => (
+                    <button
+                      key={name}
+                      aria-pressed={tab === i}
+                      onClick={() => {
+                        setTab(i);
+                        setFilter("all");
+                        setSaved(false);
+                        search("");
+                        pick([]);
+                      }}
+                    >
+                      <Icon size={17} />
+                      {name}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  aria-label="Thẻ sau"
+                  onClick={() =>
+                    tabs.current?.scrollBy({ left: 175, behavior: "smooth" })
+                  }
+                >
+                  <ChevronRight size={14} />
                 </button>
               </div>
-              <input
-                type="search"
-                aria-label="Tìm trong dự án"
-                placeholder="Tìm trong dự án"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-              <div className="cut-row">
-                <select
-                  aria-label="Lọc loại media"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                >
-                  <option value="all">Tất cả ({sources.length})</option>
-                  <option value="video">Video</option>
-                  <option value="audio">Âm thanh</option>
-                  <option value="image">Ảnh</option>
-                </select>
-                <Tool
-                  icon={list ? "grid" : "list"}
-                  label={list ? "Dạng lưới" : "Dạng danh sách"}
-                  onClick={() => usePreferences.setState({ list: !list })}
-                />
-              </div>
-              {importNotice && <p role="alert">{importNotice}</p>}
-              <div className={"cut-sources" + (list ? " as-list" : "")}>
-                {!filtered.length && (
-                  <p>
-                    {sources.length
-                      ? "Không tìm thấy nguồn."
-                      : "Nhập video, ảnh hoặc âm thanh để bắt đầu dựng."}
-                  </p>
-                )}
-                {filtered.map((a) => (
+              <div className="bin-body">
+                <aside>
+                  <button aria-pressed={!saved} onClick={() => setSaved(false)}>
+                    Nhập
+                  </button>
+                  {tab === 0 &&
+                    !saved &&
+                    ["all", "video", "image"].map((v, i) => (
+                      <button
+                        key={v}
+                        aria-pressed={filter === v}
+                        onClick={() => {
+                          setFilter(v);
+                          pick([]);
+                        }}
+                      >
+                        {["Tất cả", "Video", "Hình ảnh"][i]}
+                      </button>
+                    ))}
                   <button
-                    key={a.version}
-                    title={a.path}
-                    disabled={a.status !== "online"}
-                    onPointerDown={(e) => {
-                      moved.current = false;
-                      e.currentTarget.setPointerCapture(e.pointerId);
-                    }}
-                    onPointerMove={(e) => {
-                      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-                        const next = sourceDrop(e);
-                        if (next) moved.current = true;
-                        setDrop(next);
-                      }
-                    }}
-                    onPointerCancel={() => setDrop(null)}
-                    onPointerUp={(e) => {
-                      const to = sourceDrop(e);
-                      setDrop(null);
-                      if (to) {
-                        moved.current = true;
-                        edit({ op: "place", asset: a.id, ...to });
-                      }
-                    }}
-                    onClick={(e) => {
-                      if (e.detail && moved.current) return;
-                      edit({
-                        op: "append",
-                        asset: a.id,
-                        track:
-                          target?.role ===
-                          (a.kind === "audio" ? "audio" : "video")
-                            ? target.id
-                            : null,
-                      });
+                    aria-pressed={saved}
+                    onClick={() => {
+                      setSaved(true);
+                      pick([]);
                     }}
                   >
-                    <span className="cut-poster">
-                      {a.status === "online" && (
-                        <Poster cache={cache} asset={a} />
-                      )}
-                      <small>
-                        {a.status !== "online"
-                          ? "Mất nguồn"
-                          : a.kind === "image"
-                            ? "Ảnh"
-                            : stamp(Number(a.durationUs)).slice(0, -4)}
-                      </small>
-                    </span>
-                    <span>{a.name}</span>
+                    Tài sản
                   </button>
-                ))}
+                </aside>
+                <div className="bin-content">
+                  <div className="cut-row">
+                    <input
+                      type="search"
+                      aria-label="Tìm trong dự án"
+                      placeholder="Tìm kiếm…"
+                      value={query}
+                      onChange={(e) => {
+                        search(e.target.value);
+                        pick([]);
+                      }}
+                    />
+                    <Tool
+                      icon={list ? "grid" : "list"}
+                      label={list ? "Dạng lưới" : "Dạng danh sách"}
+                      onClick={() => usePreferences.setState({ list: !list })}
+                    />
+                  </div>
+                  {importNotice && <p role="alert">{importNotice}</p>}
+                  {!saved && tab === 2 && (
+                    <button onClick={() => overlay("text", "Văn bản")}>
+                      + Hộp văn bản
+                    </button>
+                  )}
+                  {!saved && tab === 3 && (
+                    <div className="cut-tools">
+                      {["●", "■", "▲", "◆", "★"].map((n) => (
+                        <button key={n} onClick={() => overlay("shape", n)}>
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {tab === 4 ? (
+                    <button
+                      disabled={!canEdit || clip?.media.kind === "audio"}
+                      onClick={() => {
+                        if (clip)
+                          edit({
+                            op: "style",
+                            clip: clip.id,
+                            appearance: {
+                              ...defaults,
+                              ...clip.appearance,
+                              blur: 8,
+                            },
+                          });
+                      }}
+                    >
+                      Làm mờ clip đã chọn
+                    </button>
+                  ) : tab === 5 ? (
+                    <p>Chuyển tiếp chưa khả dụng.</p>
+                  ) : (
+                    <>
+                      {saved &&
+                        presets.map(
+                          (p, i) =>
+                            p.kind ===
+                              (tab === 2 ? "text" : tab === 3 ? "shape" : "") &&
+                            p.name.includes(query) && (
+                              <div key={i} className="cut-row">
+                                <button
+                                  onClick={() =>
+                                    overlay(p.kind, p.name, p.appearance)
+                                  }
+                                >
+                                  {p.name}
+                                </button>
+                                <Tool
+                                  icon="trash"
+                                  label="Gỡ mẫu"
+                                  onClick={() =>
+                                    saveBank(
+                                      presets.filter((_, j) => i !== j),
+                                      favorites,
+                                    )
+                                  }
+                                />
+                              </div>
+                            ),
+                        )}
+                      <div className={"cut-sources" + (list ? " as-list" : "")}>
+                        {filtered.map((a) => (
+                          <button
+                            key={a.version}
+                            title={
+                              a.path +
+                              (a.kind === "srt"
+                                ? ""
+                                : " · Nhấp đúp hoặc kéo vào timeline")
+                            }
+                            aria-pressed={picked.includes(a.id)}
+                            onPointerDown={(e) => {
+                              moved.current = false;
+                              if (
+                                a.kind === "srt" ||
+                                a.status !== "online" ||
+                                e.button !== 0
+                              )
+                                return;
+                              e.currentTarget.setPointerCapture(e.pointerId);
+                            }}
+                            onPointerMove={(e) => {
+                              if (
+                                e.currentTarget.hasPointerCapture(e.pointerId)
+                              ) {
+                                const next = sourceDrop(e);
+                                if (next) moved.current = true;
+                                setDrop(next);
+                              }
+                            }}
+                            onPointerCancel={() => setDrop(null)}
+                            onPointerUp={(e) => {
+                              if (a.kind === "srt" || a.status !== "online")
+                                return;
+                              const to = sourceDrop(e);
+                              setDrop(null);
+                              if (to) {
+                                moved.current = true;
+                                edit({ op: "place", asset: a.id, ...to });
+                              }
+                            }}
+
+                            onClick={(e) => {
+                              if (moved.current && e.detail) return;
+                              const start = filtered.findIndex(
+                                  (x) => x.id === anchor.current,
+                                ),
+                                end = filtered.indexOf(a);
+                              if (e.shiftKey && start >= 0)
+                                pick(
+                                  filtered
+                                    .slice(
+                                      Math.min(start, end),
+                                      Math.max(start, end) + 1,
+                                    )
+                                    .map((x) => x.id),
+                                );
+                              else {
+                                anchor.current = a.id;
+                                pick(
+                                  e.ctrlKey || e.metaKey
+                                    ? picked.includes(a.id)
+                                      ? picked.filter((x) => x !== a.id)
+                                      : [...picked, a.id]
+                                    : [a.id],
+                                );
+                              }
+                            }}
+                            onDoubleClick={() => {
+                              if (a.kind === "srt" || a.status !== "online")
+                                return;
+                              edit({
+                                op: "append",
+                                asset: a.id,
+                                track:
+                                  target?.role ===
+                                  (a.kind === "audio" ? "audio" : "video")
+                                    ? target.id
+                                    : null,
+                              });
+                            }}
+                          >
+                            <span className="cut-poster">
+                              {a.kind !== "srt" && a.status === "online" && (
+                                <Poster cache={cache} asset={a} />
+                              )}
+                              <small>
+                                {a.status !== "online"
+                                  ? "Mất nguồn"
+                                  : a.kind === "srt"
+                                    ? "SRT"
+                                    : a.kind === "image"
+                                      ? "Ảnh"
+                                      : stamp(Number(a.durationUs)).slice(
+                                          0,
+                                          -4,
+                                        )}
+                              </small>
+                            </span>
+                            <span>{a.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="bin-footer">
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={
+                              !!filtered.length &&
+                              picked.length === filtered.length
+                            }
+                            onChange={(e) =>
+                              pick(
+                                e.target.checked
+                                  ? filtered.map((a) => a.id)
+                                  : [],
+                              )
+                            }
+                          />
+                          Chọn tất cả
+                        </label>
+                        {picked.length > 0 && (
+                          <>
+                            <button
+                              title={
+                                saved ? "Gỡ khỏi tài sản" : "Lưu vào tài sản"
+                              }
+                              onClick={() => {
+                                saveBank(
+                                  presets,
+                                  saved
+                                    ? favorites.filter(
+                                        (x) => !picked.includes(x),
+                                      )
+                                    : [...new Set([...favorites, ...picked])],
+                                );
+                                pick([]);
+                              }}
+                            >
+                              <Star size={14} />
+                            </button>
+                            <button
+                              title="Xóa đã chọn"
+                              aria-label="Xóa đã chọn"
+                              disabled={loading}
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    "Gỡ " +
+                                      picked.length +
+                                      " tệp khỏi dự án? Tệp gốc được giữ nguyên.",
+                                  )
+                                )
+                                  void importFiles(picked);
+                              }}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </>
+                        )}
+                        <button
+                          className="cut-import"
+                          disabled={loading}
+                          onClick={() => void importFiles()}
+                        >
+                          Nhập
+                        </button>
+                        <button disabled title="Chưa hỗ trợ ghi hình">
+                          Ghi
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
             </section>
           </Panel>
@@ -493,6 +818,32 @@ export function TimelineEditor({
             <section className="cut-monitor">
               <div className="cut-stage">
                 <div ref={monitor} className="cut-layers" />
+                {tracks.map((track, i) => {
+                  if (track.role !== "text" || track.hidden) return null;
+                  const c = track.clips.find(
+                    (c) => us(c.start) <= cursor && cursor < us(c.end),
+                  );
+                  if (!c) return null;
+                  const a = c.appearance ?? defaults;
+                  return (
+                    <div
+                      key={track.id}
+                      className="overlay-item"
+                      style={{
+                        zIndex: tracks.length - i,
+                        transform: transform(a),
+                        opacity: a.opacity / 100,
+                        filter: "blur(" + a.blur + "px)",
+                      }}
+                    >
+                      {c.media.kind === "shape" ? (
+                        <Shape value={c.media.name} />
+                      ) : (
+                        c.media.name
+                      )}
+                    </div>
+                  );
+                })}
                 {(notice || !duration) && (
                   <div className="cut-info" role="status">
                     {notice || "Chưa có clip"}
@@ -603,27 +954,29 @@ export function TimelineEditor({
                       Đặt tại playhead
                     </button>
                   </div>
-                  <label>
-                    Tốc độ
-                    <select
-                      disabled={!canEdit}
-                      value={clip.speed}
-                      onChange={(e) =>
-                        edit({
-                          op: "speed",
-                          clip: clip.id,
-                          ppm: Number(e.target.value),
-                          ripple,
-                        })
-                      }
-                    >
-                      {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].map((speed) => (
-                        <option key={speed} value={speed * 1e6}>
-                          {speed}×
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <Inspector
+                    clip={clip}
+                    locked={!canEdit}
+                    edit={edit}
+                    ripple={ripple}
+                    save={() => {
+                      saveBank(
+                        [
+                          ...presets,
+                          {
+                            kind:
+                              clip.media.kind === "shape" ? "shape" : "text",
+                            name: clip.media.name,
+                            appearance: clip.appearance ?? defaults,
+                          },
+                        ],
+                        favorites,
+                      );
+                      setSaved(true);
+                      setTab(clip.media.kind === "shape" ? 3 : 2);
+                      pick([]);
+                    }}
+                  />
                 </div>
               ) : (
                 <p>
@@ -715,6 +1068,7 @@ export function TimelineEditor({
                 e.currentTarget.setPointerCapture(e.pointerId);
                 scrub(e);
               }}
+              onPointerCancel={() => seek(Math.round(cursor))}
               onPointerUp={(e) => {
                 if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
               }}
@@ -722,11 +1076,7 @@ export function TimelineEditor({
                 if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
               }}
             >
-              {Array.from({ length: 8 * zoom }, (_, i) => (
-                <small key={i} style={{ left: pct((span * i) / (8 * zoom)) }}>
-                  {stamp((span * i) / (8 * zoom)).slice(0, 8)}
-                </small>
-              ))}
+              <Ruler span={span} zoom={zoom} />
               {markers.map((m) => (
                 <button
                   aria-label={"Dấu " + stamp(m)}
@@ -747,7 +1097,10 @@ export function TimelineEditor({
                     aria-pressed={lane === t.id}
                     onClick={() => setLane(t.id)}
                   >
-                    {t.name}
+                    <span title={t.name}>
+                      {t.role === "text" ? "T" : t.role === "video" ? "V" : "A"}
+                      {i + 1}
+                    </span>
                   </button>
                   <Tool
                     icon="up"
@@ -783,7 +1136,7 @@ export function TimelineEditor({
                   {grip("track", "Chiều cao track")}
                 </div>
                 <div
-                  className="cut-lane"
+                  className={"cut-lane " + t.role}
                   data-track={t.id}
                   onPointerDown={(e) => {
                     if (e.currentTarget === e.target) {
@@ -806,6 +1159,7 @@ export function TimelineEditor({
                     const end =
                       us(c.end) + (d && d.mode !== "left" ? d.delta : 0);
                     const missing =
+                      t.role !== "text" &&
                       assets.find((a) => a.version === c.media.version)
                         ?.status !== "online";
                     return (
@@ -832,14 +1186,15 @@ export function TimelineEditor({
                           if (
                             d &&
                             e.currentTarget.hasPointerCapture(e.pointerId)
-                          )
+                          ) {
+                            const { at, guide } = placement(d, e);
                             setDrag({
                               ...d,
-                              delta: Math.round(
-                                ((e.clientX - d.x) * span) /
-                                  e.currentTarget.parentElement!.clientWidth,
-                              ),
+                              guide,
+                              delta:
+                                us(at) - (d.mode === "right" ? d.end : d.start),
                             });
+                          }
                         }}
                         onPointerUp={finish}
                         onPointerCancel={() => setDrag(null)}
@@ -851,22 +1206,45 @@ export function TimelineEditor({
                         <small>
                           {stamp(us(c.end) - us(c.start))} · {c.speed / 1e6}×
                         </small>
-                        {!missing && <MediaStrip cache={cache} clip={c} />}
+                        {t.role !== "text" && !missing && (
+                          <MediaStrip cache={cache} clip={c} />
+                        )}
                       </button>
                     );
                   })}
-                  <i style={{ left: pct(cursor) }} />
+                  <i
+                    className="lane-playhead"
+                    style={{ left: pct(cursor) }}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      panel.current?.focus();
+                    }}
+                    onPointerMove={(e) => {
+                      if (e.currentTarget.hasPointerCapture(e.pointerId))
+                        seekLane(e, true);
+                    }}
+                    onPointerUp={(e) => seekLane(e, false)}
+                    onPointerCancel={() => seek(Math.round(cursor))}
+                  />
+                  {drag?.guide !== undefined && snap && (
+                    <i
+                      className="cut-drop"
+                      style={{
+                        left: pct(drag.guide),
+                      }}
+                    />
+                  )}
                 </div>
               </div>
             ))}
           </div>
         </div>
-        <div className="cut-tools cut-bar">
+        <div className="cut-tools cut-range">
           <button onClick={() => edit({ op: "addTrack", role: "video" })}>
-            Thêm video track
+            + Video
           </button>
           <button onClick={() => edit({ op: "addTrack", role: "audio" })}>
-            Thêm audio track
+            + Audio
           </button>
           <button
             onClick={() => {
@@ -876,8 +1254,6 @@ export function TimelineEditor({
           >
             Bỏ chọn
           </button>
-        </div>
-        <div className="cut-tools cut-range">
           <button onClick={() => setRange([playhead, range[1]])}>
             Đầu vùng · {stamp(us(range[0]))}
           </button>
@@ -904,7 +1280,86 @@ export function TimelineEditor({
             Tách thành bản dựng
           </button>
         </div>
-      </dialog>
+      </div>
     </TooltipProvider>
+  );
+}
+
+function Shape({ value }: { value: string }) {
+  return (
+    <svg
+      width="80"
+      height="80"
+      viewBox="0 0 100 100"
+      fill="currentColor"
+      aria-hidden
+    >
+      {value === "●" ? (
+        <circle cx="50" cy="50" r="49" />
+      ) : value === "■" ? (
+        <rect width="100" height="100" />
+      ) : (
+        <polygon
+          points={
+            value === "▲"
+              ? "50,0 100,100 0,100"
+              : value === "◆"
+                ? "50,0 100,50 50,100 0,50"
+                : "50,0 62,35 100,35 69,58 81,96 50,73 19,96 31,58 0,35 38,35"
+          }
+        />
+      )}
+    </svg>
+  );
+}
+// Preserve rational boundaries when a retimed clip snaps by its trailing edge.
+function alignEnd(anchor: Time, clip: Clip): Time {
+  const [a, b] = anchor.map(BigInt),
+    [s, d] = clip.start.map(BigInt),
+    [e, f] = clip.end.map(BigInt);
+  const n = a * d * f + b * (s * f - e * d),
+    den = b * d * f;
+  let x = n,
+    y = den;
+  while (y) [x, y] = [y, x % y];
+  const result: Time = [Number(n / x), Number(den / x)];
+  return result.every(Number.isSafeInteger) && result[0] >= 0
+    ? result
+    : point(Math.max(0, us(anchor) + us(clip.start) - us(clip.end)));
+}
+function Ruler({ span, zoom }: { span: number; zoom: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, set] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const obs = new ResizeObserver(() => set(el.clientWidth));
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [zoom]);
+  const step =
+    [
+      0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600,
+      900, 1800, 3600, 7200, 14400,
+    ].find((n) => (n * 1e6 * width) / span >= 91) ?? 36000;
+  return (
+    <div
+      ref={ref}
+      className="ruler-ticks"
+      style={{ backgroundSize: ((step * 1e6) / span) * 20 + "% 6px" }}
+    >
+      {Array.from(
+        { length: Math.min(2000, Math.ceil(span / (step * 1e6))) },
+        (_, i) => (
+          <small
+            key={i}
+            style={{ left: ((i * step * 1e6) / span) * 100 + "%" }}
+          >
+            {step < 1
+              ? stamp(i * step * 1e6)
+              : stamp(i * step * 1e6).split(".")[0]}
+          </small>
+        ),
+      )}
+    </div>
   );
 }

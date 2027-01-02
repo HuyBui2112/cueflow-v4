@@ -3,6 +3,7 @@
 @import "@fontsource/be-vietnam-pro/500.css";
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "./ui/theme.css";
+@import "./ui/timeline.css";
 
 @layer base {
   body {

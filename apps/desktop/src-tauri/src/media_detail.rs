@@ -48,7 +48,7 @@ fn peaks(mut pcm: impl Read) -> io::Result<Vec<u8>> {
     Ok(data)
 }
 
-fn decode(path: &Path, at: Option<u64>) -> Result<Vec<u8>, String> {
+pub(crate) fn decode(path: &Path, at: Option<u64>) -> Result<Vec<u8>, String> {
     let mut cmd = Command::new("ffmpeg");
     #[cfg(windows)]
     {
