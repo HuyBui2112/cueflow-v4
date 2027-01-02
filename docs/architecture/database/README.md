@@ -8,4 +8,6 @@
 4. [Phản biện theo tình huống](04-review.md) đối chiếu quyết định nghiệp vụ với các ca dễ gây sai dữ liệu.
 5. [Thiết kế vật lý](05-physical.md) đề xuất SQLite, trình bày giao dịch, nâng cấp, phục hồi và cách chạy kiểm tra.
 
+Bước tiếp theo là [kiến trúc triển khai lưu trữ và Project](06-persistence-project.md), gồm các đợt migration và kế hoạch dùng lại dữ liệu V3.
+
 Khi duyệt, cần xem xét riêng việc dùng một catalog cục bộ và một database cho mỗi Project, giới hạn một bên ghi tại một thời điểm và các quy tắc phải thực thi trong core. Hai script SQL chỉ khởi tạo database thử mới.
