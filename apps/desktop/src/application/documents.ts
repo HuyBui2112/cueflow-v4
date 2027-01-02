@@ -1,6 +1,8 @@
+import type { Timeline, Edit } from "./timeline";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 export type WorkingCopy = {
+  timeline: Timeline | null;
   document: string;
   kind: "timeline" | "subtitle" | "story" | "workflow";
   title: string;
@@ -19,6 +21,7 @@ export type Revision = {
   notes: string;
 };
 export type Change =
+  | { type: "timeline"; value: Edit }
   | { type: "draft" | "restore" | "fork"; value: string }
   | { type: "checkpoint" };
 export const documents = {

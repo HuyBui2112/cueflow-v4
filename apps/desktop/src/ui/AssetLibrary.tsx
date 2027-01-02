@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AssetService, Library } from "../application/assets";
+import type { AssetService, Library, Asset } from "../application/assets";
 
 const status = {
   online: "Sẵn sàng",
@@ -14,6 +14,8 @@ const kind = {
   srt: "Phụ đề",
 };
 const errors: Record<string, string> = {
+  AssetInUse:
+    "Nguồn đang được dùng trong nháp hoặc mốc bản dựng. Không thể gỡ.",
   SourceChanged: "Nội dung đã thay đổi. Hãy chọn đúng tệp gốc.",
   IdentityConflict: "Nguồn này đã liên kết với một mục khác.",
   ProbeUnavailable: "Không chạy được ffprobe. Kiểm tra FFmpeg trong PATH.",
@@ -41,13 +43,18 @@ function bytes(value: string) {
   );
 }
 export function AssetLibrary({
+  onAssets,
   session,
   service,
 }: {
+  onAssets: (items: Asset[]) => void;
   session: string;
   service: AssetService;
 }) {
   const [library, setLibrary] = useState<Library>();
+  useEffect(() => {
+    if (library) onAssets(library.items);
+  }, [library, onAssets]);
   const [busy, setBusy] = useState("Đang đọc thư viện…");
   const [messages, setMessages] = useState<string[]>([]);
   const [query, setQuery] = useState("");

@@ -1,5 +1,6 @@
 mod assets;
 pub mod documents;
+mod timeline;
 pub use assets::{Asset, Source};
 use cueflow_core::{Project, ProjectError as Error, project_title};
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
@@ -91,6 +92,9 @@ fn verify(db: &Connection, kind: i64) -> Result<()> {
     if version >= 3 {
         expected.execute_batch(DOCUMENT_SQL).map_err(sql)?;
     }
+    if version >= 4 {
+        expected.execute_batch(TIMELINE_SQL).map_err(sql)?;
+    }
     if schema(db)? != schema(&expected)? {
         return Err(Error::WrongDatabase);
     }
@@ -138,8 +142,9 @@ fn step_two(kind: i64) -> &'static str {
     }
 }
 const DOCUMENT_SQL: &str = include_str!("../sql/project-003.sql");
+const TIMELINE_SQL: &str = include_str!("../sql/project-004.sql");
 fn latest(kind: i64) -> i64 {
-    if kind == PROJECT { 3 } else { 2 }
+    if kind == PROJECT { 4 } else { 2 }
 }
 fn migrate(tx: &Connection, kind: i64, from: i64) -> Result<()> {
     if from < 2 {
@@ -147,6 +152,9 @@ fn migrate(tx: &Connection, kind: i64, from: i64) -> Result<()> {
     }
     if kind == PROJECT && from < 3 {
         tx.execute_batch(DOCUMENT_SQL).map_err(sql)?;
+    }
+    if kind == PROJECT && from < 4 {
+        tx.execute_batch(TIMELINE_SQL).map_err(sql)?;
     }
     tx.pragma_update(None, "user_version", latest(kind))
         .map_err(sql)?;
@@ -215,6 +223,7 @@ pub struct Snapshot {
     pub catalog_pending: bool,
 }
 struct Active {
+    edits: std::collections::HashMap<String, timeline::History>,
     db: Connection,
     snapshot: Snapshot,
     _folder: File,
@@ -348,6 +357,7 @@ impl Store {
             session: Uuid::new_v4().to_string(),
         };
         self.active = Some(Active {
+            edits: Default::default(),
             db,
             snapshot: snapshot.clone(),
             _folder: folder_lock,

@@ -1,3 +1,7 @@
+pub mod timeline;
+#[cfg(test)]
+mod timeline_tests;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Project {
     pub id: String,
@@ -6,6 +10,12 @@ pub struct Project {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProjectError {
+    TrackLocked,
+    Overlap,
+    InvalidRange,
+    AssetInUse,
+    WrongTrack,
+    NoHistory,
     DraftConflict,
     InvalidInput,
     StaleSession,
@@ -34,6 +44,7 @@ pub fn document_title(kind: &str, title: &str) -> Result<String, ProjectError> {
 }
 
 pub enum DocumentChange {
+    Timeline(timeline::Edit),
     SaveDraft(String),
     Checkpoint,
     Restore(String),

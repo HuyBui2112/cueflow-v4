@@ -7,6 +7,7 @@ use tauri::State;
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Media {
+    version: String,
     id: String,
     name: String,
     kind: String,
@@ -20,6 +21,7 @@ impl From<Asset> for Media {
     fn from(a: Asset) -> Self {
         Self {
             id: a.id,
+            version: a.version,
             name: a.name,
             kind: a.kind,
             path: a.path.strip_prefix(r"\\?\").unwrap_or(&a.path).into(),

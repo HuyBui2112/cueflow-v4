@@ -1,4 +1,5 @@
 import { AssetLibrary } from "./AssetLibrary";
+import type { Asset } from "../application/assets";
 import { useEffect, useState, useRef } from "react";
 import { Documents, type DocumentHandle } from "./Documents";
 import type { Current, Project, ProjectService } from "../application/projects";
@@ -25,6 +26,7 @@ export function App({
   projects: ProjectService;
 }) {
   const [label, setLabel] = useState("CueFlow");
+  const [assets, setAssets] = useState<Asset[]>([]);
   const documents = useRef<DocumentHandle>(null);
   const [recent, setRecent] = useState<Project[]>([]);
   const [active, setActive] = useState<Current | null>(null);
@@ -39,6 +41,7 @@ export function App({
       );
   }
   function show(item: Current | null) {
+    if (!item) setAssets([]);
     setActive(item);
     setTitle(item?.project.title ?? "");
   }
@@ -82,7 +85,13 @@ export function App({
         />
         <h1 className="text-sm font-semibold">{label}</h1>
       </header>
-      <section className="mx-auto max-w-3xl px-6 py-12">
+      <section
+        className={
+          active
+            ? "mx-auto max-w-[1500px] px-5 py-5"
+            : "mx-auto max-w-3xl px-6 py-12"
+        }
+      >
         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-teal-300">
           {active ? "Project đang mở" : "Quản lý Project"}
         </p>
@@ -188,6 +197,7 @@ export function App({
           )}
           {active && (
             <Documents
+              assets={assets}
               key={active.session}
               ref={documents}
               session={active.session}
@@ -196,7 +206,8 @@ export function App({
           )}
           {active && (
             <AssetLibrary
-              key={active.session}
+              onAssets={setAssets}
+              key={"assets-" + active.session}
               session={active.session}
               service={projects.assets}
             />

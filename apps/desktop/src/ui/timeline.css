@@ -1,0 +1,239 @@
+.cut {
+  background: #101114;
+  border: 1px solid #303339;
+  color: #e3e7ec;
+  margin: 12px 0 18px;
+  font-size: 12px;
+  outline: none;
+  min-width: 0;
+  color-scheme: dark;
+}
+.cut-panels {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 1px;
+  background: #303339;
+}
+.cut-panels section {
+  min-width: 0;
+  padding: 12px;
+  background: #191b1f;
+}
+.cut h4 {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+.cut p,
+.cut small {
+  font-size: 11px;
+  color: #a3abb7;
+  margin: 6px 0;
+}
+.cut p {
+  padding-inline: 5px;
+  overflow-wrap: anywhere;
+}
+.cut label,
+.cut-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.cut label {
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.cut button,
+.cut input,
+.cut select {
+  border-radius: 3px;
+  font: inherit;
+  border: 1px solid transparent;
+  padding: 4px 7px;
+  background: #282c32;
+}
+.cut input:not([type="checkbox"]),
+.cut select {
+  background: #101216;
+  max-width: 140px;
+  border-color: #383e46;
+}
+.cut input[type="range"] {
+  margin-left: auto;
+  accent-color: #63dfce;
+  width: 100px;
+}
+.cut input[type="checkbox"] {
+  accent-color: #63dfce;
+}
+.cut button:enabled:hover {
+  background: #38404b;
+}
+.cut button:disabled {
+  opacity: 0.45;
+}
+.cut button[aria-pressed="true"] {
+  color: #77efda;
+  background: #183637;
+}
+.cut-sources {
+  overflow: auto;
+  max-height: 115px;
+}
+.cut-sources button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 3px;
+  text-align: left;
+}
+.cut-sources small {
+  white-space: nowrap;
+  margin: 0;
+}
+.cut span,
+.cut strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cut-clock {
+  font: 500 22px/2 monospace;
+  color: #83eadc;
+  white-space: nowrap;
+}
+.cut-bar,
+.cut-range {
+  padding: 6px 10px;
+  border-block: 1px solid #303339;
+  background: #191b1f;
+}
+.cut-range {
+  background: #15171b;
+}
+.cut-scroll {
+  overflow: auto;
+  max-height: 390px;
+  scrollbar-color: #424852 #14161a;
+}
+.cut-grid {
+  display: grid;
+  min-width: 650px;
+  grid-template-columns: 145px 1fr;
+}
+.cut-head,
+.cut-lane,
+.cut-ruler {
+  border-bottom: 1px solid #303339;
+  position: relative;
+  overflow: hidden;
+}
+.cut-head {
+  position: sticky;
+  left: 0;
+  background: #1c1f24;
+  z-index: 3;
+  padding: 4px 6px;
+  border-right: 1px solid #303339;
+}
+.cut-head button {
+  font-size: 11px;
+  padding: 3px;
+  background: transparent;
+}
+.cut-head .cut-tools {
+  gap: 2px;
+  color: #abb5c0;
+}
+.cut-lane {
+  min-height: 65px;
+  background: linear-gradient(to right, #23262c 1px, transparent 1px) 0 0/12.5%
+    100%;
+}
+.cut-ruler {
+  height: 35px;
+  cursor: crosshair;
+  touch-action: none;
+  background: #1a1d21;
+}
+.cut-ruler small,
+.cut-ruler button {
+  position: absolute;
+  font: 10px monospace;
+  top: 0;
+  margin: 0;
+  padding: 3px;
+}
+.cut-ruler button {
+  top: 15px;
+  color: #f4c461;
+  transform: translateX(-50%);
+  background: transparent;
+}
+.cut i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #fb9b64;
+  pointer-events: none;
+  z-index: 2;
+}
+.cut-ruler i {
+  width: 3px;
+}
+.cut .cut-clip {
+  position: absolute;
+  top: 5px;
+  height: 54px;
+  padding: 3px 7px;
+  min-width: 2px;
+  text-align: left;
+  overflow: hidden;
+  touch-action: none;
+  white-space: nowrap;
+  cursor: grab;
+  background: #274d72;
+  border: 1px solid #3970a0;
+}
+.cut .cut-clip.audio {
+  background: #1e5047;
+  border-color: #2c7464;
+}
+.cut .cut-clip.missing {
+  background: #673536;
+}
+.cut .cut-clip[aria-pressed="true"] {
+  border-color: #6ef6dc;
+  box-shadow:
+    inset 4px 0 #6ef6dc,
+    inset -4px 0 #6ef6dc;
+}
+.cut-clip small {
+  color: #c4d2dd;
+}
+.cut-clip:before,
+.cut-clip:after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+.cut-clip:after {
+  left: auto;
+  right: 0;
+}
+@media (max-width: 800px) {
+  .cut-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cut-panels section:last-child {
+    grid-column: 1/-1;
+  }
+}

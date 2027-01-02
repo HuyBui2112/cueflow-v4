@@ -1,4 +1,5 @@
 use super::*;
+use cueflow_core::timeline::{Edit, Timeline};
 use cueflow_core::{DocumentChange, document_title};
 use rusqlite::OptionalExtension;
 use serde::Serialize;
@@ -6,6 +7,7 @@ use serde::Serialize;
 #[derive(Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkingCopy {
+    pub timeline: Option<Timeline>,
     pub document: String,
     pub title: String,
     pub kind: String,
@@ -26,12 +28,24 @@ pub struct Revision {
     pub notes: String,
 }
 const COPIES: &str = "SELECT d.id,d.title,d.kind,b.id,b.name,b.head_id,w.generation,
- json_extract(w.payload,'$.notes'),w.payload<>r.settings,w.updated_ms
+ json_extract(w.payload,'$.notes'),w.payload<>r.settings,w.updated_ms,json_extract(w.payload,'$.timeline')
  FROM document d JOIN branch b ON b.document_id=d.id
  JOIN draft w ON w.branch_id=b.id AND w.base_id=b.head_id
  JOIN revision r ON r.id=b.head_id AND r.sealed=1";
 fn copy_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<WorkingCopy> {
     Ok(WorkingCopy {
+        timeline: r
+            .get::<_, Option<String>>(10)?
+            .map(|text| {
+                serde_json::from_str(&text).map_err(|e| {
+                    rusqlite::Error::FromSqlConversionFailure(
+                        10,
+                        rusqlite::types::Type::Text,
+                        Box::new(e),
+                    )
+                })
+            })
+            .transpose()?,
         document: r.get(0)?,
         title: r.get(1)?,
         kind: r.get(2)?,
@@ -67,6 +81,7 @@ fn seal(
         params![id, doc, parent, reason, now()?, body],
     )
     .map_err(sql)?;
+    timeline::write(db, &id, body)?;
     db.execute("UPDATE revision SET sealed=1 WHERE id=?", [&id])
         .map_err(sql)?;
     Ok(id)
@@ -174,7 +189,11 @@ impl Store {
             params![doc, kind, title, now()?],
         )
         .map_err(sql)?;
-        let body = payload("");
+        let body = if kind == "timeline" {
+            serde_json::json!({"version":1,"notes":"","timeline":Timeline::default()}).to_string()
+        } else {
+            payload("")
+        };
         let head = seal(&tx, &doc, None, "create", &body)?;
         let id = branch(&tx, &doc, "main", &head, true, &body)?;
         finish(tx, &id)
@@ -202,8 +221,9 @@ impl Store {
         generation: &str,
         change: DocumentChange,
     ) -> Result<WorkingCopy> {
-        let tx = self
-            .current(session)?
+        let active = self.current(session)?;
+        let log = active.edits.entry(id.into()).or_default();
+        let tx = active
             .db
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(sql)?;
@@ -211,11 +231,47 @@ impl Store {
         if current.head != expected_head || current.generation != generation {
             return Err(Error::DraftConflict);
         }
-        let mut body = payload(&current.notes);
+        let mut body: String = tx
+            .query_row("SELECT payload FROM draft WHERE branch_id=?", [id], |r| {
+                r.get(0)
+            })
+            .map_err(sql)?;
+        let mut data: serde_json::Value =
+            serde_json::from_str(&body).map_err(|_| Error::Corrupt)?;
+        let previous = current.timeline.unwrap_or_default();
+        let mut step = None;
         let mut head = current.head.clone();
         match change {
             DocumentChange::SaveDraft(notes) => {
-                body = payload(&notes);
+                data["notes"] = notes.into();
+                body = data.to_string();
+            }
+            DocumentChange::Timeline(edit) => {
+                if current.kind != "timeline" {
+                    return Err(Error::InvalidInput);
+                }
+                if let Edit::Extract { start, end, title } = edit {
+                    let title = document_title("timeline", &title)?;
+                    let extracted = previous.extract(start, end)?;
+                    let doc = Uuid::new_v4().to_string();
+                    tx.execute(
+                        "INSERT INTO document(id,kind,title,created_ms) VALUES(?,'timeline',?,?)",
+                        params![doc, title, now()?],
+                    )
+                    .map_err(sql)?;
+                    let body = serde_json::json!({"version":1,"notes":"","timeline":extracted})
+                        .to_string();
+                    let first = seal(&tx, &doc, None, "extract", &body)?;
+                    let fork = branch(&tx, &doc, "main", &first, true, &body)?;
+                    return finish(tx, &fork);
+                }
+                let (next, action) = log.apply(&tx, &previous, edit)?;
+                if next == previous {
+                    return read(&tx, id);
+                }
+                step = Some(action);
+                data["timeline"] = serde_json::to_value(next).map_err(|_| Error::InvalidInput)?;
+                body = data.to_string();
             }
             DocumentChange::Fork(name) => {
                 let fork = branch(
@@ -230,11 +286,12 @@ impl Store {
             }
             DocumentChange::Checkpoint => {
                 if !current.dirty {
-                    return Ok(current);
+                    return read(&tx, id);
                 }
                 head = seal(&tx, &current.document, Some(&head), "checkpoint", &body)?;
             }
             DocumentChange::Restore(source) => {
+                step = Some(timeline::Step::Reset);
                 let restored: String = tx
                     .query_row(
                         &format!("{LINEAGE} SELECT settings FROM lineage WHERE id=?2"),
@@ -279,6 +336,10 @@ impl Store {
         {
             return Err(Error::DraftConflict);
         }
-        finish(tx, id)
+        let result = finish(tx, id)?;
+        if let Some(action) = step {
+            log.record(action, previous)
+        }
+        Ok(result)
     }
 }

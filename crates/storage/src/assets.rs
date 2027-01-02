@@ -272,6 +272,15 @@ impl Store {
             .db
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(sql)?;
+        let used=tx.query_row("SELECT EXISTS(
+            SELECT 1 FROM clip c JOIN asset_version v ON v.id=c.version_id WHERE v.asset_id=?1
+            UNION ALL
+            SELECT 1 FROM draft d,json_each(d.payload,'$.timeline.tracks') t,json_each(t.value,'$.clips') c
+            JOIN asset_version v ON v.id=json_extract(c.value,'$.media.version') WHERE v.asset_id=?1
+        )",[id],|r|r.get::<_,bool>(0)).map_err(sql)?;
+        if used {
+            return Err(Error::AssetInUse);
+        }
         if tx
             .execute("UPDATE asset SET current_id=NULL WHERE id=?", [id])
             .map_err(sql)?

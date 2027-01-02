@@ -129,11 +129,39 @@ fn local_sources() {
     let s = store.open(&p.entry.folder, None).unwrap().session;
     let items = store.assets(&s, true).unwrap();
     assert_eq!(items.len(), count);
+    let mut cut = store.create_document(&s, "timeline", "Media").unwrap();
     for a in items {
         assert_eq!(a.status, "online");
         if a.kind != "srt" {
-            assert!(!a.streams.is_empty())
+            assert!(!a.streams.is_empty());
+            cut = store
+                .edit_document(
+                    &s,
+                    &cut.branch,
+                    &cut.head,
+                    &cut.generation,
+                    cueflow_core::DocumentChange::Timeline(cueflow_core::timeline::Edit::Append {
+                        asset: a.id,
+                        track: None,
+                    }),
+                )
+                .unwrap();
         }
         println!("{} streams {}", a.kind, a.streams.len());
     }
+    let saved = store
+        .edit_document(
+            &s,
+            &cut.branch,
+            &cut.head,
+            &cut.generation,
+            cueflow_core::DocumentChange::Checkpoint,
+        )
+        .unwrap();
+    store.close(&s).unwrap();
+    let reopened = store.open(&p.entry.folder, None).unwrap();
+    assert_eq!(
+        store.documents(&reopened.session).unwrap()[0].timeline,
+        saved.timeline
+    );
 }

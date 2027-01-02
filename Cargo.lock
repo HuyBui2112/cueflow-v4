@@ -443,6 +443,10 @@ dependencies = [
 [[package]]
 name = "cueflow-core"
 version = "4.0.1"
+dependencies = [
+ "serde",
+ "uuid",
+]
 
 [[package]]
 name = "cueflow-desktop"

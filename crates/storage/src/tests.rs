@@ -1,6 +1,7 @@
 use super::*;
 mod documents;
 mod library;
+mod timeline;
 
 #[test]
 fn process_lock_and_restart() {
@@ -92,7 +93,7 @@ fn refuses_wrong_newer_and_duplicate() {
     a.close(&p.session).unwrap();
     assert_eq!(a.open(&dir.0, None).unwrap_err(), Error::IdentityConflict);
     let db = Connection::open(&copy).unwrap();
-    db.execute_batch("PRAGMA user_version=4").unwrap();
+    db.execute_batch("PRAGMA user_version=5").unwrap();
     assert_eq!(a.open(&dir.0, None).unwrap_err(), Error::NewerSchema);
     db.execute_batch("PRAGMA application_id=0").unwrap();
     assert_eq!(a.open(&dir.0, None).unwrap_err(), Error::WrongDatabase);

@@ -1,3 +1,5 @@
+import { TimelineEditor } from "./TimelineEditor";
+import type { Asset } from "../application/assets";
 import {
   useEffect,
   useImperativeHandle,
@@ -19,11 +21,20 @@ const kinds = {
   workflow: "Quy trình",
 };
 const reasons: Record<string, string> = {
+  extract: "Tạo từ vùng chọn",
   create: "Khởi tạo",
   checkpoint: "Lưu mốc",
   before_restore: "Nháp trước phục hồi",
 };
 const errors: Record<string, string> = {
+  Overlap:
+    "Hai clip sẽ chồng nhau. Hãy đổi vị trí, chọn track khác hoặc dồn đoạn.",
+  InvalidRange:
+    "Mốc vượt vùng nguồn hoặc không nằm trong clip. Kiểm tra lại biên và tốc độ.",
+  WrongTrack: "Loại nguồn không phù hợp với track.",
+  TrackLocked: "Track đang khóa. Mở khóa trước khi chỉnh sửa.",
+  Offline: "Nguồn không khả dụng. Hãy kiểm tra lại trong thư viện.",
+  NoHistory: "Không còn thao tác phù hợp trên nhánh này.",
   DraftConflict:
     "Nhánh đã thay đổi. Hãy sao chép phần đang sửa trước khi mở lại. Bản trên đĩa chưa bị ghi đè.",
   AlreadyExists: "Tên nhánh đã được dùng trong tài liệu này.",
@@ -38,10 +49,12 @@ const input =
 const date = (ms: number) => new Date(ms).toLocaleString("vi-VN");
 
 export function Documents({
+  assets,
   session,
   service,
   ref,
 }: {
+  assets: Asset[];
   session: string;
   service: DocumentService;
   ref: Ref<DocumentHandle>;
@@ -166,6 +179,13 @@ export function Documents({
     void exclusive(async () => {
       if (!current.current) return;
       const next = await service.edit(session, current.current, action);
+      if (
+        action.type === "timeline" &&
+        next.branch === current.current.branch
+      ) {
+        update(next);
+        return;
+      }
       if (action.type === "restore")
         setReset((old) => ({
           ...old,
@@ -271,6 +291,14 @@ export function Documents({
       )}
       {active && (
         <div className="mt-4">
+          {active.kind === "timeline" && (
+            <TimelineEditor
+              key={active.branch}
+              timeline={active.timeline}
+              assets={assets}
+              edit={(value) => change({ type: "timeline", value })}
+            />
+          )}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor={"notes-" + selected}

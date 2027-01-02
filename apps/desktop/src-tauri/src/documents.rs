@@ -32,6 +32,7 @@ pub async fn document_history(
 #[derive(serde::Deserialize)]
 #[serde(tag = "type", content = "value", rename_all = "camelCase")]
 pub enum Change {
+    Timeline(cueflow_core::timeline::Edit),
     Draft(String),
     Checkpoint,
     Restore(String),
@@ -48,6 +49,7 @@ pub async fn edit_document(
     change: Change,
 ) -> Result<WorkingCopy, String> {
     let edit = match change {
+        Change::Timeline(edit) => DocumentChange::Timeline(edit),
         Change::Draft(text) => DocumentChange::SaveDraft(text),
         Change::Checkpoint => DocumentChange::Checkpoint,
         Change::Restore(id) => DocumentChange::Restore(id),

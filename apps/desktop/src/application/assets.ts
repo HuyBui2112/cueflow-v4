@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
 export type Asset = {
+  version: string;
   id: string;
   name: string;
   kind: "video" | "audio" | "image" | "srt";
