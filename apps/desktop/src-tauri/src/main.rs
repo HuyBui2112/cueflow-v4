@@ -2,6 +2,7 @@
 
 mod assets;
 mod documents;
+mod preview;
 mod projects;
 use tauri::Manager;
 
@@ -12,6 +13,7 @@ fn application_label() -> String {
 
 fn main() {
     tauri::Builder::default()
+        .register_asynchronous_uri_scheme_protocol("cuepreview", preview::serve)
         .setup(|app| {
             app.manage(projects::Worker::start(app.path().app_local_data_dir()?));
             Ok(())

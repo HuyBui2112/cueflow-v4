@@ -20,7 +20,7 @@ Sau khi khởi động lại, chọn Project trong **Gần đây** hoặc dùng 
 
 ## Tài liệu và phiên bản
 
-Trong Project, chọn loại tài liệu, nhập tên rồi bấm **Tạo tài liệu**. Chọn tài liệu và nhánh để chuyển qua lại. Đợt 3 dùng **Ghi chú tài liệu** làm nội dung có thể sửa. Bản dựng, Phụ đề, Câu chuyện và Quy trình chưa có trình biên tập chuyên biệt.
+Trong Project, chọn loại tài liệu, nhập tên rồi bấm **Tạo tài liệu**. Chọn tài liệu và nhánh để chuyển qua lại. Mỗi loại hỗ trợ **Ghi chú tài liệu**. Bản dựng có Video Editor và màn hình xem trước.
 
 - Sau 450 ms ngừng nhập, Desktop ghi nháp. Khi chuyển tài liệu, đóng Project hoặc thoát qua nút đóng cửa sổ, ứng dụng chờ ghi xong. Nếu ghi lỗi, giữ cửa sổ mở để người dùng thử lại hoặc chủ động bỏ phần chưa lưu. Khi ứng dụng dừng đột ngột, chỉ phần đã ghi xong mới được bảo toàn.
 - Mở lại tài liệu để tiếp tục từ nháp gần nhất. **Lưu mốc** giữ một phiên bản bất biến. **Tạo nhánh** sao chép trạng thái làm việc, gồm cả nháp, sang nhánh độc lập. Hoàn tác trong ô ghi chú dùng lịch sử soạn thảo của WebView2 trong phiên.
@@ -34,7 +34,13 @@ Trong Project, chọn loại tài liệu, nhập tên rồi bấm **Tạo tài l
 4. Dùng `Ctrl+Z` và `Ctrl+Y` trong vùng dựng để hoàn tác và làm lại theo nhánh trong phiên. `M` bật hoặc gỡ dấu mốc. Đặt đầu vùng, cuối vùng và tên mới để tách một đoạn thành tài liệu độc lập.
 5. Mỗi thao tác thành công ghi vào nháp. Dùng **Lưu mốc** để giữ phiên bản bất biến. Khôi phục sẽ giữ cả nội dung dựng và ghi chú. Nguồn có trong nháp hoặc mốc đã lưu được bảo vệ khỏi thao tác gỡ.
 
-Đợt này thao tác trên dữ liệu dựng. Chưa có giải mã khung hình, phát tiếng, xem trước hay xuất video. Tạm dùng canvas 1920 × 1080, 30 fps, 48 kHz, tốc độ 1× và ảnh tĩnh dài 5 giây. Ẩn hình và tắt tiếng hiện lưu trạng thái track cho bước phát sau này.
+### Xem trước trên Windows
+
+Chọn **Phát** ở giữa bảng nguồn và thuộc tính. Khi đang ở vùng dựng, dùng `Space` để phát hoặc tạm dừng, `←` và `→` để tua một giây. Kéo thước hoặc nhập **Playhead (s)** để dừng ở vị trí mới. Thanh âm lượng chỉ điều chỉnh phiên xem trước. Nút **Ẩn** và **Tắt tiếng** áp dụng độc lập theo track. Khóa track vẫn cho phép phát.
+
+WebView2 giải mã trực tiếp nguồn cục bộ. Nên thử MP4 H.264/AAC, WAV và PNG trước. FFprobe có thể đọc được tệp mà WebView2 không phát được. Nếu có cảnh báo, dùng **Kiểm tra nguồn** rồi **Liên kết lại** khi cần. Xem [thiết kế và kiểm tra preview](docs/development/preview-playback.md) để biết giới hạn về codec và độ chính xác tại điểm nối.
+
+Bản dựng mặc định dùng canvas 1920 × 1080, 30 fps, 48 kHz, tốc độ 1× và ảnh tĩnh dài 5 giây. Chưa có render hoặc xuất video.
 
 ## Thư viện nguồn
 

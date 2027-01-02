@@ -294,6 +294,8 @@ export function Documents({
           {active.kind === "timeline" && (
             <TimelineEditor
               key={active.branch}
+              session={session}
+              preview={service.preview}
               timeline={active.timeline}
               assets={assets}
               edit={(value) => change({ type: "timeline", value })}

@@ -1,3 +1,4 @@
+import { Preview } from "./preview";
 import type { Timeline, Edit } from "./timeline";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -25,6 +26,8 @@ export type Change =
   | { type: "draft" | "restore" | "fork"; value: string }
   | { type: "checkpoint" };
 export const documents = {
+  preview: (...args: ConstructorParameters<typeof Preview>) =>
+    new Preview(...args),
   list: (session: string) =>
     invoke<WorkingCopy[]>("list_documents", { session }),
   create: (session: string, kind: string, title: string) =>

@@ -132,7 +132,16 @@ fn local_sources() {
     let mut cut = store.create_document(&s, "timeline", "Media").unwrap();
     for a in items {
         assert_eq!(a.status, "online");
+        assert!(matches!(
+            store.preview_file(&p.session, &a.version),
+            Err(Error::StaleSession)
+        ));
+        if a.kind == "srt" {
+            assert!(store.preview_file(&s, &a.version).is_err());
+        }
         if a.kind != "srt" {
+            let (file, _) = store.preview_file(&s, &a.version).unwrap();
+            assert_eq!(file.metadata().unwrap().len() as i64, a.size);
             assert!(!a.streams.is_empty());
             cut = store
                 .edit_document(

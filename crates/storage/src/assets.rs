@@ -29,6 +29,9 @@ pub struct Source {
 }
 fn stamp(path: &Path) -> Result<(i64, i64)> {
     let meta = path.metadata().map_err(io_error)?;
+    metadata_stamp(meta)
+}
+fn metadata_stamp(meta: fs::Metadata) -> Result<(i64, i64)> {
     if !meta.is_file() {
         return Err(Error::UnsupportedMedia);
     }
@@ -134,22 +137,61 @@ impl Source {
         Ok(())
     }
 }
-fn status(path: &str, size: i64, mtime: i64, hash: &str, deep: bool) -> String {
+fn status(
+    path: &str,
+    size: i64,
+    mtime: i64,
+    hash: &str,
+    deep: bool,
+) -> (&'static str, Option<i64>) {
     let path = Path::new(path);
     match stamp(path) {
-        Err(Error::Offline) => "offline",
-        Err(_) => "unknown",
-        Ok((len, _)) if len != size => "changed",
+        Err(Error::Offline) => ("offline", None),
+        Err(_) => ("unknown", None),
+        Ok((len, _)) if len != size => ("changed", None),
         Ok((_, time)) if deep || time != mtime => match fingerprint(path) {
-            Ok(v) if v == hash => "online",
-            Ok(_) => "changed",
-            Err(_) => "unknown",
+            Ok(v) if v == hash && stamp(path) == Ok((size, time)) => ("online", Some(time)),
+            Ok(_) => ("changed", None),
+            Err(_) => ("unknown", None),
         },
-        _ => "online",
+        _ => ("online", None),
     }
-    .to_string()
 }
 impl Store {
+    /// Resolve a version within the active project. The webview never supplies a path.
+    pub fn preview_file(&mut self, session: &str, version: &str) -> Result<(File, String)> {
+        let db = &self.current(session)?.db;
+        let (locator, size, mtime, kind): (String, i64, i64, String) = db
+            .query_row(
+                "SELECT v.locator,v.size_bytes,v.mtime_ms,a.kind FROM asset_version v
+             JOIN asset a ON a.id=v.asset_id
+             WHERE v.id=? AND v.availability='online' AND a.kind IN ('audio','video','image')",
+                [version],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()
+            .map_err(sql)?
+            .ok_or(Error::Offline)?;
+        let path = Path::new(&locator);
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .ok_or(Error::InvalidInput)?
+            .to_ascii_lowercase();
+        if !path.is_absolute()
+            || asset_kind(&ext)? != kind
+            || !fs::symlink_metadata(path).map_err(io_error)?.is_file()
+        {
+            return Err(Error::UnsupportedMedia);
+        }
+        let file = File::open(path).map_err(io_error)?;
+        let meta = file.metadata().map_err(io_error)?;
+        if metadata_stamp(meta)? != (size, mtime) {
+            return Err(Error::SourceChanged);
+        }
+        Ok((file, ext))
+    }
+
     pub fn assets(&mut self, session: &str, deep: bool) -> Result<Vec<Asset>> {
         let db = &self.current(session)?.db;
         let mut stmt = db
@@ -171,37 +213,42 @@ impl Store {
                 let codecs = streams
                     .query_map([&version], |s| s.get(0))?
                     .collect::<rusqlite::Result<Vec<String>>>()?;
-                Ok(Asset {
-                    id: r.get(0)?,
-                    version,
-                    name: r.get(2)?,
-                    kind: r.get(3)?,
-                    status: status(
-                        &path,
-                        size,
-                        r.get(7)?,
-                        &r.get::<_, String>(8)?,
-                        deep || r.get::<_, String>(9)? != "online",
-                    ),
-                    path,
+                let (availability, verified) = status(
+                    &path,
                     size,
-                    duration_us: r.get(6)?,
-                    streams: codecs,
-                })
+                    r.get(7)?,
+                    &r.get::<_, String>(8)?,
+                    deep || r.get::<_, String>(9)? != "online",
+                );
+                Ok((
+                    Asset {
+                        id: r.get(0)?,
+                        version,
+                        name: r.get(2)?,
+                        kind: r.get(3)?,
+                        status: availability.into(),
+                        path,
+                        size,
+                        duration_us: r.get(6)?,
+                        streams: codecs,
+                    },
+                    verified,
+                ))
             })
             .map_err(sql)?
             .collect::<rusqlite::Result<Vec<_>>>()
             .map_err(sql)?;
         let tx = db.unchecked_transaction().map_err(sql)?;
-        for item in &rows {
+        for (item, verified_time) in &rows {
             tx.execute(
-                "UPDATE asset_version SET availability=?1 WHERE id=?2 AND availability<>?1",
-                params![item.status, item.version],
+                "UPDATE asset_version SET availability=?1,mtime_ms=coalesce(?3,mtime_ms)
+                 WHERE id=?2 AND (availability<>?1 OR (?3 IS NOT NULL AND mtime_ms<>?3))",
+                params![item.status, item.version, verified_time],
             )
             .map_err(sql)?;
         }
         tx.commit().map_err(sql)?;
-        Ok(rows)
+        Ok(rows.into_iter().map(|(item, _)| item).collect())
     }
     pub fn import(&mut self, session: &str, source: Source, keep_separate: bool) -> Result<String> {
         self.write_source(session, source, None, keep_separate)

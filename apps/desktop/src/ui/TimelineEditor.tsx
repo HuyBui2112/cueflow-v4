@@ -1,4 +1,5 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import type { DocumentService } from "../application/documents";
 import type {
   Clip,
   Edit,
@@ -32,16 +33,34 @@ type Drag = {
 };
 const empty: Timeline = { tracks: [], markers: [] };
 export function TimelineEditor({
+  session,
+  preview,
   timeline,
   assets,
   edit,
 }: {
+  session: string;
+  preview: DocumentService["preview"];
   timeline: Timeline | null;
   assets: Asset[];
   edit: (e: Edit) => void;
 }) {
   const { tracks, markers } = timeline ?? empty;
-  const [playhead, setPlayhead] = useState<Time>([0, 1]);
+  const [playhead, showTime] = useState<Time>([0, 1]);
+  const time = useRef<Time>([0, 1]);
+  const monitor = useRef<HTMLDivElement>(null);
+  const player = useRef<ReturnType<typeof preview> | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [notice, message] = useState("");
+  const [volume, setVolume] = useState(0.8);
+  const display = (t: Time) => {
+    time.current = t;
+    showTime(t);
+  };
+  function setPlayhead(t: Time) {
+    player.current?.seek(us(t));
+    display(t);
+  }
   const cursor = us(playhead);
   const seek = (n: number) => {
     if (Number.isSafeInteger(n)) setPlayhead(point(n));
@@ -63,6 +82,27 @@ export function TimelineEditor({
     0,
   );
   const span = Math.max(1e6, duration * 1.08);
+  useLayoutEffect(() => {
+    if (!monitor.current) return;
+    setPlaying(false);
+    message("");
+    const engine = preview(monitor.current, tracks, assets, session, duration, {
+      clock: (value) => display(point(value)),
+      playing: setPlaying,
+      message,
+    });
+    player.current = engine;
+    if (us(time.current) > duration) display(point(duration));
+    engine.seek(us(time.current));
+    return () => {
+      player.current = null;
+      engine.dispose();
+    };
+  }, [preview, tracks, assets, session, duration]);
+  useLayoutEffect(
+    () => player.current?.setVolume(volume),
+    [volume, tracks, assets, session, duration, preview],
+  );
   const target = tracks.find((t) => t.id === lane);
   const row = tracks.find((t) => t.clips.some((c) => c.id === selection));
   const clip = row?.clips.find((c) => c.id === selection);
@@ -134,7 +174,18 @@ export function TimelineEditor({
         )
           return;
         const key = e.key.toLowerCase();
-        if (e.ctrlKey && (key === "z" || key === "y"))
+        if (key === " ") player.current?.toggle();
+        else if (key === "arrowleft" || key === "arrowright")
+          seek(
+            Math.max(
+              0,
+              Math.min(
+                Math.round(duration),
+                Math.round(cursor) + (key === "arrowleft" ? -1 : 1) * 1e6,
+              ),
+            ),
+          );
+        else if (e.ctrlKey && (key === "z" || key === "y"))
           edit({ op: key === "z" ? "undo" : "redo" });
         else if (key === "s" && !e.ctrlKey) split();
         else if (key === "delete") remove();
@@ -179,48 +230,87 @@ export function TimelineEditor({
           </div>
           <p>Chọn nguồn để nối vào cuối track.</p>
         </section>
-        <section>
-          <h4>Vị trí dựng</h4>
-          <div className="cut-clock">
-            {stamp(cursor)}
-            <small> / {stamp(duration)}</small>
+        <section className="cut-monitor">
+          <div className="cut-stage">
+            <div ref={monitor} className="cut-layers" />
+            {(notice || !duration) && (
+              <div className="cut-info" role="status">
+                {notice || "Chưa có clip"}
+              </div>
+            )}
           </div>
-          <label>
-            Playhead (s)
+          <div className="cut-transport">
+            <button
+              className="cut-play"
+              aria-label={playing ? "Tạm dừng" : "Phát"}
+              title="Phát / Tạm dừng (Space)"
+              disabled={!duration}
+              onClick={() => player.current?.toggle()}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                aria-hidden
+              >
+                <path
+                  d={playing ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2v12l10-6z"}
+                />
+              </svg>
+            </button>
+            <div className="cut-clock">
+              {stamp(cursor)}
+              <small> / {stamp(duration)}</small>
+            </div>
             <input
-              aria-label="Playhead (s)"
-              type="number"
+              type="range"
+              aria-label="Âm lượng"
               min="0"
-              step="0.001"
-              value={seconds(cursor)}
-              onChange={(e) =>
-                seek(Math.max(0, Math.round(Number(e.target.value) * 1e6)))
-              }
+              max="1"
+              step="0.01"
+              value={volume}
+              onChange={(e) => setVolume(Number(e.target.value))}
             />
-          </label>
-          <div className="cut-tools">
-            <button onClick={() => seek(0)}>Về đầu</button>
-            <button
-              onClick={() =>
-                setPlayhead(
-                  tracks.reduce<Time>(
-                    (last, t) => {
-                      const end = t.clips.at(-1)?.end;
-                      return end && us(end) > us(last) ? end : last;
-                    },
-                    [0, 1],
-                  ),
-                )
-              }
-            >
-              Cuối
-            </button>
-            <button
-              aria-pressed={markers.includes(Math.round(cursor))}
-              onClick={() => edit({ op: "marker", at: Math.round(cursor) })}
-            >
-              Dấu mốc
-            </button>
+          </div>
+          <div className="cut-navigation">
+            <label>
+              Playhead (s)
+              <input
+                aria-label="Playhead (s)"
+                type="number"
+                min="0"
+                step="0.001"
+                value={seconds(cursor)}
+                onChange={(e) =>
+                  seek(Math.max(0, Math.round(Number(e.target.value) * 1e6)))
+                }
+              />
+            </label>
+            <div className="cut-tools">
+              <button onClick={() => seek(0)}>Về đầu</button>
+              <button
+                onClick={() =>
+                  setPlayhead(
+                    tracks.reduce<Time>(
+                      (last, t) => {
+                        const end = t.clips.at(-1)?.end;
+                        return end && us(end) > us(last) ? end : last;
+                      },
+                      [0, 1],
+                    ),
+                  )
+                }
+              >
+                Cuối
+              </button>
+              <button
+                aria-pressed={markers.includes(Math.round(cursor))}
+                onClick={() => edit({ op: "marker", at: Math.round(cursor) })}
+              >
+                Dấu mốc
+              </button>
+            </div>
           </div>
         </section>
         <section>
@@ -352,8 +442,12 @@ export function TimelineEditor({
           <div
             className="cut-ruler"
             onPointerDown={(e) => {
+              panel.current?.focus({ preventScroll: true });
               e.currentTarget.setPointerCapture(e.pointerId);
               scrub(e);
+            }}
+            onPointerUp={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
             }}
             onPointerMove={(e) => {
               if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
