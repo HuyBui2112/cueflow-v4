@@ -1,5 +1,6 @@
 import { AssetLibrary } from "./AssetLibrary";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { Documents, type DocumentHandle } from "./Documents";
 import type { Current, Project, ProjectService } from "../application/projects";
 
 const errors: Record<string, string> = {
@@ -24,6 +25,7 @@ export function App({
   projects: ProjectService;
 }) {
   const [label, setLabel] = useState("CueFlow");
+  const documents = useRef<DocumentHandle>(null);
   const [recent, setRecent] = useState<Project[]>([]);
   const [active, setActive] = useState<Current | null>(null);
   const [title, setTitle] = useState("");
@@ -128,6 +130,8 @@ export function App({
                   )
                     return;
                   void run(async () => {
+                    if (documents.current && !(await documents.current.flush()))
+                      throw "Cancelled";
                     await projects.close(active.session);
                     return null;
                   });
@@ -148,7 +152,7 @@ export function App({
                 ? "Đã lưu trong Project. Danh sách gần đây chưa đồng bộ."
                 : changed
                   ? "Tên mới chưa được lưu."
-                  : "Đã lưu trên thiết bị."}
+                  : "Đã lưu tên Project."}
             </p>
           ) : (
             <section className="mt-12">
@@ -181,6 +185,14 @@ export function App({
                 </button>
               ))}
             </section>
+          )}
+          {active && (
+            <Documents
+              key={active.session}
+              ref={documents}
+              session={active.session}
+              service={projects.documents}
+            />
           )}
           {active && (
             <AssetLibrary

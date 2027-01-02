@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod assets;
+mod documents;
 mod projects;
 use tauri::Manager;
 
@@ -16,12 +17,16 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { .. } = event {
+            if let tauri::WindowEvent::Destroyed = event {
                 window.state::<projects::Worker>().stop();
             }
         })
         .invoke_handler(tauri::generate_handler![
             application_label,
+            documents::list_documents,
+            documents::create_document,
+            documents::document_history,
+            documents::edit_document,
             assets::list_assets,
             assets::import_assets,
             assets::relink_asset,

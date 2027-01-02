@@ -1,4 +1,5 @@
 mod assets;
+pub mod documents;
 pub use assets::{Asset, Source};
 use cueflow_core::{Project, ProjectError as Error, project_title};
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
@@ -69,10 +70,11 @@ fn verify(db: &Connection, kind: i64) -> Result<()> {
         return Err(Error::WrongDatabase);
     }
     let version = pragma("user_version")?;
-    match version {
-        1 | 2 => (),
-        v if v > 2 => return Err(Error::NewerSchema),
-        _ => return Err(Error::WrongDatabase),
+    if version > latest(kind) {
+        return Err(Error::NewerSchema);
+    }
+    if version < 1 {
+        return Err(Error::WrongDatabase);
     }
     // The design prototype also uses user_version 1. Reject any different layout.
     let expected = Connection::open_in_memory().map_err(sql)?;
@@ -83,11 +85,17 @@ fn verify(db: &Connection, kind: i64) -> Result<()> {
             CATALOG_SQL
         })
         .map_err(sql)?;
-    if version == 2 {
+    if version >= 2 {
         expected.execute_batch(step_two(kind)).map_err(sql)?;
+    }
+    if version >= 3 {
+        expected.execute_batch(DOCUMENT_SQL).map_err(sql)?;
     }
     if schema(db)? != schema(&expected)? {
         return Err(Error::WrongDatabase);
+    }
+    if kind == PROJECT && version >= 3 {
+        documents::verify_working_copies(db)?;
     }
     if db
         .query_row("PRAGMA quick_check", [], |r| r.get::<_, String>(0))
@@ -129,20 +137,29 @@ fn step_two(kind: i64) -> &'static str {
         include_str!("../sql/catalog-002.sql")
     }
 }
-fn apply_two(tx: &Connection, kind: i64) -> Result<()> {
-    tx.execute_batch(step_two(kind)).map_err(sql)?;
-    tx.pragma_update(None, "user_version", 2).map_err(sql)?;
+const DOCUMENT_SQL: &str = include_str!("../sql/project-003.sql");
+fn latest(kind: i64) -> i64 {
+    if kind == PROJECT { 3 } else { 2 }
+}
+fn migrate(tx: &Connection, kind: i64, from: i64) -> Result<()> {
+    if from < 2 {
+        tx.execute_batch(step_two(kind)).map_err(sql)?;
+    }
+    if kind == PROJECT && from < 3 {
+        tx.execute_batch(DOCUMENT_SQL).map_err(sql)?;
+    }
+    tx.pragma_update(None, "user_version", latest(kind))
+        .map_err(sql)?;
     verify(tx, kind)
 }
 fn upgrade(db: &mut Connection, path: &Path, kind: i64) -> Result<()> {
-    if db
+    let version = db
         .pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
-        .map_err(sql)?
-        == 2
-    {
+        .map_err(sql)?;
+    if version == latest(kind) {
         return Ok(());
     }
-    let snapshot = path.with_extension(format!("v1-{}.backup", Uuid::new_v4()));
+    let snapshot = path.with_extension(format!("v{version}-{}.backup", Uuid::new_v4()));
     File::create_new(&snapshot).map_err(io_error)?;
     db.backup("main", &snapshot, None::<fn(rusqlite::backup::Progress)>)
         .map_err(sql)?;
@@ -151,7 +168,7 @@ fn upgrade(db: &mut Connection, path: &Path, kind: i64) -> Result<()> {
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(sql)?;
     verify(&tx, kind)?;
-    apply_two(&tx, kind)?;
+    migrate(&tx, kind, version)?;
     tx.commit().map_err(sql)
 }
 fn writable(db: &Connection) -> Result<()> {
@@ -181,7 +198,7 @@ fn init(path: &Path, p: Option<&Project>) -> Result<()> {
     } else {
         tx.execute_batch(CATALOG_SQL).map_err(sql)?;
     }
-    apply_two(&tx, kind)?;
+    migrate(&tx, kind, 1)?;
     tx.commit().map_err(sql)?;
     db.close().map_err(|(_, e)| sql(e))
 }

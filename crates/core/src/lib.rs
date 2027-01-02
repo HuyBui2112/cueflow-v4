@@ -6,6 +6,7 @@ pub struct Project {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProjectError {
+    DraftConflict,
     InvalidInput,
     StaleSession,
     ProjectBusy,
@@ -23,6 +24,20 @@ pub enum ProjectError {
     ProbeUnavailable,
     ProbeFailed,
     DuplicateContent,
+}
+
+pub fn document_title(kind: &str, title: &str) -> Result<String, ProjectError> {
+    if !matches!(kind, "timeline" | "subtitle" | "story" | "workflow") {
+        return Err(ProjectError::InvalidInput);
+    }
+    project_title(title).map(str::to_owned)
+}
+
+pub enum DocumentChange {
+    SaveDraft(String),
+    Checkpoint,
+    Restore(String),
+    Fork(String),
 }
 
 pub fn asset_kind(extension: &str) -> Result<&'static str, ProjectError> {

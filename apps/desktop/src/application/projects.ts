@@ -1,4 +1,5 @@
 import { assets } from "./assets";
+import { documents } from "./documents";
 import { invoke } from "@tauri-apps/api/core";
 export type Project = {
   id: string;
@@ -12,6 +13,7 @@ export type Current = {
   catalogPending: boolean;
 };
 export const projects = {
+  documents,
   assets,
   list: () => invoke<Project[]>("list_projects"),
   current: () => invoke<Current | null>("current_project"),

@@ -1,6 +1,8 @@
 # Thiết kế dữ liệu CueFlow V4
 
-[Mô hình nghiệp vụ](../data-model.md) đã được PO duyệt với 35 quyết định và sáu nguyên tắc A1–A6. Desktop đã tích hợp schema v2 gồm 12 bảng trong [cueflow-storage](../../../crates/storage/sql). Đợt 2 hỗ trợ thư viện nguồn ngoài, lưu stream và liên kết lại từng tệp. Các bảng thư mục, tag, nhóm nguồn, mặc định luồng và thao tác tệp hiện chỉ có cấu trúc. Các schema đủ 59 bảng ở đây chỉ dùng cho thử nghiệm thiết kế.
+[Mô hình nghiệp vụ](../data-model.md) đã được PO duyệt với 35 quyết định và sáu nguyên tắc A1–A6. Desktop dùng 17 bảng trong [cueflow-storage](../../../crates/storage/sql), gồm 14 bảng Project v3 và 3 bảng catalog v2. Các schema đủ 59 bảng ở đây chỉ dùng cho thử nghiệm thiết kế.
+
+Đợt 3 thêm document, branch, draft, revision và tag_link. Mỗi tài liệu khởi tạo một mốc và nhánh main. Mỗi nhánh giữ một nháp trên đầu nhánh, kể cả khi đã chốt. Ghi nháp cần đúng phiên, head và generation. Lịch sử lần theo parent_id. Ghi chú dùng JSON v1 trong draft.payload và revision.settings. Đây chỉ là nội dung chung của tài liệu. Đợt tiếp theo cần bổ sung dữ liệu chuyên biệt và quy tắc sao chép khi phục hồi trước khi cho phép sửa timeline. Các bảng thư mục, tag, liên kết tag, nhóm nguồn, mặc định luồng và thao tác tệp hiện chỉ có cấu trúc.
 
 1. [ERD khái niệm](01-conceptual.md) xác định đối tượng và quyền sở hữu dữ liệu.
 2. [ERD logic](02-logical.md) mô tả quan hệ, số lượng và ràng buộc.
