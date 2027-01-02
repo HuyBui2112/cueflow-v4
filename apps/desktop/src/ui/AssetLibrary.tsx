@@ -1,6 +1,19 @@
+import { useRef } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { Button } from "./Button";
 import { useEffect, useState, useImperativeHandle, type Ref } from "react";
 import type { AssetService, Library, Asset } from "../application/assets";
 
+function duration(us: number) {
+  const seconds = Math.floor(us / 1e6);
+  return [
+    Math.floor(seconds / 3600),
+    Math.floor(seconds / 60) % 60,
+    seconds % 60,
+  ]
+    .map((v) => String(v).padStart(2, "0"))
+    .join(":");
+}
 const status = {
   online: "Sẵn sàng",
   offline: "Mất nguồn",
@@ -110,6 +123,17 @@ export function AssetLibrary({
     library?.items.filter((a) =>
       a.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
     ) ?? [];
+  const viewport = useRef<HTMLDivElement>(null);
+  const large = items.length > 60;
+  const rows = useVirtualizer({
+    count: items.length,
+    enabled: large,
+    getScrollElement: () => viewport.current,
+    estimateSize: () => 96,
+    getItemKey: (i) => items[i].id,
+    overscan: 5,
+  });
+  const visible = large ? rows.getVirtualItems() : [];
   return (
     <fieldset
       disabled={!!busy}
@@ -128,14 +152,14 @@ export function AssetLibrary({
         >
           Kiểm tra nguồn
         </button>
-        <button
-          className="rounded bg-teal-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-200"
+        <Button
+          type="button"
           onClick={() =>
             void run("Đang nhập nguồn…", () => service.importFiles(session))
           }
         >
           Nhập tệp
-        </button>
+        </Button>
       </div>
       {busy && (
         <p role="status" className="mt-3 text-sm text-teal-200">
@@ -173,71 +197,95 @@ export function AssetLibrary({
             : "Nhập video, âm thanh, ảnh hoặc SRT. CueFlow giữ nguyên tệp gốc."}
         </p>
       )}
-      <ul className="mt-3 divide-y divide-white/10">
-        {items.map((a) => (
-          <li key={a.id} className="flex flex-wrap items-center gap-3 py-4">
-            <div className="min-w-0 flex-1 basis-52">
-              <p className="truncate text-sm font-semibold" title={a.name}>
-                {a.name}
-              </p>
-              <p className="my-1 truncate text-xs text-slate-400">
-                {[
-                  kind[a.kind],
-                  bytes(a.size),
-                  a.durationUs && Number(a.durationUs) / 1e6 + " s",
-                  ...a.streams,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              <p className="truncate text-xs text-slate-400" title={a.path}>
-                {a.path}
-              </p>
-            </div>
-            <span
-              className={
-                a.status === "online"
-                  ? "text-xs text-teal-300"
-                  : "text-xs text-amber-300"
-              }
-            >
-              {status[a.status]}
-            </span>
-            <button
-              className="text-sm hover:text-teal-300"
-              onClick={() =>
-                void run("Đang đối chiếu nội dung…", () =>
-                  service.relink(session, a.id),
-                )
-              }
-            >
-              Liên kết lại
-            </button>
-            <button
-              className="text-sm text-slate-400 hover:text-rose-300"
-              onClick={() => setConfirm(a.id)}
-            >
-              Gỡ
-            </button>
-            {confirm === a.id && (
-              <div className="flex w-full flex-wrap gap-4 text-sm">
-                <span className="mr-auto">
-                  Gỡ khỏi thư viện và giữ nguyên tệp gốc?
-                </span>
-                <button onClick={() => setConfirm("")}>Hủy</button>
-                <button
-                  className="text-rose-300"
-                  onClick={() =>
-                    void run("Đang gỡ…", () => service.remove(session, a.id))
+      <div ref={viewport} className="mt-3 max-h-[55vh] overflow-auto">
+        <ul
+          className="divide-y divide-white/10"
+          style={
+            large
+              ? {
+                  paddingTop: visible[0]?.start ?? 0,
+                  paddingBottom: Math.max(
+                    0,
+                    rows.getTotalSize() - (visible.at(-1)?.end ?? 0),
+                  ),
+                }
+              : undefined
+          }
+        >
+          {(large ? visible.map((row) => items[row.index]) : items).map(
+            (a, i) => (
+              <li
+                ref={large ? rows.measureElement : undefined}
+                data-index={visible[i]?.index}
+                key={a.id}
+                className="flex flex-wrap items-center gap-3 py-4"
+              >
+                <div className="min-w-0 flex-1 basis-52">
+                  <p className="truncate text-sm font-semibold" title={a.name}>
+                    {a.name}
+                  </p>
+                  <p className="my-1 truncate text-xs text-slate-400">
+                    {[
+                      kind[a.kind],
+                      bytes(a.size),
+                      a.durationUs && duration(Number(a.durationUs)),
+                      ...a.streams,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <p className="truncate text-xs text-slate-400" title={a.path}>
+                    {a.path}
+                  </p>
+                </div>
+                <span
+                  className={
+                    a.status === "online"
+                      ? "text-xs text-teal-300"
+                      : "text-xs text-amber-300"
                   }
                 >
-                  Gỡ khỏi thư viện
+                  {status[a.status]}
+                </span>
+                <button
+                  className="text-sm hover:text-teal-300"
+                  onClick={() =>
+                    void run("Đang đối chiếu nội dung…", () =>
+                      service.relink(session, a.id),
+                    )
+                  }
+                >
+                  Liên kết lại
                 </button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+                <button
+                  className="text-sm text-slate-400 hover:text-rose-300"
+                  onClick={() => setConfirm(a.id)}
+                >
+                  Gỡ
+                </button>
+                {confirm === a.id && (
+                  <div className="flex w-full flex-wrap gap-4 text-sm">
+                    <span className="mr-auto">
+                      Gỡ khỏi thư viện và giữ nguyên tệp gốc?
+                    </span>
+                    <button onClick={() => setConfirm("")}>Hủy</button>
+                    <button
+                      className="text-rose-300"
+                      onClick={() =>
+                        void run("Đang gỡ…", () =>
+                          service.remove(session, a.id),
+                        )
+                      }
+                    >
+                      Gỡ khỏi thư viện
+                    </button>
+                  </div>
+                )}
+              </li>
+            ),
+          )}
+        </ul>
+      </div>
     </fieldset>
   );
 }

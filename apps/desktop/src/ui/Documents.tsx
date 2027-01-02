@@ -1,5 +1,5 @@
 import type { ImportMedia } from "./AssetLibrary";
-import { TimelineEditor } from "./TimelineEditor";
+import { lazy, Suspense } from "react";
 import type { Asset } from "../application/assets";
 import {
   useEffect,
@@ -14,6 +14,9 @@ import type {
   Revision,
   WorkingCopy,
 } from "../application/documents";
+const TimelineEditor = lazy(async () => ({
+  default: (await import("./TimelineEditor")).TimelineEditor,
+}));
 export type DocumentHandle = { flush: () => Promise<boolean> };
 const kinds = {
   timeline: "Bản dựng",
@@ -305,22 +308,24 @@ export function Documents({
             </button>
           )}
           {active.kind === "timeline" && editing && (
-            <TimelineEditor
-              key={"editor-" + active.branch}
-              name={active.title}
-              branch={active.name}
-              dirty={pending || active.dirty}
-              error={error}
-              onBack={() => setEditing(false)}
-              onSave={() => change({ type: "checkpoint" })}
-              onImport={importMedia}
-              details={service.details}
-              session={session}
-              preview={service.preview}
-              timeline={active.timeline}
-              assets={assets}
-              edit={(value) => change({ type: "timeline", value })}
-            />
+            <Suspense fallback={<p role="status">Đang mở Video Editor…</p>}>
+              <TimelineEditor
+                key={"editor-" + active.branch}
+                name={active.title}
+                branch={active.name}
+                dirty={pending || active.dirty}
+                error={error}
+                onBack={() => setEditing(false)}
+                onSave={() => change({ type: "checkpoint" })}
+                onImport={importMedia}
+                details={service.details}
+                session={session}
+                preview={service.preview}
+                timeline={active.timeline}
+                assets={assets}
+                edit={(value) => change({ type: "timeline", value })}
+              />
+            </Suspense>
           )}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <label

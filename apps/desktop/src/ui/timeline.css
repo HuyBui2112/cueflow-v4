@@ -9,13 +9,13 @@
   color-scheme: dark;
 }
 .cut-panels {
-  display: grid;
-  grid-template-columns: minmax(175px, 1fr) minmax(340px, 2fr) minmax(
-      190px,
-      1fr
-    );
-  gap: 1px;
   background: #303339;
+}
+.cut-panels section {
+  height: 100%;
+}
+.cut-panels .cut-grip {
+  width: 5px;
 }
 .cut-panels section {
   min-width: 0;
@@ -342,8 +342,6 @@ dialog.cut[open] {
   overflow: auto;
 }
 .cut-panels {
-  grid-template-columns: var(--left) 5px minmax(0, 1fr) 5px var(--right);
-  grid-template-rows: minmax(0, 1fr);
   flex: 0 0 clamp(220px, var(--top), calc(100dvh - 275px));
   gap: 0;
 }
@@ -371,11 +369,11 @@ dialog.cut[open] {
   position: absolute;
   inset: auto 0 0;
 }
-.cut-focus .cut-panels > :not(.cut-monitor) {
-  display: none;
+.cut-focus .cut-panels > :not(:has(.cut-monitor)) {
+  display: none !important;
 }
-.cut-focus .cut-monitor {
-  grid-column: 1/-1;
+.cut-focus .cut-panels > :has(.cut-monitor) {
+  flex: 1 !important;
 }
 .cut-monitor,
 .cut-library {

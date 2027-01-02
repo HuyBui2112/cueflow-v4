@@ -1,3 +1,6 @@
+import { Group, Panel, Separator, useGroupRef } from "react-resizable-panels";
+import { Provider as TooltipProvider } from "@radix-ui/react-tooltip";
+import { usePreferences } from "./EditorControls";
 import { useMemo, useEffect, type CSSProperties } from "react";
 import { Tool, Glyph, useLayout } from "./EditorControls";
 import { Poster, MediaStrip } from "./MediaStrip";
@@ -99,8 +102,11 @@ export function TimelineEditor({
   const panel = useRef<HTMLDialogElement>(null);
   const [query, search] = useState("");
   const [filter, setFilter] = useState("all");
-  const [list, setList] = useState(false);
-  const [snap, setSnap] = useState(true);
+  const { list, snap } = usePreferences();
+  const group = useGroupRef();
+  const resetWidths = () =>
+    group.current?.setLayout({ left: 23, monitor: 54, right: 23 });
+
   const [focus, setFocus] = useState(false);
   const [importNotice, setImportNotice] = useState("");
   const [help, setHelp] = useState(false);
@@ -108,7 +114,7 @@ export function TimelineEditor({
   const [drop, setDrop] = useState<{ track: string; at: Time } | null>(null);
   const moved = useRef(false);
   const scroll = useRef<HTMLDivElement>(null);
-  const { layout, grip, reset } = useLayout();
+  const { layout, grip, reset, resize } = useLayout();
   const cache = useMemo(() => details(session), [details, session]);
   useEffect(() => () => cache.dispose(), [cache]);
   useLayoutEffect(() => {
@@ -267,599 +273,646 @@ export function TimelineEditor({
   const affected =
     clip && row ? row.clips.filter((c) => us(c.start) >= us(clip.end)) : [];
   return (
-    <dialog
-      onCancel={(e) => {
-        e.preventDefault();
-        if (help) setHelp(false);
-        else onBack();
-      }}
-      style={
-        {
-          "--left": layout.left + "%",
-          "--right": layout.right + "%",
-          "--top": layout.top + "dvh",
-          "--height": layout.track + "px",
-        } as CSSProperties
-      }
-      className={"cut" + (focus ? " cut-focus" : "")}
-      tabIndex={0}
-      aria-label="Video Editor"
-      ref={panel}
-      onKeyDown={(e) => {
-        if (
-          e.target instanceof HTMLInputElement ||
-          e.target instanceof HTMLSelectElement ||
-          e.repeat ||
-          panel.current?.closest("fieldset:disabled")
-        )
-          return;
-        const key = e.key.toLowerCase();
-        if (key === "f") setFocus(!focus);
-        else if (key === "?") setHelp(!help);
-        else if (key === "n") setSnap(!snap);
-        else if (key === " ") player.current?.toggle();
-        else if (key === "arrowleft" || key === "arrowright")
-          seek(
-            Math.max(
-              0,
-              Math.min(
-                Math.round(duration),
-                Math.round(cursor) + (key === "arrowleft" ? -1 : 1) * 1e6,
+    <TooltipProvider delayDuration={350}>
+      <dialog
+        onCancel={(e) => {
+          e.preventDefault();
+          if (help) setHelp(false);
+          else onBack();
+        }}
+        style={
+          {
+            "--top": layout.top + "dvh",
+            "--height": layout.track + "px",
+          } as CSSProperties
+        }
+        className={"cut" + (focus ? " cut-focus" : "")}
+        tabIndex={0}
+        aria-label="Video Editor"
+        ref={panel}
+        onKeyDown={(e) => {
+          if (
+            e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLSelectElement ||
+            e.repeat ||
+            panel.current?.closest("fieldset:disabled")
+          )
+            return;
+          const key = e.key.toLowerCase();
+          if (key === "f") setFocus(!focus);
+          else if (key === "?") setHelp(!help);
+          else if (key === "n") usePreferences.setState({ snap: !snap });
+          else if (key === " ") player.current?.toggle();
+          else if (key === "arrowleft" || key === "arrowright")
+            seek(
+              Math.max(
+                0,
+                Math.min(
+                  Math.round(duration),
+                  Math.round(cursor) + (key === "arrowleft" ? -1 : 1) * 1e6,
+                ),
               ),
-            ),
-          );
-        else if (e.ctrlKey && (key === "z" || key === "y"))
-          edit({ op: key === "z" ? "undo" : "redo" });
-        else if (key === "s" && !e.ctrlKey) split();
-        else if (key === "delete") remove();
-        else if (key === "m") edit({ op: "marker", at: Math.round(cursor) });
-        else return;
-        e.preventDefault();
-      }}
-    >
-      <header className="cut-header">
-        <Tool icon="back" label="Về Project" onClick={onBack} />
-        <b>
-          <Glyph icon="logo" />
-          CueFlow
-        </b>
-        <span className="cut-title">{name}</span>
-        <small>{branch}</small>
-        <span className="cut-state">{dirty ? "Nháp đã lưu" : "Đã chốt"}</span>
-        <Tool
-          icon="keys"
-          label="Phím tắt (?)"
-          aria-pressed={help}
-          onClick={() => setHelp(!help)}
-        />
-        <Tool
-          icon="pane"
-          label="Đặt lại bố cục"
-          onClick={() => {
-            reset();
-            setFocus(false);
-          }}
-        />
-        <Tool
-          icon="full"
-          label="Thu gọn panel (F)"
-          aria-pressed={focus}
-          onClick={() => setFocus(!focus)}
-        />
-        <button className="cut-save" disabled={!dirty} onClick={onSave}>
-          Lưu mốc
-        </button>
-      </header>
-      {help && (
-        <div className="cut-help">
-          <b>Phím tắt</b>
-          <p>Space · Phát hoặc dừng · ← → · Tua 1 giây</p>
-          <p>S · Tách · Delete · Xóa · M · Dấu mốc</p>
-          <p>Ctrl + Z / Y · Hoàn tác / Làm lại</p>
-          <p>N · Hút điểm · F · Thu gọn · Esc · Trở về</p>
-          <button onClick={() => setHelp(false)}>Đóng</button>
-        </div>
-      )}
-      {error && (
-        <div className="cut-error" role="alert">
-          {error}
-        </div>
-      )}
-      <div className="cut-panels">
-        <section className="cut-library">
-          <div className="cut-row">
-            <h4>Kho media</h4>
-            <button
-              className="cut-import"
-              onClick={() => void importFiles()}
-              disabled={loading}
-            >
-              {loading ? "Đang nhập…" : "Nhập"}
-            </button>
-          </div>
-          <input
-            type="search"
-            aria-label="Tìm trong dự án"
-            placeholder="Tìm trong dự án"
-            value={query}
-            onChange={(e) => search(e.target.value)}
+            );
+          else if (e.ctrlKey && (key === "z" || key === "y"))
+            edit({ op: key === "z" ? "undo" : "redo" });
+          else if (key === "s" && !e.ctrlKey) split();
+          else if (key === "delete") remove();
+          else if (key === "m") edit({ op: "marker", at: Math.round(cursor) });
+          else return;
+          e.preventDefault();
+        }}
+      >
+        <header className="cut-header">
+          <Tool icon="back" label="Về Project" onClick={onBack} />
+          <b>
+            <Glyph icon="logo" />
+            CueFlow
+          </b>
+          <span className="cut-title">{name}</span>
+          <small>{branch}</small>
+          <span className="cut-state">{dirty ? "Nháp đã lưu" : "Đã chốt"}</span>
+          <Tool
+            icon="keys"
+            label="Phím tắt (?)"
+            aria-pressed={help}
+            onClick={() => setHelp(!help)}
           />
-          <div className="cut-row">
-            <select
-              aria-label="Lọc loại media"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              <option value="all">Tất cả ({sources.length})</option>
-              <option value="video">Video</option>
-              <option value="audio">Âm thanh</option>
-              <option value="image">Ảnh</option>
-            </select>
-            <Tool
-              icon={list ? "grid" : "list"}
-              label={list ? "Dạng lưới" : "Dạng danh sách"}
-              onClick={() => setList(!list)}
-            />
+          <Tool
+            icon="pane"
+            label="Đặt lại bố cục"
+            onClick={() => {
+              reset();
+              resetWidths();
+              setFocus(false);
+            }}
+          />
+          <Tool
+            icon="full"
+            label="Thu gọn panel (F)"
+            aria-pressed={focus}
+            onClick={() => setFocus(!focus)}
+          />
+          <button className="cut-save" disabled={!dirty} onClick={onSave}>
+            Lưu mốc
+          </button>
+        </header>
+        {help && (
+          <div className="cut-help">
+            <b>Phím tắt</b>
+            <p>Space · Phát hoặc dừng · ← → · Tua 1 giây</p>
+            <p>S · Tách · Delete · Xóa · M · Dấu mốc</p>
+            <p>Ctrl + Z / Y · Hoàn tác / Làm lại</p>
+            <p>N · Hút điểm · F · Thu gọn · Esc · Trở về</p>
+            <button onClick={() => setHelp(false)}>Đóng</button>
           </div>
-          {importNotice && <p role="alert">{importNotice}</p>}
-          <div className={"cut-sources" + (list ? " as-list" : "")}>
-            {!filtered.length && (
-              <p>
-                {sources.length
-                  ? "Không tìm thấy nguồn."
-                  : "Nhập video, ảnh hoặc âm thanh để bắt đầu dựng."}
-              </p>
-            )}
-            {filtered.map((a) => (
-              <button
-                key={a.version}
-                title={a.path}
-                disabled={a.status !== "online"}
-                onPointerDown={(e) => {
-                  moved.current = false;
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                }}
-                onPointerMove={(e) => {
-                  if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-                    const next = sourceDrop(e);
-                    if (next) moved.current = true;
-                    setDrop(next);
-                  }
-                }}
-                onPointerCancel={() => setDrop(null)}
-                onPointerUp={(e) => {
-                  const to = sourceDrop(e);
-                  setDrop(null);
-                  if (to) {
-                    moved.current = true;
-                    edit({ op: "place", asset: a.id, ...to });
-                  }
-                }}
-                onClick={(e) => {
-                  if (e.detail && moved.current) return;
-                  edit({
-                    op: "append",
-                    asset: a.id,
-                    track:
-                      target?.role === (a.kind === "audio" ? "audio" : "video")
-                        ? target.id
-                        : null,
-                  });
-                }}
-              >
-                <span className="cut-poster">
-                  {a.status === "online" && <Poster cache={cache} asset={a} />}
-                  <small>
-                    {a.status !== "online"
-                      ? "Mất nguồn"
-                      : a.kind === "image"
-                        ? "Ảnh"
-                        : stamp(Number(a.durationUs)).slice(0, -4)}
-                  </small>
-                </span>
-                <span>{a.name}</span>
-              </button>
+        )}
+        {error && (
+          <div className="cut-error" role="alert">
+            {error}
+          </div>
+        )}
+        <Group
+          className="cut-panels"
+          groupRef={group}
+          defaultLayout={{
+            left: layout.left,
+            monitor: 100 - layout.left - layout.right,
+            right: layout.right,
+          }}
+          onLayoutChanged={(l) => resize(l.left, l.right)}
+        >
+          <Panel id="left" minSize="18%" maxSize="31%">
+            <section className="cut-library">
+              <div className="cut-row">
+                <h4>Kho media</h4>
+                <button
+                  className="cut-import"
+                  onClick={() => void importFiles()}
+                  disabled={loading}
+                >
+                  {loading ? "Đang nhập…" : "Nhập"}
+                </button>
+              </div>
+              <input
+                type="search"
+                aria-label="Tìm trong dự án"
+                placeholder="Tìm trong dự án"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+              <div className="cut-row">
+                <select
+                  aria-label="Lọc loại media"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                >
+                  <option value="all">Tất cả ({sources.length})</option>
+                  <option value="video">Video</option>
+                  <option value="audio">Âm thanh</option>
+                  <option value="image">Ảnh</option>
+                </select>
+                <Tool
+                  icon={list ? "grid" : "list"}
+                  label={list ? "Dạng lưới" : "Dạng danh sách"}
+                  onClick={() => usePreferences.setState({ list: !list })}
+                />
+              </div>
+              {importNotice && <p role="alert">{importNotice}</p>}
+              <div className={"cut-sources" + (list ? " as-list" : "")}>
+                {!filtered.length && (
+                  <p>
+                    {sources.length
+                      ? "Không tìm thấy nguồn."
+                      : "Nhập video, ảnh hoặc âm thanh để bắt đầu dựng."}
+                  </p>
+                )}
+                {filtered.map((a) => (
+                  <button
+                    key={a.version}
+                    title={a.path}
+                    disabled={a.status !== "online"}
+                    onPointerDown={(e) => {
+                      moved.current = false;
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    }}
+                    onPointerMove={(e) => {
+                      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                        const next = sourceDrop(e);
+                        if (next) moved.current = true;
+                        setDrop(next);
+                      }
+                    }}
+                    onPointerCancel={() => setDrop(null)}
+                    onPointerUp={(e) => {
+                      const to = sourceDrop(e);
+                      setDrop(null);
+                      if (to) {
+                        moved.current = true;
+                        edit({ op: "place", asset: a.id, ...to });
+                      }
+                    }}
+                    onClick={(e) => {
+                      if (e.detail && moved.current) return;
+                      edit({
+                        op: "append",
+                        asset: a.id,
+                        track:
+                          target?.role ===
+                          (a.kind === "audio" ? "audio" : "video")
+                            ? target.id
+                            : null,
+                      });
+                    }}
+                  >
+                    <span className="cut-poster">
+                      {a.status === "online" && (
+                        <Poster cache={cache} asset={a} />
+                      )}
+                      <small>
+                        {a.status !== "online"
+                          ? "Mất nguồn"
+                          : a.kind === "image"
+                            ? "Ảnh"
+                            : stamp(Number(a.durationUs)).slice(0, -4)}
+                      </small>
+                    </span>
+                    <span>{a.name}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </Panel>
+          <Separator
+            className="cut-grip"
+            aria-label="Độ rộng kho media"
+            onDoubleClick={resetWidths}
+          />
+          <Panel id="monitor" minSize="38%">
+            <section className="cut-monitor">
+              <div className="cut-stage">
+                <div ref={monitor} className="cut-layers" />
+                {(notice || !duration) && (
+                  <div className="cut-info" role="status">
+                    {notice || "Chưa có clip"}
+                  </div>
+                )}
+              </div>
+              <div className="cut-transport">
+                <button
+                  className="cut-play"
+                  aria-label={playing ? "Tạm dừng" : "Phát"}
+                  title="Phát / Tạm dừng (Space)"
+                  disabled={!duration}
+                  onClick={() => player.current?.toggle()}
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    aria-hidden
+                  >
+                    <path
+                      d={playing ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2v12l10-6z"}
+                    />
+                  </svg>
+                </button>
+                <div className="cut-clock">
+                  {stamp(cursor)}
+                  <small> / {stamp(duration)}</small>
+                </div>
+                <input
+                  type="range"
+                  aria-label="Âm lượng"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={volume}
+                  onChange={(e) => setVolume(Number(e.target.value))}
+                />
+              </div>
+              <div className="cut-navigation">
+                <label>
+                  Playhead (s)
+                  <input
+                    aria-label="Playhead (s)"
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    value={seconds(cursor)}
+                    onChange={(e) =>
+                      seek(
+                        Math.max(0, Math.round(Number(e.target.value) * 1e6)),
+                      )
+                    }
+                  />
+                </label>
+                <div className="cut-tools">
+                  <button onClick={() => seek(0)}>Về đầu</button>
+                  <button
+                    onClick={() =>
+                      setPlayhead(
+                        tracks.reduce<Time>(
+                          (last, t) => {
+                            const end = t.clips.at(-1)?.end;
+                            return end && us(end) > us(last) ? end : last;
+                          },
+                          [0, 1],
+                        ),
+                      )
+                    }
+                  >
+                    Cuối
+                  </button>
+                  <button
+                    aria-pressed={markers.includes(Math.round(cursor))}
+                    onClick={() =>
+                      edit({ op: "marker", at: Math.round(cursor) })
+                    }
+                  >
+                    Dấu mốc
+                  </button>
+                </div>
+              </div>
+            </section>
+          </Panel>
+          <Separator
+            className="cut-grip"
+            aria-label="Độ rộng thuộc tính"
+            onDoubleClick={resetWidths}
+          />
+          <Panel id="right" minSize="18%" maxSize="31%">
+            <section className="cut-inspector">
+              <h4>Thuộc tính clip</h4>
+              {clip ? (
+                <div key={clip.id}>
+                  <strong title={clip.media.name}>{clip.media.name}</strong>
+                  <p>
+                    Nguồn {stamp(us(clip.keep[0]))} – {stamp(us(clip.keep[1]))}
+                  </p>
+                  <div className="cut-tools">
+                    <button onClick={() => setPlayhead(clip.start)}>
+                      Đầu clip
+                    </button>
+                    <button onClick={() => setPlayhead(clip.end)}>
+                      Cuối clip
+                    </button>
+                    <button
+                      disabled={!canEdit}
+                      onClick={() =>
+                        edit({
+                          op: "move",
+                          clip: clip.id,
+                          track: target?.id ?? row!.id,
+                          at: playhead,
+                        })
+                      }
+                    >
+                      Đặt tại playhead
+                    </button>
+                  </div>
+                  <label>
+                    Tốc độ
+                    <select
+                      disabled={!canEdit}
+                      value={clip.speed}
+                      onChange={(e) =>
+                        edit({
+                          op: "speed",
+                          clip: clip.id,
+                          ppm: Number(e.target.value),
+                          ripple,
+                        })
+                      }
+                    >
+                      {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].map((speed) => (
+                        <option key={speed} value={speed * 1e6}>
+                          {speed}×
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              ) : (
+                <p>
+                  Chọn clip để sửa. Kéo thân để di chuyển hoặc kéo mép để trim.
+                </p>
+              )}
+            </section>
+          </Panel>
+        </Group>
+        {grip("top", "Chiều cao preview")}
+        <div className="cut-tools cut-bar">
+          <Tool
+            icon="undo"
+            label="Hoàn tác"
+            onClick={() => edit({ op: "undo" })}
+          />
+          <Tool
+            icon="redo"
+            label="Làm lại"
+            onClick={() => edit({ op: "redo" })}
+          />
+          <Tool icon="cut" label="Tách" disabled={!canEdit} onClick={split} />
+          <Tool
+            icon="trimLeft"
+            label="Trim đầu"
+            disabled={!canEdit}
+            onClick={() =>
+              edit({ op: "trim", clip: selection, left: playhead })
+            }
+          />
+          <Tool
+            icon="trimRight"
+            label="Trim cuối"
+            disabled={!canEdit}
+            onClick={() =>
+              edit({ op: "trim", clip: selection, right: playhead })
+            }
+          />
+          <Tool
+            icon="join"
+            label="Khép khoảng"
+            disabled={!canEdit}
+            onClick={() => edit({ op: "join", clip: selection })}
+          />
+          <Tool
+            icon="copy"
+            label="Nhân đôi"
+            disabled={!canEdit}
+            onClick={() => edit({ op: "copy", clip: selection })}
+          />
+          <Tool icon="trash" label="Xóa" disabled={!canEdit} onClick={remove} />
+          <Tool
+            icon="snap"
+            label="Hút điểm (N)"
+            aria-pressed={snap}
+            onClick={() => usePreferences.setState({ snap: !snap })}
+          />
+          <label>
+            <input
+              type="checkbox"
+              checked={ripple}
+              onChange={(e) => setRipple(e.target.checked)}
+            />
+            Dồn đoạn
+          </label>
+          <input
+            aria-label="Thu phóng timeline"
+            type="range"
+            min="1"
+            max="32"
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+          />
+        </div>
+        {ripple && (
+          <p>
+            Dồn khi xóa hoặc đổi tốc độ trên {row?.name ?? "track đang chọn"} ·{" "}
+            {affected.length} clip sau{" "}
+            {affected.map((c) => c.media.name).join(", ")}
+          </p>
+        )}
+        <div ref={scroll} className="cut-scroll">
+          <div className="cut-grid" style={{ width: zoom * 100 + "%" }}>
+            <div className="cut-head">TRACK</div>
+            <div
+              className="cut-ruler"
+              onPointerDown={(e) => {
+                panel.current?.focus({ preventScroll: true });
+                e.currentTarget.setPointerCapture(e.pointerId);
+                scrub(e);
+              }}
+              onPointerUp={(e) => {
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
+              }}
+              onPointerMove={(e) => {
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
+              }}
+            >
+              {Array.from({ length: 8 * zoom }, (_, i) => (
+                <small key={i} style={{ left: pct((span * i) / (8 * zoom)) }}>
+                  {stamp((span * i) / (8 * zoom)).slice(0, 8)}
+                </small>
+              ))}
+              {markers.map((m) => (
+                <button
+                  aria-label={"Dấu " + stamp(m)}
+                  key={m}
+                  style={{ left: pct(m) }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => seek(m)}
+                >
+                  ◆
+                </button>
+              ))}
+              <i style={{ left: pct(cursor) }} />
+            </div>
+            {tracks.map((t, i) => (
+              <div className="contents" key={t.id}>
+                <div className="cut-head">
+                  <button
+                    aria-pressed={lane === t.id}
+                    onClick={() => setLane(t.id)}
+                  >
+                    {t.name}
+                  </button>
+                  <Tool
+                    icon="up"
+                    label="Đưa track lên"
+                    disabled={!i}
+                    onClick={() => edit({ op: "raise", track: t.id })}
+                  />
+                  <div className="cut-tools">
+                    {(["locked", "hidden", "muted"] as const).map((flag) => (
+                      <Tool
+                        key={flag}
+                        icon={
+                          (
+                            {
+                              locked: t.locked ? "lock" : "unlock",
+                              hidden: t.hidden ? "off" : "eye",
+                              muted: t.muted ? "muted" : "volume",
+                            } as const
+                          )[flag]
+                        }
+                        label={
+                          { locked: "Khóa", hidden: "Ẩn", muted: "Tắt tiếng" }[
+                            flag
+                          ]
+                        }
+                        aria-pressed={t[flag]}
+                        onClick={() =>
+                          edit({ op: "toggle", track: t.id, flag })
+                        }
+                      />
+                    ))}
+                  </div>
+                  {grip("track", "Chiều cao track")}
+                </div>
+                <div
+                  className="cut-lane"
+                  data-track={t.id}
+                  onPointerDown={(e) => {
+                    if (e.currentTarget === e.target) {
+                      select("");
+                      setLane(t.id);
+                      scrub(e);
+                    }
+                  }}
+                >
+                  {drop?.track === t.id && (
+                    <i
+                      className="cut-drop"
+                      style={{ left: pct(us(drop.at)) }}
+                    />
+                  )}
+                  {t.clips.map((c) => {
+                    const d = drag?.id === c.id ? drag : null;
+                    const start =
+                      us(c.start) + (d && d.mode !== "right" ? d.delta : 0);
+                    const end =
+                      us(c.end) + (d && d.mode !== "left" ? d.delta : 0);
+                    const missing =
+                      assets.find((a) => a.version === c.media.version)
+                        ?.status !== "online";
+                    return (
+                      <button
+                        key={c.id}
+                        className={
+                          "cut-clip " + t.role + (missing ? " missing" : "")
+                        }
+                        aria-pressed={c.id === selection}
+                        style={{
+                          left: pct(Math.max(0, start)),
+                          width: pct(Math.max(0, end - start)),
+                        }}
+                        title={
+                          c.media.name +
+                          " · " +
+                          stamp(us(c.start)) +
+                          " – " +
+                          stamp(us(c.end))
+                        }
+                        onClick={() => choose(t, c)}
+                        onPointerDown={(e) => begin(e, t, c)}
+                        onPointerMove={(e) => {
+                          if (
+                            d &&
+                            e.currentTarget.hasPointerCapture(e.pointerId)
+                          )
+                            setDrag({
+                              ...d,
+                              delta: Math.round(
+                                ((e.clientX - d.x) * span) /
+                                  e.currentTarget.parentElement!.clientWidth,
+                              ),
+                            });
+                        }}
+                        onPointerUp={finish}
+                        onPointerCancel={() => setDrag(null)}
+                      >
+                        <span>
+                          {missing ? "Mất nguồn · " : ""}
+                          {c.media.name}
+                        </span>
+                        <small>
+                          {stamp(us(c.end) - us(c.start))} · {c.speed / 1e6}×
+                        </small>
+                        {!missing && <MediaStrip cache={cache} clip={c} />}
+                      </button>
+                    );
+                  })}
+                  <i style={{ left: pct(cursor) }} />
+                </div>
+              </div>
             ))}
           </div>
-        </section>
-        {grip("left", "Độ rộng kho media")}
-        <section className="cut-monitor">
-          <div className="cut-stage">
-            <div ref={monitor} className="cut-layers" />
-            {(notice || !duration) && (
-              <div className="cut-info" role="status">
-                {notice || "Chưa có clip"}
-              </div>
-            )}
-          </div>
-          <div className="cut-transport">
-            <button
-              className="cut-play"
-              aria-label={playing ? "Tạm dừng" : "Phát"}
-              title="Phát / Tạm dừng (Space)"
-              disabled={!duration}
-              onClick={() => player.current?.toggle()}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="currentColor"
-                aria-hidden
-              >
-                <path
-                  d={playing ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2v12l10-6z"}
-                />
-              </svg>
-            </button>
-            <div className="cut-clock">
-              {stamp(cursor)}
-              <small> / {stamp(duration)}</small>
-            </div>
-            <input
-              type="range"
-              aria-label="Âm lượng"
-              min="0"
-              max="1"
-              step="0.01"
-              value={volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-            />
-          </div>
-          <div className="cut-navigation">
-            <label>
-              Playhead (s)
-              <input
-                aria-label="Playhead (s)"
-                type="number"
-                min="0"
-                step="0.001"
-                value={seconds(cursor)}
-                onChange={(e) =>
-                  seek(Math.max(0, Math.round(Number(e.target.value) * 1e6)))
-                }
-              />
-            </label>
-            <div className="cut-tools">
-              <button onClick={() => seek(0)}>Về đầu</button>
-              <button
-                onClick={() =>
-                  setPlayhead(
-                    tracks.reduce<Time>(
-                      (last, t) => {
-                        const end = t.clips.at(-1)?.end;
-                        return end && us(end) > us(last) ? end : last;
-                      },
-                      [0, 1],
-                    ),
-                  )
-                }
-              >
-                Cuối
-              </button>
-              <button
-                aria-pressed={markers.includes(Math.round(cursor))}
-                onClick={() => edit({ op: "marker", at: Math.round(cursor) })}
-              >
-                Dấu mốc
-              </button>
-            </div>
-          </div>
-        </section>
-        {grip("right", "Độ rộng thuộc tính")}
-        <section className="cut-inspector">
-          <h4>Thuộc tính clip</h4>
-          {clip ? (
-            <div key={clip.id}>
-              <strong title={clip.media.name}>{clip.media.name}</strong>
-              <p>
-                Nguồn {stamp(us(clip.keep[0]))} – {stamp(us(clip.keep[1]))}
-              </p>
-              <div className="cut-tools">
-                <button onClick={() => setPlayhead(clip.start)}>
-                  Đầu clip
-                </button>
-                <button onClick={() => setPlayhead(clip.end)}>Cuối clip</button>
-                <button
-                  disabled={!canEdit}
-                  onClick={() =>
-                    edit({
-                      op: "move",
-                      clip: clip.id,
-                      track: target?.id ?? row!.id,
-                      at: playhead,
-                    })
-                  }
-                >
-                  Đặt tại playhead
-                </button>
-              </div>
-              <label>
-                Tốc độ
-                <select
-                  disabled={!canEdit}
-                  value={clip.speed}
-                  onChange={(e) =>
-                    edit({
-                      op: "speed",
-                      clip: clip.id,
-                      ppm: Number(e.target.value),
-                      ripple,
-                    })
-                  }
-                >
-                  {[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].map((speed) => (
-                    <option key={speed} value={speed * 1e6}>
-                      {speed}×
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          ) : (
-            <p>Chọn clip để sửa. Kéo thân để di chuyển hoặc kéo mép để trim.</p>
-          )}
-        </section>
-      </div>
-      {grip("top", "Chiều cao preview")}
-      <div className="cut-tools cut-bar">
-        <Tool
-          icon="undo"
-          label="Hoàn tác"
-          onClick={() => edit({ op: "undo" })}
-        />
-        <Tool
-          icon="redo"
-          label="Làm lại"
-          onClick={() => edit({ op: "redo" })}
-        />
-        <Tool icon="cut" label="Tách" disabled={!canEdit} onClick={split} />
-        <Tool
-          icon="trimLeft"
-          label="Trim đầu"
-          disabled={!canEdit}
-          onClick={() => edit({ op: "trim", clip: selection, left: playhead })}
-        />
-        <Tool
-          icon="trimRight"
-          label="Trim cuối"
-          disabled={!canEdit}
-          onClick={() => edit({ op: "trim", clip: selection, right: playhead })}
-        />
-        <Tool
-          icon="join"
-          label="Khép khoảng"
-          disabled={!canEdit}
-          onClick={() => edit({ op: "join", clip: selection })}
-        />
-        <Tool
-          icon="copy"
-          label="Nhân đôi"
-          disabled={!canEdit}
-          onClick={() => edit({ op: "copy", clip: selection })}
-        />
-        <Tool icon="trash" label="Xóa" disabled={!canEdit} onClick={remove} />
-        <Tool
-          icon="snap"
-          label="Hút điểm (N)"
-          aria-pressed={snap}
-          onClick={() => setSnap(!snap)}
-        />
-        <label>
-          <input
-            type="checkbox"
-            checked={ripple}
-            onChange={(e) => setRipple(e.target.checked)}
-          />
-          Dồn đoạn
-        </label>
-        <input
-          aria-label="Thu phóng timeline"
-          type="range"
-          min="1"
-          max="32"
-          value={zoom}
-          onChange={(e) => setZoom(Number(e.target.value))}
-        />
-      </div>
-      {ripple && (
-        <p>
-          Dồn khi xóa hoặc đổi tốc độ trên {row?.name ?? "track đang chọn"} ·{" "}
-          {affected.length} clip sau{" "}
-          {affected.map((c) => c.media.name).join(", ")}
-        </p>
-      )}
-      <div ref={scroll} className="cut-scroll">
-        <div className="cut-grid" style={{ width: zoom * 100 + "%" }}>
-          <div className="cut-head">TRACK</div>
-          <div
-            className="cut-ruler"
-            onPointerDown={(e) => {
-              panel.current?.focus({ preventScroll: true });
-              e.currentTarget.setPointerCapture(e.pointerId);
-              scrub(e);
-            }}
-            onPointerUp={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
-            }}
-            onPointerMove={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
+        </div>
+        <div className="cut-tools cut-bar">
+          <button onClick={() => edit({ op: "addTrack", role: "video" })}>
+            Thêm video track
+          </button>
+          <button onClick={() => edit({ op: "addTrack", role: "audio" })}>
+            Thêm audio track
+          </button>
+          <button
+            onClick={() => {
+              select("");
+              setLane("");
             }}
           >
-            {Array.from({ length: 8 * zoom }, (_, i) => (
-              <small key={i} style={{ left: pct((span * i) / (8 * zoom)) }}>
-                {stamp((span * i) / (8 * zoom)).slice(0, 8)}
-              </small>
-            ))}
-            {markers.map((m) => (
-              <button
-                aria-label={"Dấu " + stamp(m)}
-                key={m}
-                style={{ left: pct(m) }}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={() => seek(m)}
-              >
-                ◆
-              </button>
-            ))}
-            <i style={{ left: pct(cursor) }} />
-          </div>
-          {tracks.map((t, i) => (
-            <div className="contents" key={t.id}>
-              <div className="cut-head">
-                <button
-                  aria-pressed={lane === t.id}
-                  onClick={() => setLane(t.id)}
-                >
-                  {t.name}
-                </button>
-                <Tool
-                  icon="up"
-                  label="Đưa track lên"
-                  disabled={!i}
-                  onClick={() => edit({ op: "raise", track: t.id })}
-                />
-                <div className="cut-tools">
-                  {(["locked", "hidden", "muted"] as const).map((flag) => (
-                    <Tool
-                      key={flag}
-                      icon={
-                        (
-                          {
-                            locked: t.locked ? "lock" : "unlock",
-                            hidden: t.hidden ? "off" : "eye",
-                            muted: t.muted ? "muted" : "volume",
-                          } as const
-                        )[flag]
-                      }
-                      label={
-                        { locked: "Khóa", hidden: "Ẩn", muted: "Tắt tiếng" }[
-                          flag
-                        ]
-                      }
-                      aria-pressed={t[flag]}
-                      onClick={() => edit({ op: "toggle", track: t.id, flag })}
-                    />
-                  ))}
-                </div>
-                {grip("track", "Chiều cao track")}
-              </div>
-              <div
-                className="cut-lane"
-                data-track={t.id}
-                onPointerDown={(e) => {
-                  if (e.currentTarget === e.target) {
-                    select("");
-                    setLane(t.id);
-                    scrub(e);
-                  }
-                }}
-              >
-                {drop?.track === t.id && (
-                  <i className="cut-drop" style={{ left: pct(us(drop.at)) }} />
-                )}
-                {t.clips.map((c) => {
-                  const d = drag?.id === c.id ? drag : null;
-                  const start =
-                    us(c.start) + (d && d.mode !== "right" ? d.delta : 0);
-                  const end =
-                    us(c.end) + (d && d.mode !== "left" ? d.delta : 0);
-                  const missing =
-                    assets.find((a) => a.version === c.media.version)
-                      ?.status !== "online";
-                  return (
-                    <button
-                      key={c.id}
-                      className={
-                        "cut-clip " + t.role + (missing ? " missing" : "")
-                      }
-                      aria-pressed={c.id === selection}
-                      style={{
-                        left: pct(Math.max(0, start)),
-                        width: pct(Math.max(0, end - start)),
-                      }}
-                      title={
-                        c.media.name +
-                        " · " +
-                        stamp(us(c.start)) +
-                        " – " +
-                        stamp(us(c.end))
-                      }
-                      onClick={() => choose(t, c)}
-                      onPointerDown={(e) => begin(e, t, c)}
-                      onPointerMove={(e) => {
-                        if (d && e.currentTarget.hasPointerCapture(e.pointerId))
-                          setDrag({
-                            ...d,
-                            delta: Math.round(
-                              ((e.clientX - d.x) * span) /
-                                e.currentTarget.parentElement!.clientWidth,
-                            ),
-                          });
-                      }}
-                      onPointerUp={finish}
-                      onPointerCancel={() => setDrag(null)}
-                    >
-                      <span>
-                        {missing ? "Mất nguồn · " : ""}
-                        {c.media.name}
-                      </span>
-                      <small>
-                        {stamp(us(c.end) - us(c.start))} · {c.speed / 1e6}×
-                      </small>
-                      {!missing && <MediaStrip cache={cache} clip={c} />}
-                    </button>
-                  );
-                })}
-                <i style={{ left: pct(cursor) }} />
-              </div>
-            </div>
-          ))}
+            Bỏ chọn
+          </button>
         </div>
-      </div>
-      <div className="cut-tools cut-bar">
-        <button onClick={() => edit({ op: "addTrack", role: "video" })}>
-          Thêm video track
-        </button>
-        <button onClick={() => edit({ op: "addTrack", role: "audio" })}>
-          Thêm audio track
-        </button>
-        <button
-          onClick={() => {
-            select("");
-            setLane("");
-          }}
-        >
-          Bỏ chọn
-        </button>
-      </div>
-      <div className="cut-tools cut-range">
-        <button onClick={() => setRange([playhead, range[1]])}>
-          Đầu vùng · {stamp(us(range[0]))}
-        </button>
-        <button onClick={() => setRange([range[0], playhead])}>
-          Cuối vùng · {stamp(us(range[1]))}
-        </button>
-        <input
-          placeholder="Tên bản dựng riêng"
-          aria-label="Tên bản dựng riêng"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-        />
-        <button
-          disabled={!label.trim() || us(range[0]) >= us(range[1])}
-          onClick={() =>
-            edit({
-              op: "extract",
-              start: range[0],
-              end: range[1],
-              title: label,
-            })
-          }
-        >
-          Tách thành bản dựng
-        </button>
-      </div>
-    </dialog>
+        <div className="cut-tools cut-range">
+          <button onClick={() => setRange([playhead, range[1]])}>
+            Đầu vùng · {stamp(us(range[0]))}
+          </button>
+          <button onClick={() => setRange([range[0], playhead])}>
+            Cuối vùng · {stamp(us(range[1]))}
+          </button>
+          <input
+            placeholder="Tên bản dựng riêng"
+            aria-label="Tên bản dựng riêng"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+          />
+          <button
+            disabled={!label.trim() || us(range[0]) >= us(range[1])}
+            onClick={() =>
+              edit({
+                op: "extract",
+                start: range[0],
+                end: range[1],
+                title: label,
+              })
+            }
+          >
+            Tách thành bản dựng
+          </button>
+        </div>
+      </dialog>
+    </TooltipProvider>
   );
 }

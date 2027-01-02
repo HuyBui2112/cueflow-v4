@@ -1,3 +1,4 @@
+import { Button } from "./Button";
 import { AssetLibrary, type ImportMedia } from "./AssetLibrary";
 import type { Asset } from "../application/assets";
 import { useEffect, useState, useRef } from "react";
@@ -123,15 +124,15 @@ export function App({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
-            <button
-              className="rounded bg-teal-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-200 disabled:opacity-40"
+            <Button
+              type="submit"
               disabled={!title.trim() || active?.project.title === title.trim()}
             >
               {active ? "Lưu tên" : "Tạo Project"}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="rounded border border-white/15 px-4 py-2 text-sm hover:bg-white/10"
+              variant="outline"
               onClick={() => {
                 if (active) {
                   if (
@@ -149,7 +150,7 @@ export function App({
               }}
             >
               {active ? "Đóng Project" : "Mở thư mục"}
-            </button>
+            </Button>
           </form>
           {error && (
             <p role="alert" className="mt-4 text-sm text-rose-300">
