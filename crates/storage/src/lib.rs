@@ -1,3 +1,5 @@
+mod assets;
+pub use assets::{Asset, Source};
 use cueflow_core::{Project, ProjectError as Error, project_title};
 use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
 use std::{
@@ -66,9 +68,10 @@ fn verify(db: &Connection, kind: i64) -> Result<()> {
     if pragma("application_id")? != kind {
         return Err(Error::WrongDatabase);
     }
-    match pragma("user_version")? {
-        1 => (),
-        v if v > 1 => return Err(Error::NewerSchema),
+    let version = pragma("user_version")?;
+    match version {
+        1 | 2 => (),
+        v if v > 2 => return Err(Error::NewerSchema),
         _ => return Err(Error::WrongDatabase),
     }
     // The design prototype also uses user_version 1. Reject any different layout.
@@ -80,6 +83,9 @@ fn verify(db: &Connection, kind: i64) -> Result<()> {
             CATALOG_SQL
         })
         .map_err(sql)?;
+    if version == 2 {
+        expected.execute_batch(step_two(kind)).map_err(sql)?;
+    }
     if schema(db)? != schema(&expected)? {
         return Err(Error::WrongDatabase);
     }
@@ -116,6 +122,38 @@ fn connect(path: &Path, kind: i64, create: bool) -> Result<Connection> {
     }
     Ok(db)
 }
+fn step_two(kind: i64) -> &'static str {
+    if kind == PROJECT {
+        include_str!("../sql/project-002.sql")
+    } else {
+        include_str!("../sql/catalog-002.sql")
+    }
+}
+fn apply_two(tx: &Connection, kind: i64) -> Result<()> {
+    tx.execute_batch(step_two(kind)).map_err(sql)?;
+    tx.pragma_update(None, "user_version", 2).map_err(sql)?;
+    verify(tx, kind)
+}
+fn upgrade(db: &mut Connection, path: &Path, kind: i64) -> Result<()> {
+    if db
+        .pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
+        .map_err(sql)?
+        == 2
+    {
+        return Ok(());
+    }
+    let snapshot = path.with_extension(format!("v1-{}.backup", Uuid::new_v4()));
+    File::create_new(&snapshot).map_err(io_error)?;
+    db.backup("main", &snapshot, None::<fn(rusqlite::backup::Progress)>)
+        .map_err(sql)?;
+    drop(connect(&snapshot, kind, false)?);
+    let tx = db
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(sql)?;
+    verify(&tx, kind)?;
+    apply_two(&tx, kind)?;
+    tx.commit().map_err(sql)
+}
 fn writable(db: &Connection) -> Result<()> {
     let mode: String = db
         .query_row("PRAGMA journal_mode=WAL", [], |r| r.get(0))
@@ -143,8 +181,7 @@ fn init(path: &Path, p: Option<&Project>) -> Result<()> {
     } else {
         tx.execute_batch(CATALOG_SQL).map_err(sql)?;
     }
-    tx.pragma_update(None, "user_version", 1).map_err(sql)?;
-    verify(&tx, kind)?;
+    apply_two(&tx, kind)?;
     tx.commit().map_err(sql)?;
     db.close().map_err(|(_, e)| sql(e))
 }
@@ -186,7 +223,8 @@ impl Store {
             init(&temp, None)?;
             fs::rename(temp, &path).map_err(io_error)?;
         }
-        let db = connect(&path, CATALOG, false)?;
+        let mut db = connect(&path, CATALOG, false)?;
+        upgrade(&mut db, &path, CATALOG)?;
         writable(&db)?;
         Ok(db)
     }
@@ -241,7 +279,7 @@ impl Store {
         if !fs::symlink_metadata(&file).map_err(io_error)?.is_file() {
             return Err(Error::WrongDatabase);
         }
-        let db = connect(&file, PROJECT, false)?;
+        let mut db = connect(&file, PROJECT, false)?;
         let folder_lock = lock(folder.join(".cueflow.lock"))?;
         let read = || {
             db.query_row("SELECT id,title FROM project", [], |r| {
@@ -284,10 +322,11 @@ impl Store {
                 return Err(Error::IdentityConflict);
             }
         }
+        upgrade(&mut db, &file, PROJECT)?;
         writable(&db)?;
         let entry = Entry { project, folder };
         let snapshot = Snapshot {
-            catalog_pending: self.register(&entry).is_err(),
+            catalog_pending: false,
             entry,
             session: Uuid::new_v4().to_string(),
         };
@@ -297,7 +336,8 @@ impl Store {
             _folder: folder_lock,
             _identity: identity,
         });
-        Ok(snapshot)
+        self.sync_sources(&snapshot.session)?;
+        Ok(self.current(&snapshot.session)?.snapshot.clone())
     }
     fn current(&mut self, session: &str) -> Result<&mut Active> {
         self.active
@@ -328,10 +368,8 @@ impl Store {
         }
         tx.commit().map_err(sql)?;
         a.snapshot.entry.project.title = title.into();
-        let entry = a.snapshot.entry.clone();
-        let pending = self.register(&entry).is_err();
+        self.sync_sources(session)?;
         let a = self.current(session)?;
-        a.snapshot.catalog_pending = pending;
         Ok(a.snapshot.clone())
     }
     pub fn close(&mut self, session: &str) -> Result<()> {

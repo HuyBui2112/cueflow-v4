@@ -18,6 +18,29 @@ pub enum ProjectError {
     Offline,
     Storage,
     AlreadyExists,
+    UnsupportedMedia,
+    SourceChanged,
+    ProbeUnavailable,
+    ProbeFailed,
+    DuplicateContent,
+}
+
+pub fn asset_kind(extension: &str) -> Result<&'static str, ProjectError> {
+    match extension.to_ascii_lowercase().as_str() {
+        "srt" => Ok("srt"),
+        "mp4" | "mkv" | "mov" | "webm" | "avi" | "m4v" => Ok("video"),
+        "wav" | "flac" | "mp3" | "aac" | "ogg" | "m4a" | "opus" => Ok("audio"),
+        "png" | "jpg" | "jpeg" | "webp" | "bmp" => Ok("image"),
+        _ => Err(ProjectError::UnsupportedMedia),
+    }
+}
+
+pub fn validate_relink(expected: &str, actual: &str) -> Result<(), ProjectError> {
+    if expected.is_empty() || expected != actual {
+        Err(ProjectError::SourceChanged)
+    } else {
+        Ok(())
+    }
 }
 
 pub fn project_title(value: &str) -> Result<&str, ProjectError> {

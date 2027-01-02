@@ -463,6 +463,8 @@ version = "4.0.1"
 dependencies = [
  "cueflow-core",
  "rusqlite",
+ "serde_json",
+ "sha2",
  "uuid",
 ]
 

@@ -1,0 +1,227 @@
+import { useEffect, useState } from "react";
+import type { AssetService, Library } from "../application/assets";
+
+const status = {
+  online: "Sẵn sàng",
+  offline: "Mất nguồn",
+  changed: "Đã thay đổi",
+  unknown: "Chưa xác minh",
+};
+const kind = {
+  video: "Video",
+  audio: "Âm thanh",
+  image: "Hình ảnh",
+  srt: "Phụ đề",
+};
+const errors: Record<string, string> = {
+  SourceChanged: "Nội dung đã thay đổi. Hãy chọn đúng tệp gốc.",
+  IdentityConflict: "Nguồn này đã liên kết với một mục khác.",
+  ProbeUnavailable: "Không chạy được ffprobe. Kiểm tra FFmpeg trong PATH.",
+  ProbeFailed:
+    "Không đọc được thông tin media. Kiểm tra định dạng và nội dung.",
+  UnsupportedMedia: "Định dạng chưa hỗ trợ.",
+  Offline: "Không tìm thấy nguồn.",
+  PermissionDenied: "Không có quyền truy cập.",
+  StaleSession: "Project đã đóng. Hãy mở lại.",
+  DiskFull: "Ổ đĩa không đủ dung lượng.",
+};
+function errorText(code: unknown) {
+  return (
+    errors[String(code)] ??
+    "Thao tác thất bại. Hãy kiểm tra tệp và quyền truy cập Project."
+  );
+}
+function bytes(value: string) {
+  const n = Number(value);
+  const unit = Math.min(4, Math.max(0, Math.floor(Math.log2(n || 1) / 10)));
+  return (
+    (n / 1024 ** unit).toLocaleString("vi-VN", { maximumFractionDigits: 2 }) +
+    " " +
+    ["B", "KB", "MB", "GB", "TB"][unit]
+  );
+}
+export function AssetLibrary({
+  session,
+  service,
+}: {
+  session: string;
+  service: AssetService;
+}) {
+  const [library, setLibrary] = useState<Library>();
+  const [busy, setBusy] = useState("Đang đọc thư viện…");
+  const [messages, setMessages] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
+  const [confirm, setConfirm] = useState("");
+  useEffect(() => {
+    let mounted = true;
+    service
+      .list(session)
+      .then((data) => {
+        if (mounted) setLibrary(data);
+      })
+      .catch((e: unknown) => {
+        if (mounted) setMessages([errorText(e)]);
+      })
+      .finally(() => {
+        if (mounted) setBusy("");
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [session, service]);
+  async function run(
+    label: string,
+    action?: () => Promise<void | [string, string][]>,
+  ) {
+    if (busy) return;
+    setBusy(label);
+    setMessages([]);
+    setConfirm("");
+    try {
+      const failures = await action?.();
+      if (failures)
+        setMessages(
+          failures.map(([file, code]) => file + " · " + errorText(code)),
+        );
+      setLibrary(await service.list(session, !action));
+    } catch (e) {
+      if (e !== "Cancelled") setMessages([errorText(e)]);
+    } finally {
+      setBusy("");
+    }
+  }
+  const items =
+    library?.items.filter((a) =>
+      a.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+    ) ?? [];
+  return (
+    <fieldset
+      disabled={!!busy}
+      className="mt-9 min-w-0 border-t border-white/10 pt-5"
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="mr-auto text-lg font-semibold">
+          Thư viện{" "}
+          <span className="text-sm text-slate-400">
+            {library?.items.length}
+          </span>
+        </h3>
+        <button
+          className="text-sm text-slate-300 hover:text-white"
+          onClick={() => void run("Đang kiểm tra nội dung…")}
+        >
+          Kiểm tra nguồn
+        </button>
+        <button
+          className="rounded bg-teal-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-teal-200"
+          onClick={() =>
+            void run("Đang nhập nguồn…", () => service.importFiles(session))
+          }
+        >
+          Nhập tệp
+        </button>
+      </div>
+      {busy && (
+        <p role="status" className="mt-3 text-sm text-teal-200">
+          {busy}
+        </p>
+      )}
+      {library?.catalogPending && (
+        <p className="mt-3 text-sm text-amber-300">
+          Đã lưu Project. Danh mục trên máy chưa đồng bộ.
+        </p>
+      )}
+      {messages.map((message, i) => (
+        <p
+          key={i}
+          role="alert"
+          className="mt-2 text-sm break-words text-rose-300"
+        >
+          {message}
+        </p>
+      ))}
+      {library && library.items.length > 0 && (
+        <input
+          type="search"
+          aria-label="Tìm tên tệp"
+          placeholder="Tìm tên tệp"
+          className="mt-4 w-full rounded border border-white/10 bg-[#1a1e25] px-3 py-2 text-sm"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      )}
+      {!busy && library && !items.length && (
+        <p className="py-8 text-center text-sm text-slate-400">
+          {library.items.length
+            ? "Không tìm thấy tệp phù hợp."
+            : "Nhập video, âm thanh, ảnh hoặc SRT. CueFlow giữ nguyên tệp gốc."}
+        </p>
+      )}
+      <ul className="mt-3 divide-y divide-white/10">
+        {items.map((a) => (
+          <li key={a.id} className="flex flex-wrap items-center gap-3 py-4">
+            <div className="min-w-0 flex-1 basis-52">
+              <p className="truncate text-sm font-semibold" title={a.name}>
+                {a.name}
+              </p>
+              <p className="my-1 truncate text-xs text-slate-400">
+                {[
+                  kind[a.kind],
+                  bytes(a.size),
+                  a.durationUs && Number(a.durationUs) / 1e6 + " s",
+                  ...a.streams,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              <p className="truncate text-xs text-slate-400" title={a.path}>
+                {a.path}
+              </p>
+            </div>
+            <span
+              className={
+                a.status === "online"
+                  ? "text-xs text-teal-300"
+                  : "text-xs text-amber-300"
+              }
+            >
+              {status[a.status]}
+            </span>
+            <button
+              className="text-sm hover:text-teal-300"
+              onClick={() =>
+                void run("Đang đối chiếu nội dung…", () =>
+                  service.relink(session, a.id),
+                )
+              }
+            >
+              Liên kết lại
+            </button>
+            <button
+              className="text-sm text-slate-400 hover:text-rose-300"
+              onClick={() => setConfirm(a.id)}
+            >
+              Gỡ
+            </button>
+            {confirm === a.id && (
+              <div className="flex w-full flex-wrap gap-4 text-sm">
+                <span className="mr-auto">
+                  Gỡ khỏi thư viện và giữ nguyên tệp gốc?
+                </span>
+                <button onClick={() => setConfirm("")}>Hủy</button>
+                <button
+                  className="text-rose-300"
+                  onClick={() =>
+                    void run("Đang gỡ…", () => service.remove(session, a.id))
+                  }
+                >
+                  Gỡ khỏi thư viện
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+  );
+}

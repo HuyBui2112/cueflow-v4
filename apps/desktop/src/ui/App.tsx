@@ -1,3 +1,4 @@
+import { AssetLibrary } from "./AssetLibrary";
 import { useEffect, useState } from "react";
 import type { Current, Project, ProjectService } from "../application/projects";
 
@@ -180,6 +181,13 @@ export function App({
                 </button>
               ))}
             </section>
+          )}
+          {active && (
+            <AssetLibrary
+              key={active.session}
+              session={active.session}
+              service={projects.assets}
+            />
           )}
         </fieldset>
       </section>

@@ -34,7 +34,7 @@ impl Worker {
             let _ = handle.join();
         }
     }
-    async fn run<T: Send + 'static>(
+    pub(crate) async fn run<T: Send + 'static>(
         &self,
         f: impl FnOnce(&mut Store) -> Result<T, ProjectError> + Send + 'static,
     ) -> Result<T, String> {

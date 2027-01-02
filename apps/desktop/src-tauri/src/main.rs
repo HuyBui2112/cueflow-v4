@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod assets;
 mod projects;
 use tauri::Manager;
 
@@ -21,6 +22,10 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             application_label,
+            assets::list_assets,
+            assets::import_assets,
+            assets::relink_asset,
+            assets::remove_asset,
             projects::list_projects,
             projects::current_project,
             projects::create_project,
