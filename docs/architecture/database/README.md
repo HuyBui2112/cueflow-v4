@@ -1,6 +1,6 @@
 # Thiết kế dữ liệu CueFlow V4
 
-[Mô hình nghiệp vụ](../data-model.md) đã được PO duyệt với 35 quyết định và sáu nguyên tắc A1–A6. Bộ thiết kế dưới đây là đề xuất để PO xem xét. Chưa tích hợp lưu trữ vào ứng dụng.
+[Mô hình nghiệp vụ](../data-model.md) đã được PO duyệt với 35 quyết định và sáu nguyên tắc A1–A6. Desktop đã tích hợp đợt đầu với ba bảng trong [cueflow-storage](../../../crates/storage/sql). Các schema đủ 59 bảng ở đây chỉ dùng cho thử nghiệm thiết kế.
 
 1. [ERD khái niệm](01-conceptual.md) xác định đối tượng và quyền sở hữu dữ liệu.
 2. [ERD logic](02-logical.md) mô tả quan hệ, số lượng và ràng buộc.

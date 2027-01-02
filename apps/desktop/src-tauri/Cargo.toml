@@ -8,6 +8,10 @@ publish.workspace = true
 tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
+tokio = { version = "1", features = ["sync"] }
+cueflow-storage = { path = "../../../crates/storage" }
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
 cueflow-core = { path = "../../../crates/core" }
 tauri = { version = "2.13", features = [] }
 

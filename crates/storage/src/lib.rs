@@ -1,0 +1,344 @@
+use cueflow_core::{Project, ProjectError as Error, project_title};
+use rusqlite::{Connection, OpenFlags, TransactionBehavior, params};
+use std::{
+    fs::{self, File},
+    io,
+    path::{Path, PathBuf},
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+use uuid::Uuid;
+
+type Result<T> = std::result::Result<T, Error>;
+const PROJECT: i64 = 0x43463450;
+const CATALOG: i64 = 0x43463443;
+const PROJECT_SQL: &str = include_str!("../sql/project-001.sql");
+const CATALOG_SQL: &str = include_str!("../sql/catalog-001.sql");
+
+fn io_error(e: io::Error) -> Error {
+    match e.kind() {
+        io::ErrorKind::NotFound => Error::Offline,
+        io::ErrorKind::AlreadyExists => Error::AlreadyExists,
+        io::ErrorKind::PermissionDenied => Error::PermissionDenied,
+        io::ErrorKind::StorageFull => Error::DiskFull,
+        _ => Error::Storage,
+    }
+}
+fn sql(e: rusqlite::Error) -> Error {
+    use rusqlite::ErrorCode::*;
+    match e.sqlite_error_code() {
+        Some(DatabaseBusy | DatabaseLocked) => Error::ProjectBusy,
+        Some(ReadOnly | PermissionDenied) => Error::PermissionDenied,
+        Some(DiskFull) => Error::DiskFull,
+        Some(DatabaseCorrupt | NotADatabase) => Error::Corrupt,
+        _ => Error::Storage,
+    }
+}
+fn lock(path: PathBuf) -> Result<File> {
+    let file = File::options()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(path)
+        .map_err(io_error)?;
+    file.try_lock().map_err(|e| match e {
+        fs::TryLockError::WouldBlock => Error::ProjectBusy,
+        fs::TryLockError::Error(e) => io_error(e),
+    })?;
+    Ok(file)
+}
+fn now() -> Result<i64> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|_| Error::Storage)?
+        .as_millis()
+        .try_into()
+        .map_err(|_| Error::Storage)
+}
+fn schema(db: &Connection) -> Result<Vec<String>> {
+    db.prepare("SELECT sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY name").map_err(sql)?
+ .query_map([],|row|row.get(0)).map_err(sql)?.collect::<rusqlite::Result<_>>().map_err(sql)
+}
+fn verify(db: &Connection, kind: i64) -> Result<()> {
+    let pragma = |key| {
+        db.pragma_query_value(None, key, |r| r.get::<_, i64>(0))
+            .map_err(sql)
+    };
+    if pragma("application_id")? != kind {
+        return Err(Error::WrongDatabase);
+    }
+    match pragma("user_version")? {
+        1 => (),
+        v if v > 1 => return Err(Error::NewerSchema),
+        _ => return Err(Error::WrongDatabase),
+    }
+    // The design prototype also uses user_version 1. Reject any different layout.
+    let expected = Connection::open_in_memory().map_err(sql)?;
+    expected
+        .execute_batch(if kind == PROJECT {
+            PROJECT_SQL
+        } else {
+            CATALOG_SQL
+        })
+        .map_err(sql)?;
+    if schema(db)? != schema(&expected)? {
+        return Err(Error::WrongDatabase);
+    }
+    if db
+        .query_row("PRAGMA quick_check", [], |r| r.get::<_, String>(0))
+        .map_err(sql)?
+        != "ok"
+        || db
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM pragma_foreign_key_check)",
+                [],
+                |r| r.get::<_, bool>(0),
+            )
+            .map_err(sql)?
+    {
+        return Err(Error::Corrupt);
+    }
+    Ok(())
+}
+fn connect(path: &Path, kind: i64, create: bool) -> Result<Connection> {
+    if create {
+        File::create_new(path).map_err(io_error)?;
+    } else {
+        fs::metadata(path).map_err(io_error)?;
+    }
+    let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE).map_err(sql)?;
+    db.busy_timeout(Duration::from_secs(2)).map_err(sql)?;
+    db.execute_batch(
+        "PRAGMA trusted_schema=OFF;PRAGMA foreign_keys=ON;PRAGMA recursive_triggers=ON;",
+    )
+    .map_err(sql)?;
+    if !create {
+        verify(&db, kind)?;
+    }
+    Ok(db)
+}
+fn writable(db: &Connection) -> Result<()> {
+    let mode: String = db
+        .query_row("PRAGMA journal_mode=WAL", [], |r| r.get(0))
+        .map_err(sql)?;
+    if mode != "wal" {
+        return Err(Error::Storage);
+    }
+    db.execute_batch("PRAGMA synchronous=FULL").map_err(sql)
+}
+fn init(path: &Path, p: Option<&Project>) -> Result<()> {
+    let kind = if p.is_some() { PROJECT } else { CATALOG };
+    let mut db = connect(path, kind, true)?;
+    let tx = db
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(sql)?;
+    tx.pragma_update(None, "application_id", kind)
+        .map_err(sql)?;
+    if let Some(p) = p {
+        tx.execute_batch(PROJECT_SQL).map_err(sql)?;
+        tx.execute(
+            "INSERT INTO project(id,title,settings,created_ms,updated_ms) VALUES(?1,?2,'{}',?3,?3)",
+            params![p.id, p.title, now()?],
+        )
+        .map_err(sql)?;
+    } else {
+        tx.execute_batch(CATALOG_SQL).map_err(sql)?;
+    }
+    tx.pragma_update(None, "user_version", 1).map_err(sql)?;
+    verify(&tx, kind)?;
+    tx.commit().map_err(sql)?;
+    db.close().map_err(|(_, e)| sql(e))
+}
+
+#[derive(Debug, Clone)]
+pub struct Entry {
+    pub project: Project,
+    pub folder: PathBuf,
+}
+#[derive(Debug, Clone)]
+pub struct Snapshot {
+    pub entry: Entry,
+    pub session: String,
+    pub catalog_pending: bool,
+}
+struct Active {
+    db: Connection,
+    snapshot: Snapshot,
+    _folder: File,
+    _identity: File,
+}
+pub struct Store {
+    root: PathBuf,
+    active: Option<Active>,
+}
+impl Store {
+    pub fn snapshot(&self) -> Option<Snapshot> {
+        self.active.as_ref().map(|a| a.snapshot.clone())
+    }
+    pub fn new(root: PathBuf) -> Self {
+        Self { root, active: None }
+    }
+    fn catalog(&self) -> Result<Connection> {
+        fs::create_dir_all(&self.root).map_err(io_error)?;
+        let _guard = lock(self.root.join("catalog.lock"))?;
+        let path = self.root.join("catalog.db");
+        if !path.try_exists().map_err(io_error)? {
+            let temp = self.root.join(format!("{}.tmp", Uuid::new_v4()));
+            init(&temp, None)?;
+            fs::rename(temp, &path).map_err(io_error)?;
+        }
+        let db = connect(&path, CATALOG, false)?;
+        writable(&db)?;
+        Ok(db)
+    }
+    pub fn list(&self) -> Result<Vec<Entry>> {
+        self.catalog()?
+            .prepare(
+                "SELECT id,title,location FROM registry ORDER BY pinned DESC,opened_ms DESC,id",
+            )
+            .map_err(sql)?
+            .query_map([], |r| {
+                Ok(Entry {
+                    project: Project {
+                        id: r.get(0)?,
+                        title: r.get(1)?,
+                    },
+                    folder: PathBuf::from(r.get::<_, String>(2)?),
+                })
+            })
+            .map_err(sql)?
+            .collect::<rusqlite::Result<_>>()
+            .map_err(sql)
+    }
+    fn register(&self, entry: &Entry) -> Result<()> {
+        self.catalog()?.execute("INSERT INTO registry(id,title,location,state,pinned,opened_ms) VALUES(?1,?2,?3,'ready',0,?4)
+ ON CONFLICT(id) DO UPDATE SET location=excluded.location,title=excluded.title,state='ready',opened_ms=excluded.opened_ms",
+ params![entry.project.id,entry.project.title,entry.folder.to_str().ok_or(Error::InvalidInput)?,now()?]).map_err(sql)?;
+        Ok(())
+    }
+    pub fn create(&mut self, parent: &Path, title: &str) -> Result<Snapshot> {
+        if self.active.is_some() {
+            return Err(Error::ProjectBusy);
+        }
+        let title = project_title(title)?;
+        let id = Uuid::new_v4().to_string();
+        let p = Project {
+            id: id.clone(),
+            title: title.into(),
+        };
+        let temp = parent.join(format!(".{id}.creating"));
+        let folder = parent.join(format!("CueFlow-{id}"));
+        fs::create_dir(&temp).map_err(io_error)?;
+        init(&temp.join("project.db"), Some(&p))?;
+        fs::rename(temp, &folder).map_err(io_error)?;
+        self.open(&folder, Some(&id))
+    }
+    pub fn open(&mut self, path: &Path, expected: Option<&str>) -> Result<Snapshot> {
+        if self.active.is_some() {
+            return Err(Error::ProjectBusy);
+        }
+        let folder = path.canonicalize().map_err(io_error)?;
+        let file = folder.join("project.db");
+        if !fs::symlink_metadata(&file).map_err(io_error)?.is_file() {
+            return Err(Error::WrongDatabase);
+        }
+        let db = connect(&file, PROJECT, false)?;
+        let folder_lock = lock(folder.join(".cueflow.lock"))?;
+        let read = || {
+            db.query_row("SELECT id,title FROM project", [], |r| {
+                Ok(Project {
+                    id: r.get(0)?,
+                    title: r.get(1)?,
+                })
+            })
+            .map_err(|_| Error::Corrupt)
+        };
+        let project = read()?;
+        if Uuid::parse_str(&project.id)
+            .map(|id| id.to_string())
+            .ok()
+            .as_ref()
+            != Some(&project.id)
+            || project_title(&project.title)? != project.title
+        {
+            return Err(Error::Corrupt);
+        }
+        if expected.is_some_and(|id| id != project.id) {
+            return Err(Error::IdentityConflict);
+        }
+        fs::create_dir_all(&self.root).map_err(io_error)?;
+        let identity = lock(self.root.join(format!("{}.lock", project.id)))?;
+        if read()? != project {
+            return Err(Error::IdentityConflict);
+        }
+        let entries = self.list()?;
+        for old in entries {
+            if old.project.id == project.id
+                && old.folder != folder
+                && old
+                    .folder
+                    .join("project.db")
+                    .try_exists()
+                    .map_err(io_error)?
+                || old.folder == folder && old.project.id != project.id
+            {
+                return Err(Error::IdentityConflict);
+            }
+        }
+        writable(&db)?;
+        let entry = Entry { project, folder };
+        let snapshot = Snapshot {
+            catalog_pending: self.register(&entry).is_err(),
+            entry,
+            session: Uuid::new_v4().to_string(),
+        };
+        self.active = Some(Active {
+            db,
+            snapshot: snapshot.clone(),
+            _folder: folder_lock,
+            _identity: identity,
+        });
+        Ok(snapshot)
+    }
+    fn current(&mut self, session: &str) -> Result<&mut Active> {
+        self.active
+            .as_mut()
+            .filter(|a| a.snapshot.session == session)
+            .ok_or(Error::StaleSession)
+    }
+    pub fn rename(&mut self, session: &str, title: &str) -> Result<Snapshot> {
+        let a = self.current(session)?;
+        let title = project_title(title)?;
+        let tx =
+            a.db.transaction_with_behavior(TransactionBehavior::Immediate)
+                .map_err(sql)?;
+        if tx
+            .execute(
+                "UPDATE project SET title=?1,updated_ms=?2 WHERE id=?3 AND title=?4",
+                params![
+                    title,
+                    now()?,
+                    a.snapshot.entry.project.id,
+                    a.snapshot.entry.project.title
+                ],
+            )
+            .map_err(sql)?
+            != 1
+        {
+            return Err(Error::IdentityConflict);
+        }
+        tx.commit().map_err(sql)?;
+        a.snapshot.entry.project.title = title.into();
+        let entry = a.snapshot.entry.clone();
+        let pending = self.register(&entry).is_err();
+        let a = self.current(session)?;
+        a.snapshot.catalog_pending = pending;
+        Ok(a.snapshot.clone())
+    }
+    pub fn close(&mut self, session: &str) -> Result<()> {
+        self.current(session)?;
+        self.active = None;
+        Ok(())
+    }
+}
+#[cfg(test)]
+mod tests;
