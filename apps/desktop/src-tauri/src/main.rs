@@ -2,6 +2,7 @@
 
 mod assets;
 mod documents;
+mod media_detail;
 mod preview;
 mod projects;
 use tauri::Manager;
@@ -25,6 +26,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             application_label,
+            media_detail::media_detail,
             documents::list_documents,
             documents::create_document,
             documents::document_history,

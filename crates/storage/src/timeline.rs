@@ -51,7 +51,7 @@ impl History {
                 Step::Redo,
             ),
             _ => {
-                let media = if let Edit::Append { asset, .. } = &edit {
+                let media = if let Edit::Append { asset, .. } | Edit::Place { asset, .. } = &edit {
                     Some(source(db, asset)?)
                 } else {
                     None

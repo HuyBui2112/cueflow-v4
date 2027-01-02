@@ -26,6 +26,7 @@ export type Track = {
 };
 export type Timeline = { tracks: Track[]; markers: number[] };
 export type Edit =
+  | { op: "place"; asset: string; track: string; at: Time }
   | { op: "addTrack"; role: Track["role"] }
   | { op: "toggle"; track: string; flag: "locked" | "hidden" | "muted" }
   | { op: "raise"; track: string }

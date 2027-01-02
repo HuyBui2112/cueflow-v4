@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useImperativeHandle, type Ref } from "react";
 import type { AssetService, Library, Asset } from "../application/assets";
 
 const status = {
@@ -42,11 +42,14 @@ function bytes(value: string) {
     ["B", "KB", "MB", "GB", "TB"][unit]
   );
 }
+export type ImportMedia = () => Promise<string | undefined>;
 export function AssetLibrary({
+  ref,
   onAssets,
   session,
   service,
 }: {
+  ref: Ref<ImportMedia>;
   onAssets: (items: Asset[]) => void;
   session: string;
   service: AssetService;
@@ -86,17 +89,23 @@ export function AssetLibrary({
     setConfirm("");
     try {
       const failures = await action?.();
-      if (failures)
-        setMessages(
-          failures.map(([file, code]) => file + " · " + errorText(code)),
-        );
+      const problems = failures
+        ? failures.map(([file, code]) => file + " · " + errorText(code))
+        : [];
+      setMessages(problems);
       setLibrary(await service.list(session, !action));
+      return problems.length ? problems.join(" · ") : undefined;
     } catch (e) {
       if (e !== "Cancelled") setMessages([errorText(e)]);
+      return e === "Cancelled" ? undefined : errorText(e);
     } finally {
       setBusy("");
     }
   }
+  useImperativeHandle(
+    ref,
+    () => () => run("Đang nhập nguồn…", () => service.importFiles(session)),
+  );
   const items =
     library?.items.filter((a) =>
       a.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),

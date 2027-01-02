@@ -1,3 +1,4 @@
+import type { ImportMedia } from "./AssetLibrary";
 import { TimelineEditor } from "./TimelineEditor";
 import type { Asset } from "../application/assets";
 import {
@@ -49,11 +50,13 @@ const input =
 const date = (ms: number) => new Date(ms).toLocaleString("vi-VN");
 
 export function Documents({
+  importMedia,
   assets,
   session,
   service,
   ref,
 }: {
+  importMedia: ImportMedia;
   assets: Asset[];
   session: string;
   service: DocumentService;
@@ -61,6 +64,7 @@ export function Documents({
 }) {
   const [copies, setCopies] = useState<WorkingCopy[]>([]);
   const [selected, setSelected] = useState("");
+  const [editing, setEditing] = useState(false);
   const [history, setHistory] = useState<Revision[]>([]);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState("timeline");
@@ -166,6 +170,7 @@ export function Documents({
     };
   }, [session, service]);
   async function select(w: WorkingCopy) {
+    setEditing(w.kind === "timeline");
     update(w);
     text.current = w.notes;
     setSelected(w.branch);
@@ -291,9 +296,25 @@ export function Documents({
       )}
       {active && (
         <div className="mt-4">
-          {active.kind === "timeline" && (
+          {active.kind === "timeline" && !editing && (
+            <button
+              className={button + " mb-4 text-teal-200"}
+              onClick={() => setEditing(true)}
+            >
+              Mở Video Editor
+            </button>
+          )}
+          {active.kind === "timeline" && editing && (
             <TimelineEditor
-              key={active.branch}
+              key={"editor-" + active.branch}
+              name={active.title}
+              branch={active.name}
+              dirty={pending || active.dirty}
+              error={error}
+              onBack={() => setEditing(false)}
+              onSave={() => change({ type: "checkpoint" })}
+              onImport={importMedia}
+              details={service.details}
               session={session}
               preview={service.preview}
               timeline={active.timeline}

@@ -163,6 +163,11 @@ impl Default for Timeline {
 #[derive(Debug, Deserialize)]
 #[serde(tag = "op", rename_all = "camelCase")]
 pub enum Edit {
+    Place {
+        asset: String,
+        track: String,
+        at: Time,
+    },
     AddTrack {
         role: String,
     },
@@ -337,6 +342,15 @@ impl Timeline {
             }
             Append { track, .. } => {
                 return self.append(media.ok_or(InvalidInput)?, track.as_deref());
+            }
+            Place { track, at, .. } => {
+                self.append(media.ok_or(InvalidInput)?, Some(track))?;
+                let i = self.index(track)?;
+                return self.tracks[i]
+                    .clips
+                    .last_mut()
+                    .ok_or(InvalidInput)?
+                    .place(*at);
             }
             Raise { track } => {
                 let i = self.index(track)?;

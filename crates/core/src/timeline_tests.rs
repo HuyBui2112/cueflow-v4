@@ -26,6 +26,29 @@ fn pair() -> Timeline {
     cut
 }
 #[test]
+fn place_respects_track_boundaries() {
+    let cut = pair();
+    let track = &cut.tracks[0];
+    let place = |at| {
+        cut.edited(
+            Place {
+                asset: "A".into(),
+                track: track.id.clone(),
+                at: Time(at, 1),
+            },
+            Some(track.clips[0].media.clone()),
+        )
+    };
+    assert!(place(19_999_999).is_err());
+    for start in [20_000_000, 20_000_001] {
+        assert_eq!(
+            place(start).unwrap().tracks[0].clips[2].start,
+            Time(start, 1)
+        );
+    }
+    assert_eq!(track.clips.len(), 2);
+}
+#[test]
 fn trim_extend_and_join() {
     let cut = pair();
     let a = cut.tracks[0].clips[0].id.clone();

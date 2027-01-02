@@ -1,4 +1,4 @@
-import { AssetLibrary } from "./AssetLibrary";
+import { AssetLibrary, type ImportMedia } from "./AssetLibrary";
 import type { Asset } from "../application/assets";
 import { useEffect, useState, useRef } from "react";
 import { Documents, type DocumentHandle } from "./Documents";
@@ -28,6 +28,7 @@ export function App({
   const [label, setLabel] = useState("CueFlow");
   const [assets, setAssets] = useState<Asset[]>([]);
   const documents = useRef<DocumentHandle>(null);
+  const importer = useRef<ImportMedia>(null);
   const [recent, setRecent] = useState<Project[]>([]);
   const [active, setActive] = useState<Current | null>(null);
   const [title, setTitle] = useState("");
@@ -197,6 +198,7 @@ export function App({
           )}
           {active && (
             <Documents
+              importMedia={async () => importer.current?.()}
               assets={assets}
               key={active.session}
               ref={documents}
@@ -206,6 +208,7 @@ export function App({
           )}
           {active && (
             <AssetLibrary
+              ref={importer}
               onAssets={setAssets}
               key={"assets-" + active.session}
               session={active.session}

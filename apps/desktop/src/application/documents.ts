@@ -1,3 +1,4 @@
+import { MediaDetails } from "./mediaDetail";
 import { Preview } from "./preview";
 import type { Timeline, Edit } from "./timeline";
 import { invoke } from "@tauri-apps/api/core";
@@ -26,6 +27,7 @@ export type Change =
   | { type: "draft" | "restore" | "fork"; value: string }
   | { type: "checkpoint" };
 export const documents = {
+  details: (session: string) => new MediaDetails(session),
   preview: (...args: ConstructorParameters<typeof Preview>) =>
     new Preview(...args),
   list: (session: string) =>

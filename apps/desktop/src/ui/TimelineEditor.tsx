@@ -1,3 +1,7 @@
+import { useMemo, useEffect, type CSSProperties } from "react";
+import { Tool, Glyph, useLayout } from "./EditorControls";
+import { Poster, MediaStrip } from "./MediaStrip";
+import type { ImportMedia } from "./AssetLibrary";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import type { DocumentService } from "../application/documents";
 import type {
@@ -26,6 +30,7 @@ function stamp(n: number) {
 type Drag = {
   id: string;
   mode: "move" | "left" | "right";
+  y: number;
   x: number;
   start: number;
   end: number;
@@ -33,12 +38,28 @@ type Drag = {
 };
 const empty: Timeline = { tracks: [], markers: [] };
 export function TimelineEditor({
+  name,
+  branch,
+  dirty,
+  onSave,
+  onBack,
+  onImport,
+  error,
+  details,
   session,
   preview,
   timeline,
   assets,
   edit,
 }: {
+  name: string;
+  branch: string;
+  dirty: boolean;
+  onSave: () => void;
+  onBack: () => void;
+  onImport: ImportMedia;
+  error: string;
+  details: DocumentService["details"];
   session: string;
   preview: DocumentService["preview"];
   timeline: Timeline | null;
@@ -75,8 +96,43 @@ export function TimelineEditor({
   ]);
   const [label, setLabel] = useState("");
   const [ripple, setRipple] = useState(false);
-  const panel = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const [query, search] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [list, setList] = useState(false);
+  const [snap, setSnap] = useState(true);
+  const [focus, setFocus] = useState(false);
+  const [importNotice, setImportNotice] = useState("");
+  const [help, setHelp] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [drop, setDrop] = useState<{ track: string; at: Time } | null>(null);
+  const moved = useRef(false);
+  const scroll = useRef<HTMLDivElement>(null);
+  const { layout, grip, reset } = useLayout();
+  const cache = useMemo(() => details(session), [details, session]);
+  useEffect(() => () => cache.dispose(), [cache]);
+  useLayoutEffect(() => {
+    const el = panel.current!;
+    el.showModal();
+    el.focus();
+    return () => el.close();
+  }, []);
+  async function importFiles() {
+    player.current?.pause();
+    setLoading(true);
+    setImportNotice("");
+    try {
+      setImportNotice((await onImport()) ?? "");
+    } finally {
+      setLoading(false);
+    }
+  }
   const sources = assets.filter((a) => a.kind !== "srt");
+  const filtered = sources.filter(
+    (a) =>
+      (filter === "all" || a.kind === filter) &&
+      a.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
   const duration = tracks.reduce(
     (n, t) => Math.max(n, us(t.clips.at(-1)?.end ?? [0, 1])),
     0,
@@ -119,6 +175,46 @@ export function TimelineEditor({
   const remove = () => {
     if (canEdit) edit({ op: "delete", clip: clip.id, ripple });
   };
+  function magnet(value: number, width: number, ignore?: string): Time {
+    const raw = point(Math.max(0, value));
+    if (!snap || !width) return raw;
+    const anchors: Time[] = [[0, 1], playhead, ...markers.map(point)];
+    for (const track of tracks)
+      for (const c of track.clips)
+        if (c.id !== ignore) anchors.push(c.start, c.end);
+    let best = raw,
+      dist = (7 * span) / width;
+    for (const anchor of anchors) {
+      const d = Math.abs(us(anchor) - value);
+      if (d < dist) {
+        best = anchor;
+        dist = d;
+      }
+    }
+    return best;
+  }
+  function laneAt(e: PointerEvent) {
+    return document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest<HTMLElement>(".cut-lane");
+  }
+  function sourceDrop(e: PointerEvent) {
+    const el = laneAt(e);
+    if (!el?.dataset.track) return null;
+    const box = el.getBoundingClientRect();
+    return {
+      track: el.dataset.track,
+      at: magnet(((e.clientX - box.left) * span) / box.width, box.width),
+    };
+  }
+  useLayoutEffect(() => {
+    const el = scroll.current;
+    if (!playing || !el) return;
+    const viewport = el.clientWidth - 148;
+    const x = (cursor / span) * (el.scrollWidth - 148);
+    if (x > el.scrollLeft + viewport || x < el.scrollLeft)
+      el.scrollLeft = Math.max(0, x - viewport * 0.15);
+  }, [cursor, span, playing]);
   function scrub(e: PointerEvent<HTMLDivElement>) {
     const box = e.currentTarget.getBoundingClientRect();
     seek(
@@ -141,6 +237,7 @@ export function TimelineEditor({
     setDrag({
       id: c.id,
       mode,
+      y: e.clientY,
       x: e.clientX,
       start: us(c.start),
       end: us(c.end),
@@ -149,19 +246,42 @@ export function TimelineEditor({
   }
   function finish(e: PointerEvent<HTMLButtonElement>) {
     setDrag(null);
-    if (!drag || Math.abs(e.clientX - drag.x) < 3 || !row) return;
-    const at = point(
-      Math.max(0, (drag.mode === "right" ? drag.end : drag.start) + drag.delta),
+    if (!drag || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 3 || !row)
+      return;
+    const width = e.currentTarget.parentElement!.clientWidth;
+    const at = magnet(
+      (drag.mode === "right" ? drag.end : drag.start) +
+        ((e.clientX - drag.x) * span) / width,
+      width,
+      drag.id,
     );
     if (drag.mode === "move")
-      edit({ op: "move", track: row.id, clip: drag.id, at });
+      edit({
+        op: "move",
+        track: laneAt(e)?.dataset.track ?? row.id,
+        clip: drag.id,
+        at,
+      });
     else edit({ op: "trim", clip: drag.id, [drag.mode]: at });
   }
   const affected =
     clip && row ? row.clips.filter((c) => us(c.start) >= us(clip.end)) : [];
   return (
-    <section
-      className="cut"
+    <dialog
+      onCancel={(e) => {
+        e.preventDefault();
+        if (help) setHelp(false);
+        else onBack();
+      }}
+      style={
+        {
+          "--left": layout.left + "%",
+          "--right": layout.right + "%",
+          "--top": layout.top + "dvh",
+          "--height": layout.track + "px",
+        } as CSSProperties
+      }
+      className={"cut" + (focus ? " cut-focus" : "")}
       tabIndex={0}
       aria-label="Video Editor"
       ref={panel}
@@ -174,7 +294,10 @@ export function TimelineEditor({
         )
           return;
         const key = e.key.toLowerCase();
-        if (key === " ") player.current?.toggle();
+        if (key === "f") setFocus(!focus);
+        else if (key === "?") setHelp(!help);
+        else if (key === "n") setSnap(!snap);
+        else if (key === " ") player.current?.toggle();
         else if (key === "arrowleft" || key === "arrowright")
           seek(
             Math.max(
@@ -194,19 +317,126 @@ export function TimelineEditor({
         e.preventDefault();
       }}
     >
+      <header className="cut-header">
+        <Tool icon="back" label="Về Project" onClick={onBack} />
+        <b>
+          <Glyph icon="logo" />
+          CueFlow
+        </b>
+        <span className="cut-title">{name}</span>
+        <small>{branch}</small>
+        <span className="cut-state">{dirty ? "Nháp đã lưu" : "Đã chốt"}</span>
+        <Tool
+          icon="keys"
+          label="Phím tắt (?)"
+          aria-pressed={help}
+          onClick={() => setHelp(!help)}
+        />
+        <Tool
+          icon="pane"
+          label="Đặt lại bố cục"
+          onClick={() => {
+            reset();
+            setFocus(false);
+          }}
+        />
+        <Tool
+          icon="full"
+          label="Thu gọn panel (F)"
+          aria-pressed={focus}
+          onClick={() => setFocus(!focus)}
+        />
+        <button className="cut-save" disabled={!dirty} onClick={onSave}>
+          Lưu mốc
+        </button>
+      </header>
+      {help && (
+        <div className="cut-help">
+          <b>Phím tắt</b>
+          <p>Space · Phát hoặc dừng · ← → · Tua 1 giây</p>
+          <p>S · Tách · Delete · Xóa · M · Dấu mốc</p>
+          <p>Ctrl + Z / Y · Hoàn tác / Làm lại</p>
+          <p>N · Hút điểm · F · Thu gọn · Esc · Trở về</p>
+          <button onClick={() => setHelp(false)}>Đóng</button>
+        </div>
+      )}
+      {error && (
+        <div className="cut-error" role="alert">
+          {error}
+        </div>
+      )}
       <div className="cut-panels">
-        <section>
-          <h4>Nguồn · {sources.length}</h4>
-          <div className="cut-sources">
-            {!sources.length && (
-              <p>Nhập video, ảnh hoặc âm thanh ở Thư viện bên dưới.</p>
+        <section className="cut-library">
+          <div className="cut-row">
+            <h4>Kho media</h4>
+            <button
+              className="cut-import"
+              onClick={() => void importFiles()}
+              disabled={loading}
+            >
+              {loading ? "Đang nhập…" : "Nhập"}
+            </button>
+          </div>
+          <input
+            type="search"
+            aria-label="Tìm trong dự án"
+            placeholder="Tìm trong dự án"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <div className="cut-row">
+            <select
+              aria-label="Lọc loại media"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="all">Tất cả ({sources.length})</option>
+              <option value="video">Video</option>
+              <option value="audio">Âm thanh</option>
+              <option value="image">Ảnh</option>
+            </select>
+            <Tool
+              icon={list ? "grid" : "list"}
+              label={list ? "Dạng lưới" : "Dạng danh sách"}
+              onClick={() => setList(!list)}
+            />
+          </div>
+          {importNotice && <p role="alert">{importNotice}</p>}
+          <div className={"cut-sources" + (list ? " as-list" : "")}>
+            {!filtered.length && (
+              <p>
+                {sources.length
+                  ? "Không tìm thấy nguồn."
+                  : "Nhập video, ảnh hoặc âm thanh để bắt đầu dựng."}
+              </p>
             )}
-            {sources.map((a) => (
+            {filtered.map((a) => (
               <button
-                key={a.id}
+                key={a.version}
                 title={a.path}
                 disabled={a.status !== "online"}
-                onClick={() =>
+                onPointerDown={(e) => {
+                  moved.current = false;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={(e) => {
+                  if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                    const next = sourceDrop(e);
+                    if (next) moved.current = true;
+                    setDrop(next);
+                  }
+                }}
+                onPointerCancel={() => setDrop(null)}
+                onPointerUp={(e) => {
+                  const to = sourceDrop(e);
+                  setDrop(null);
+                  if (to) {
+                    moved.current = true;
+                    edit({ op: "place", asset: a.id, ...to });
+                  }
+                }}
+                onClick={(e) => {
+                  if (e.detail && moved.current) return;
                   edit({
                     op: "append",
                     asset: a.id,
@@ -214,22 +444,25 @@ export function TimelineEditor({
                       target?.role === (a.kind === "audio" ? "audio" : "video")
                         ? target.id
                         : null,
-                  })
-                }
+                  });
+                }}
               >
+                <span className="cut-poster">
+                  {a.status === "online" && <Poster cache={cache} asset={a} />}
+                  <small>
+                    {a.status !== "online"
+                      ? "Mất nguồn"
+                      : a.kind === "image"
+                        ? "Ảnh"
+                        : stamp(Number(a.durationUs)).slice(0, -4)}
+                  </small>
+                </span>
                 <span>{a.name}</span>
-                <small>
-                  {a.status !== "online"
-                    ? "Kiểm tra nguồn"
-                    : a.kind === "image"
-                      ? "Ảnh · 5 s"
-                      : stamp(Number(a.durationUs))}
-                </small>
               </button>
             ))}
           </div>
-          <p>Chọn nguồn để nối vào cuối track.</p>
         </section>
+        {grip("left", "Độ rộng kho media")}
         <section className="cut-monitor">
           <div className="cut-stage">
             <div ref={monitor} className="cut-layers" />
@@ -313,7 +546,8 @@ export function TimelineEditor({
             </div>
           </div>
         </section>
-        <section>
+        {grip("right", "Độ rộng thuộc tính")}
+        <section className="cut-inspector">
           <h4>Thuộc tính clip</h4>
           {clip ? (
             <div key={clip.id}>
@@ -367,51 +601,50 @@ export function TimelineEditor({
           )}
         </section>
       </div>
+      {grip("top", "Chiều cao preview")}
       <div className="cut-tools cut-bar">
-        <button
-          title="Hoàn tác (Ctrl+Z)"
-          aria-label="Hoàn tác"
+        <Tool
+          icon="undo"
+          label="Hoàn tác"
           onClick={() => edit({ op: "undo" })}
-        >
-          ↶
-        </button>
-        <button
-          title="Làm lại (Ctrl+Y)"
-          aria-label="Làm lại"
+        />
+        <Tool
+          icon="redo"
+          label="Làm lại"
           onClick={() => edit({ op: "redo" })}
-        >
-          ↷
-        </button>
-        <button disabled={!canEdit} onClick={split}>
-          Tách
-        </button>
-        <button
+        />
+        <Tool icon="cut" label="Tách" disabled={!canEdit} onClick={split} />
+        <Tool
+          icon="trimLeft"
+          label="Trim đầu"
           disabled={!canEdit}
           onClick={() => edit({ op: "trim", clip: selection, left: playhead })}
-        >
-          Trim đầu
-        </button>
-        <button
+        />
+        <Tool
+          icon="trimRight"
+          label="Trim cuối"
           disabled={!canEdit}
           onClick={() => edit({ op: "trim", clip: selection, right: playhead })}
-        >
-          Trim cuối
-        </button>
-        <button
+        />
+        <Tool
+          icon="join"
+          label="Khép khoảng"
           disabled={!canEdit}
           onClick={() => edit({ op: "join", clip: selection })}
-        >
-          Khép khoảng
-        </button>
-        <button
+        />
+        <Tool
+          icon="copy"
+          label="Nhân đôi"
           disabled={!canEdit}
           onClick={() => edit({ op: "copy", clip: selection })}
-        >
-          Nhân đôi
-        </button>
-        <button disabled={!canEdit} onClick={remove}>
-          Xóa
-        </button>
+        />
+        <Tool icon="trash" label="Xóa" disabled={!canEdit} onClick={remove} />
+        <Tool
+          icon="snap"
+          label="Hút điểm (N)"
+          aria-pressed={snap}
+          onClick={() => setSnap(!snap)}
+        />
         <label>
           <input
             type="checkbox"
@@ -436,7 +669,7 @@ export function TimelineEditor({
           {affected.map((c) => c.media.name).join(", ")}
         </p>
       )}
-      <div className="cut-scroll">
+      <div ref={scroll} className="cut-scroll">
         <div className="cut-grid" style={{ width: zoom * 100 + "%" }}>
           <div className="cut-head">TRACK</div>
           <div
@@ -480,32 +713,40 @@ export function TimelineEditor({
                 >
                   {t.name}
                 </button>
-                <button
+                <Tool
+                  icon="up"
+                  label="Đưa track lên"
                   disabled={!i}
-                  title="Đưa track lên"
-                  aria-label="Đưa track lên"
                   onClick={() => edit({ op: "raise", track: t.id })}
-                >
-                  ↑
-                </button>
+                />
                 <div className="cut-tools">
                   {(["locked", "hidden", "muted"] as const).map((flag) => (
-                    <button
+                    <Tool
                       key={flag}
-                      aria-pressed={t[flag]}
-                      onClick={() => edit({ op: "toggle", track: t.id, flag })}
-                    >
-                      {
+                      icon={
+                        (
+                          {
+                            locked: t.locked ? "lock" : "unlock",
+                            hidden: t.hidden ? "off" : "eye",
+                            muted: t.muted ? "muted" : "volume",
+                          } as const
+                        )[flag]
+                      }
+                      label={
                         { locked: "Khóa", hidden: "Ẩn", muted: "Tắt tiếng" }[
                           flag
                         ]
                       }
-                    </button>
+                      aria-pressed={t[flag]}
+                      onClick={() => edit({ op: "toggle", track: t.id, flag })}
+                    />
                   ))}
                 </div>
+                {grip("track", "Chiều cao track")}
               </div>
               <div
                 className="cut-lane"
+                data-track={t.id}
                 onPointerDown={(e) => {
                   if (e.currentTarget === e.target) {
                     select("");
@@ -514,6 +755,9 @@ export function TimelineEditor({
                   }
                 }}
               >
+                {drop?.track === t.id && (
+                  <i className="cut-drop" style={{ left: pct(us(drop.at)) }} />
+                )}
                 {t.clips.map((c) => {
                   const d = drag?.id === c.id ? drag : null;
                   const start =
@@ -563,6 +807,7 @@ export function TimelineEditor({
                       <small>
                         {stamp(us(c.end) - us(c.start))} · {c.speed / 1e6}×
                       </small>
+                      {!missing && <MediaStrip cache={cache} clip={c} />}
                     </button>
                   );
                 })}
@@ -615,6 +860,6 @@ export function TimelineEditor({
           Tách thành bản dựng
         </button>
       </div>
-    </section>
+    </dialog>
   );
 }

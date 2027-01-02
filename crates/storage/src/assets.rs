@@ -160,6 +160,15 @@ fn status(
 impl Store {
     /// Resolve a version within the active project. The webview never supplies a path.
     pub fn preview_file(&mut self, session: &str, version: &str) -> Result<(File, String)> {
+        let (file, path) = self.media_source(session, version)?;
+        let ext = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .ok_or(Error::InvalidInput)?
+            .to_ascii_lowercase();
+        Ok((file, ext))
+    }
+    pub fn media_source(&mut self, session: &str, version: &str) -> Result<(File, PathBuf)> {
         let db = &self.current(session)?.db;
         let (locator, size, mtime, kind): (String, i64, i64, String) = db
             .query_row(
@@ -189,7 +198,7 @@ impl Store {
         if metadata_stamp(meta)? != (size, mtime) {
             return Err(Error::SourceChanged);
         }
-        Ok((file, ext))
+        Ok((file, path.to_owned()))
     }
 
     pub fn assets(&mut self, session: &str, deep: bool) -> Result<Vec<Asset>> {

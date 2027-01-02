@@ -1,5 +1,11 @@
 # Xem trước bản dựng trên Windows
 
+Mở tài liệu bản dựng để vào Video Editor. Nhấp nguồn để nối cuối hoặc kéo vào khoảng trống trên track tương thích. Phím N bật/tắt hút điểm, F thu gọn panel, Esc trở về Project. Kéo thanh phân cách để chỉnh bố cục, nhấp đúp để đặt lại. Kích thước được lưu cục bộ trên máy.
+
+Thumbnail và sóng âm cần `ffmpeg` trong PATH của Desktop (đã thử với FFmpeg 9.0.1 trên Windows). WebView2 vẫn đảm nhiệm phát. Khi thiếu FFmpeg hoặc nguồn không giải mã được, ảnh có thể hiện dấu gạch và sóng âm để trống.
+
+Desktop lấy frame từ luồng hình đầu tiên trong khoảng nguồn được giữ lại và lấy đỉnh biên độ từ luồng tiếng đầu tiên chuyển về mono 8 kHz. Mỗi ô ban đầu dài 20 ms, ghép từng cặp khi đạt 65.536 ô. Đây là hình minh họa để dựng, không dùng để đo đồng bộ. Lần đầu phải đọc hết luồng tiếng. Mỗi editor chạy tối đa hai yêu cầu cùng lúc và lưu trong RAM tối đa 512 kết quả hoặc 12 MiB dữ liệu trả về.
+
 ## Phạm vi
 
 [Preview](../../apps/desktop/src/application/preview.ts) giữ các phần tử media của clip hiện tại và chuẩn bị tối đa một clip kế trong hai giây tiếp theo trên từng track. Mỗi phiên bản nguồn đi qua [giao thức cuepreview](../../apps/desktop/src-tauri/src/preview.rs). Rust tra session và version đã đăng ký trong Project, kiểm tra trạng thái, kích thước và thời gian sửa trước khi đọc. Trình phát không truyền đường dẫn hệ thống vào giao thức. Một phản hồi theo Range cung cấp tối đa 2 MiB. Ảnh tải một lần giới hạn 32 MiB.
